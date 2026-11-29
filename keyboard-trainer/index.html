@@ -102,6 +102,9 @@ body.prompt .panel,body.prompt .typed{display:none}
 @media(max-width:1000px){.bar .vstat{display:none}}
 .btn.ic{min-width:44px;justify-content:center;font-size:18px;padding:6px 10px}
 .btn.off{opacity:.55}
+.ehint{display:none;margin:6px 12px 0;padding:8px 12px;border-radius:12px;background:#2a1640;color:#e4d6ff;font-size:14px;line-height:1.4}
+body.edit .ehint{display:block}
+body.recording .ehint,body.prompt .ehint{display:none}
 .dd{position:fixed;z-index:20;background:#1b2547;border:2px solid #3a4a80;border-radius:14px;padding:5px;display:none;flex-direction:column;gap:3px;min-width:170px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
 .dd.on{display:flex}
 .dd button{border:0;background:none;text-align:left;padding:11px 14px;border-radius:9px;font:800 16px Nunito,sans-serif;color:#e4e9ff;cursor:pointer}
@@ -127,15 +130,16 @@ body.prompt .panel,body.prompt .typed{display:none}
 <div class="bar ebar" id="ebar">
   <button class="btn" data-dd="elang" title="На каком языке записываю"></button>
   <button class="btn" data-dd="etype" title="Что записываю: название или объяснение"></button>
-  <button class="btn on" id="qall" title="Записать все пропущенные клавиши">▶ Все</button>
-  <button class="btn ic" id="auto" title="Авто-сохранение">⚡</button>
+  <button class="btn on" id="qall" title="Записать все пропущенные клавиши">▶ Все подряд</button>
+  <button class="btn" id="auto" title="Авто-сохранение">⚡ Авто-сохранение</button>
   <button class="btn pink" id="prompt" title="Суфлёр: запись через Диктофон iPhone">🎬 Суфлёр</button>
   <span id="ecount"></span>
   <span class="vstat" id="estore"></span>
   <span class="sp"></span>
-  <button class="btn ic" id="exp" title="Экспорт: сохранить голос в файл">⬇</button>
-  <label class="btn ic" id="impl" title="Импорт: загрузить голос из файла">⬆<input type="file" id="imp" accept=".json,application/json" hidden></label>
+  <button class="btn" id="exp" title="Экспорт: сохранить голос в файл">⬇ Сохранить голос в файл</button>
+  <label class="btn" id="impl" title="Импорт: загрузить голос из файла">⬆ Загрузить голос из файла<input type="file" id="imp" accept=".json,application/json" hidden></label>
 </div>
+<div class="ehint" id="ehint">👆 <b>Одну клавишу</b> — просто нажмите на неё внизу. <b>▶ Все подряд</b> — все незаписанные по очереди.</div>
 <div class="dd" id="dd"></div>
 
 <div class="panel">
@@ -710,7 +714,7 @@ function bar(){
   document.querySelectorAll('[data-dd]').forEach(b=>{const d=DD[b.dataset.dd];b.textContent=d.lab(d.get())});
   $('#voice').textContent=S.voice?'🗣':'🤐';$('#voice').classList.toggle('off',!S.voice);
   $('#click').textContent=S.click?'🔊':'🔇';$('#click').classList.toggle('off',!S.click);
-  $('#auto').classList.toggle('on',S.auto);$('#edit').classList.toggle('on',S.edit);
+  $('#auto').classList.toggle('on',S.auto);$('#auto').textContent='⚡ Авто-сохранение: '+(S.auto?'вкл':'выкл');$('#edit').classList.toggle('on',S.edit);
 }
 $('#voice').onclick=e=>{S.voice=!S.voice;if(!S.voice)stopAll();save();bar();e.currentTarget.blur()};
 $('#click').onclick=e=>{S.click=!S.click;save();bar();e.currentTarget.blur()};
