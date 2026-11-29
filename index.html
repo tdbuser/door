@@ -2,58 +2,55 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Переход…</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07130f">
 <meta name="robots" content="noindex">
+<title>Выберите проект</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: dark; }
-  html, body { height: 100%; margin: 0; }
-  body {
-    display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(ellipse at top, #0f4a36 0%, #06241a 55%, #030d09 100%);
-    font-family: "Nunito", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-    color: #fff; text-align: center;
-  }
-  .card {
-    width: min(88vw, 420px); padding: 36px 24px;
-    background: rgba(6, 36, 26, .75);
-    border: 1px solid rgba(46, 232, 143, .35);
-    border-radius: 28px;
-    box-shadow: 0 0 40px rgba(46, 232, 143, .12);
-  }
-  h1 { margin: 0 0 8px; font-size: 28px; font-weight: 900; color: #ffd23f; }
-  p { margin: 0 0 22px; font-size: 16px; opacity: .85; }
-  .spin {
-    width: 44px; height: 44px; margin: 0 auto 22px;
-    border: 4px solid rgba(255, 210, 63, .25); border-top-color: #ffd23f;
-    border-radius: 50%; animation: s 0.9s linear infinite;
-  }
-  @keyframes s { to { transform: rotate(360deg); } }
-  a.go {
-    display: inline-block; padding: 14px 26px; border-radius: 16px;
-    background: #2ee88f; color: #03170f; font-weight: 900; text-decoration: none;
-  }
+:root{color-scheme:dark;--gold:#f5ca58;--mint:#51e0a0}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{min-height:100svh;display:grid;place-items:center;padding:28px 18px calc(28px + env(safe-area-inset-bottom));font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;color:#f5f7f5;background:radial-gradient(ellipse at 50% -10%,#174b39 0%,#0b241b 48%,#050d0a 100%)}
+main{width:min(100%,560px)}
+.brand{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:24px;color:#b9d9c8;font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.mark{width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#ffe18a,#d79b26);color:#152016;font-size:18px;box-shadow:0 5px 16px #0006}
+h1{text-align:center;margin:0;color:#fff;font-size:clamp(29px,7vw,40px);line-height:1.1;font-weight:900;letter-spacing:-.03em}
+.sub{text-align:center;margin:11px auto 28px;max-width:390px;color:#b9c9c0;font-size:16px;line-height:1.55}
+.choices{display:grid;gap:14px}
+.choice{position:relative;display:flex;align-items:center;gap:17px;padding:20px 19px;border:1px solid #ffffff20;border-radius:23px;text-decoration:none;color:inherit;background:linear-gradient(145deg,#ffffff12,#ffffff06);box-shadow:0 16px 38px #0003;transition:transform .16s,border-color .16s,background .16s;-webkit-tap-highlight-color:transparent}
+.choice:active{transform:scale(.985);background:#ffffff18}
+.choice:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.symbol{flex:0 0 58px;width:58px;height:58px;display:grid;place-items:center;border-radius:18px;font-size:29px;background:linear-gradient(145deg,#344c8d,#1d2b58);box-shadow:inset 0 1px #ffffff40,0 6px 14px #0004}
+.choice.newday .symbol{background:linear-gradient(145deg,#1c8b68,#12513e)}
+.copy{min-width:0;flex:1}
+.name{display:block;font-size:19px;font-weight:900;line-height:1.2}
+.desc{display:block;margin-top:5px;color:#b7c8bf;font-size:13px;line-height:1.4}
+.arrow{color:#d7e5dc;font-size:25px;font-weight:700}
+.note{text-align:center;margin:22px 0 0;color:#789287;font-size:12px}
+@media(min-width:520px){.choice{padding:23px}.symbol{width:64px;height:64px;flex-basis:64px}}
 </style>
 </head>
 <body>
-  <div class="card">
-    <div class="spin"></div>
-    <h1>Переходим…</h1>
-    <p>Если страница не открылась сама, нажмите кнопку.</p>
-    <a class="go" id="link" href="#">Открыть</a>
-  </div>
-
-<script>
-  // ============================================================
-  //  ЕДИНСТВЕННАЯ СТРОКА, КОТОРУЮ НУЖНО МЕНЯТЬ:
-  var TARGET = "https://tdbuser.github.io/new-day/";
-  // ============================================================
-
-  document.getElementById("link").href = TARGET;
-  window.location.replace(TARGET);
-</script>
-<noscript>
-  <meta http-equiv="refresh" content="0; url=https://tdbuser.github.io/millioner.uz/">
-</noscript>
+<main>
+  <div class="brand"><span class="mark">↗</span><span>Ваши проекты</span></div>
+  <h1>Куда перейдём?</h1>
+  <p class="sub">Выберите проект, который хотите открыть и проверить.</p>
+  <nav class="choices" aria-label="Выбор проекта">
+    <a class="choice" href="/door/keyboard-trainer/">
+      <span class="symbol" aria-hidden="true">⌨️</span>
+      <span class="copy"><span class="name">Клавиатурный тренажёр</span><span class="desc">Обучение работе с клавиатурой и распознаванию клавиш</span></span>
+      <span class="arrow" aria-hidden="true">›</span>
+    </a>
+    <a class="choice newday" href="/new-day/">
+      <span class="symbol" aria-hidden="true">☀️</span>
+      <span class="copy"><span class="name">NEW DAY</span><span class="desc">Семейная игровая платформа — Yangi Kun</span></span>
+      <span class="arrow" aria-hidden="true">›</span>
+    </a>
+  </nav>
+  <p class="note">Один QR-код · несколько проектов</p>
+</main>
 </body>
 </html>
