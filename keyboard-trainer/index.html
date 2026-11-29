@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Клавиатурный тренажёр</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: весёлый, детский, крупный
+   IDEA: настоящая клавиатура на столе + студия записи голоса
+   PICTURE: вся клавиатура — это и есть картинка
+   COLOUR and TYPE: тёмно-синий стол, цветные клавиши; Nunito
+   LAYOUT: панели сверху, табло/студия, клавиатура на всю ширину */
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{overflow-x:hidden}
+body{min-height:100vh;min-height:100svh;overflow-x:hidden;padding-bottom:calc(env(safe-area-inset-bottom) + 90px)}
+body{font-family:Nunito,system-ui,sans-serif;background:radial-gradient(ellipse at 50% 0,#233466,#0b1022 75%);color:#fff;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px}
+.ebar{background:#3a1d4f;border-block:2px solid #7d3fb0;display:none}
+body.edit .ebar{display:flex}
+.btn{border:0;border-radius:12px;padding:8px 14px;min-height:40px;font:800 15px Nunito,sans-serif;background:#2b3a6b;color:#d6deff;cursor:pointer;box-shadow:0 4px 0 #141b36;transition:transform .05s,box-shadow .05s;display:inline-flex;align-items:center;gap:6px}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 #141b36}
+.btn.on{background:#ffcd3c;color:#3b2a00;box-shadow:0 4px 0 #b08300}
+.btn.pink{background:#c04bd8;color:#fff;box-shadow:0 4px 0 #6d2280}
+.btn.big{font-size:20px;padding:12px 22px;min-height:54px}
+.btn:focus-visible{outline:3px solid #7fd3ff}
+.group{display:flex;gap:4px;background:#121a36;padding:4px;border-radius:15px}
+.globe{background:#2fbf75;color:#fff;box-shadow:0 4px 0 #19774a;font-size:17px}
+.sp{flex:1}
+.vstat{font-size:13px;color:#b9c4ee}
+#ecount{font-weight:900;color:#ffe27a}
+.panel{display:flex;align-items:center;gap:2.2vw;padding:.6svh 2vw}
+.glyph{flex:none;height:19svh;min-width:19svh;padding:0 2svh;border-radius:3svh;background:linear-gradient(#fff,#e4e9f6);color:#1d2550;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12svh;line-height:1;box-shadow:0 1.2svh 0 #8f9abb,0 2svh 3svh rgba(0,0,0,.5);transition:transform .08s}
+.glyph.pop{transform:scale(1.08)}
+.glyph.small{font-size:5.5svh}
+.txt{flex:1}
+.title{font-weight:900;font-size:clamp(20px,4.4svh,46px);line-height:1.1}
+.ru{font-size:clamp(14px,2.7svh,26px);color:#e4e9ff;margin-top:.6svh}
+.uz{font-size:clamp(13px,2.5svh,24px);color:#9fe8bf;margin-top:.4svh}
+.typed{margin:0 2vw;height:5.2svh;min-height:32px;border-radius:1.4svh;background:#0a0f20;box-shadow:inset 0 2px 6px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:flex-end;overflow:hidden;padding:0 1.5svh;font-size:clamp(16px,3.2svh,32px);font-weight:800;white-space:pre;color:#ffe27a}
+.typed .cur{display:inline-block;width:.12em;height:1em;background:#ffe27a;margin-left:2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+/* студия записи */
+.rec{display:none;margin:.8svh 2vw 0;padding:1.4svh 2vw;border-radius:2svh;background:#1a1030;border:2px solid #7d3fb0;gap:2vw;align-items:center;flex-wrap:wrap}
+body.recording #rec{display:flex}
+body.recording .panel,body.recording .typed{display:none}
+.rleft{display:flex;flex-direction:column;align-items:center;gap:1svh;flex:none}
+.rkey{height:13svh;min-width:13svh;padding:0 1.5svh;border-radius:2svh;background:linear-gradient(#fff,#e4e9f6);color:#1d2550;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:8svh;box-shadow:0 .9svh 0 #8f9abb}
+.rkey.small{font-size:3.8svh}
+.lights{display:flex;gap:1svh;align-items:center;background:#0b0816;padding:.8svh 1.2svh;border-radius:5svh}
+.lights i{width:4.2svh;height:4.2svh;min-width:24px;min-height:24px;border-radius:50%;background:#2a2238;transition:background .15s,box-shadow .15s}
+.lights i.r{background:#ff3b3b;box-shadow:0 0 2svh #ff3b3b}
+.lights i.y{background:#ffc928;box-shadow:0 0 2svh #ffc928}
+.lights i.g{background:#2bff7a;box-shadow:0 0 3svh #2bff7a;animation:pulse .6s infinite alternate}
+@keyframes pulse{to{transform:scale(1.15)}}
+.rmid{flex:1 1 320px}
+.rmeta{font-size:14px;color:#d7b8ff;font-weight:800}
+.rlbl{font-size:clamp(13px,2svh,18px);color:#b9a6d8;margin-top:.4svh}
+.rscript{font-size:clamp(22px,4.6svh,48px);font-weight:900;line-height:1.15;margin-top:.3svh;color:#fff}
+.rscript.long{font-size:clamp(18px,3.2svh,34px)}
+.rhint{font-size:clamp(14px,2.3svh,22px);color:#ffe27a;margin-top:.5svh}
+.rstat{font-size:clamp(15px,2.6svh,24px);font-weight:900;margin-top:.8svh;min-height:1.3em}
+.meter{height:10px;border-radius:5px;background:#0b0816;margin-top:.8svh;overflow:hidden}
+.meter div{height:100%;width:0;background:linear-gradient(90deg,#2bff7a,#ffc928,#ff3b3b);transition:width .05s}
+.rbtns{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 260px;justify-content:flex-end}
+#wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:1.2svh 1vw 1.6svh}
+#kb{position:relative;--u:40px;padding:calc(var(--u)*.3);border-radius:calc(var(--u)*.35);background:linear-gradient(#3a3f52,#22252f);box-shadow:0 calc(var(--u)*.25) 0 #14161d,0 calc(var(--u)*.5) calc(var(--u)*.8) rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.12)}
+#keys{position:relative}
+.key{position:absolute;border-radius:calc(var(--u)*.16);background:linear-gradient(var(--t,#fff),var(--b,#e3e7f1));color:var(--c,#1d2550);box-shadow:0 calc(var(--u)*.1) 0 var(--e,#8e97b0),0 calc(var(--u)*.16) calc(var(--u)*.2) rgba(0,0,0,.55),inset 0 calc(var(--u)*.03) 0 rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;font-weight:900;line-height:1;cursor:pointer;transition:transform .045s,box-shadow .045s,filter .12s;font-size:calc(var(--u)*.42)}
+.key.long{font-size:calc(var(--u)*.27);font-weight:800}
+.key.letter{font-size:calc(var(--u)*.5)}
+.key .tp{position:absolute;left:14%;top:10%;font-size:calc(var(--u)*.26);opacity:.7}
+.key.two .mn{transform:translateY(18%)}
+.key.down{transform:translateY(calc(var(--u)*.09));box-shadow:0 calc(var(--u)*.01) 0 var(--e,#8e97b0),0 calc(var(--u)*.03) calc(var(--u)*.05) rgba(0,0,0,.55),inset 0 calc(var(--u)*.03) 0 rgba(255,255,255,.4);filter:brightness(1.15) saturate(1.2)}
+.key.lit::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:3px solid #ffd84a;box-shadow:0 0 calc(var(--u)*.3) #ffd84a;pointer-events:none}
+.key.miss::before{content:"";position:absolute;inset:-2px;border-radius:inherit;border:2px dashed #ff4d6d;box-shadow:inset 0 0 calc(var(--u)*.25) rgba(255,77,109,.55);pointer-events:none}
+.key.has::before{content:"✓";position:absolute;right:6%;bottom:6%;font-size:calc(var(--u)*.22);color:#fff;background:#1fae5b;border-radius:50%;width:calc(var(--u)*.3);height:calc(var(--u)*.3);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.key .led{position:absolute;right:12%;top:12%;width:calc(var(--u)*.14);height:calc(var(--u)*.14);border-radius:50%;background:#3c4258}
+.key .led.on{background:#46ff8c;box-shadow:0 0 8px #46ff8c}
+.k-fn{--t:#ff9d9d;--b:#f07878;--e:#a84646;--c:#fff}
+.k-esc{--t:#ff6b6b;--b:#e04848;--e:#922a2a;--c:#fff}
+.k-mod{--t:#7e8ce8;--b:#6170d4;--e:#37438c;--c:#fff}
+.k-ent{--t:#5fdc96;--b:#3cbf77;--e:#227a4b;--c:#fff}
+.k-del{--t:#ffb35c;--b:#f2963a;--e:#a35c17;--c:#fff}
+.k-nav{--t:#7fe0d3;--b:#55c7b8;--e:#2a8578;--c:#0f3a35}
+.k-dig{--t:#fff0a8;--b:#ffe07a;--e:#bf9f35;--c:#4a3800}
+.k-sym{--t:#f2f4fa;--b:#d6dbe8;--e:#8a92a8;--c:#2b3150}
+.k-globe{--t:#5fdc96;--b:#2fbf75;--e:#19774a;--c:#fff;font-size:calc(var(--u)*.55)}
+.toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:#111830;border:1px solid #3a4a80;padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center;z-index:9}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.key,.glyph{transition:none}.lights i.g{animation:none}}
+body.prompt #pr{display:flex}
+body.prompt .panel,body.prompt .typed{display:none}
+.plist{max-height:28svh;overflow:auto;margin-top:8px;display:none;border-radius:10px;background:#0b0816}
+.plist.on{display:block}
+.prow{display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid #2a2238;font-size:16px}
+.prow.bad{color:#ff8a8a}
+.prow input{width:22px;height:22px;flex:none}
+.prow span{flex:1}
+.prow button{flex:none}
+@media(max-width:1000px){.bar .vstat{display:none}}
+.btn.ic{min-width:44px;justify-content:center;font-size:18px;padding:6px 10px}
+.btn.off{opacity:.55}
+.dd{position:fixed;z-index:20;background:#1b2547;border:2px solid #3a4a80;border-radius:14px;padding:5px;display:none;flex-direction:column;gap:3px;min-width:170px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+.dd.on{display:flex}
+.dd button{border:0;background:none;text-align:left;padding:11px 14px;border-radius:9px;font:800 16px Nunito,sans-serif;color:#e4e9ff;cursor:pointer}
+.dd button:hover{background:#2b3a6b}
+.dd button.cur{background:#ffcd3c;color:#3b2a00}
+@media(max-width:600px){.rec{padding:10px 12px;gap:10px}.rleft{flex-direction:row;gap:12px}.rkey{height:56px;min-width:56px;font-size:34px;border-radius:12px;box-shadow:0 5px 0 #8f9abb}.rkey.small{font-size:18px}.lights i{width:30px;height:30px}.rbtns{justify-content:flex-start}}
+@media(max-width:700px){.btn{padding:6px 10px;font-size:13px;min-height:36px}.btn.big{font-size:16px;min-height:44px}.vstat{display:none}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <button class="btn globe" data-dd="layout" title="Раскладка: какие буквы на клавиатуре"></button>
+  <button class="btn" data-dd="mode" title="Что говорить: только название или с объяснением"></button>
+  <button class="btn" data-dd="lang" title="Язык озвучки"></button>
+  <button class="btn ic" id="voice" title="Озвучка вкл/выкл"></button>
+  <button class="btn ic" id="click" title="Звук нажатия вкл/выкл"></button>
+  <button class="btn ic" id="clear" title="Очистить напечатанное">🧹</button>
+  <button class="btn pink" id="edit" title="Редактирование: записать свой голос">✏️ Мой голос</button>
+  <span class="sp"></span>
+  <span class="vstat" id="vstat"></span>
+  <button class="btn ic" id="fs" title="На весь экран">⛶</button>
+</div>
+<div class="bar ebar" id="ebar">
+  <button class="btn" data-dd="elang" title="На каком языке записываю"></button>
+  <button class="btn" data-dd="etype" title="Что записываю: название или объяснение"></button>
+  <button class="btn on" id="qall" title="Записать все пропущенные клавиши">▶ Все</button>
+  <button class="btn ic" id="auto" title="Авто-сохранение">⚡</button>
+  <button class="btn pink" id="prompt" title="Суфлёр: запись через Диктофон iPhone">🎬 Суфлёр</button>
+  <span id="ecount"></span>
+  <span class="vstat" id="estore"></span>
+  <span class="sp"></span>
+  <button class="btn ic" id="exp" title="Экспорт: сохранить голос в файл">⬇</button>
+  <label class="btn ic" id="impl" title="Импорт: загрузить голос из файла">⬆<input type="file" id="imp" accept=".json,application/json" hidden></label>
+</div>
+<div class="dd" id="dd"></div>
+
+<div class="panel">
+  <div class="glyph" id="glyph">👋</div>
+  <div class="txt">
+    <div class="title" id="title">Нажми любую клавишу!</div>
+    <div class="ru" id="dru">На клавиатуре или прямо на экране. 🌐 — смена языка.</div>
+    <div class="uz" id="duz">Istalgan tugmani bosing! 🌐 — tilni almashtirish.</div>
+  </div>
+</div>
+<div class="typed" id="typed"><span id="tt"></span><span class="cur"></span></div>
+
+<div class="rec" id="rec">
+  <div class="rleft">
+    <div class="rkey" id="rkey">Б</div>
+    <div class="lights"><i id="l1"></i><i id="l2"></i><i id="l3"></i></div>
+  </div>
+  <div class="rmid">
+    <div class="rmeta" id="rmeta"></div>
+    <div class="rlbl">Прочитайте вслух:</div>
+    <div class="rscript" id="rscript"></div>
+    <div class="rhint" id="rhint"></div>
+    <div class="meter"><div id="rlev"></div></div>
+    <div class="rstat" id="rstat"></div>
+  </div>
+  <div class="rbtns">
+    <button class="btn big on" id="rgo">🎙 Записать</button>
+    <button class="btn big" id="rstop">⏹ Стоп</button>
+    <button class="btn" id="rplay">▶ Прослушать</button>
+    <button class="btn on" id="rsave">✓ Сохранить</button>
+    <button class="btn" id="rredo">↻ Заново</button>
+    <button class="btn" id="rdel">🗑 Удалить</button>
+    <button class="btn" id="rskip">⏭ Дальше</button>
+    <label class="btn" id="rfile">📁 Файл с записью<input type="file" id="rfin" accept="audio/*,.m4a,.mp3,.wav,.aac" hidden></label>
+    <button class="btn" id="rclose">✕ Закрыть</button>
+  </div>
+</div>
+
+<div class="rec pr" id="pr">
+  <div class="rleft">
+    <div class="rkey small" id="pkey">🎬</div>
+    <div class="lights"><i id="p1"></i><i id="p2"></i><i id="p3"></i></div>
+  </div>
+  <div class="rmid">
+    <div class="rmeta" id="pmeta"></div>
+    <div class="rscript long" id="pscript"></div>
+    <div class="rhint" id="phint"></div>
+    <div class="rstat" id="pstat"></div>
+    <div class="plist" id="plist"></div>
+  </div>
+  <div class="rbtns">
+    <div class="group" id="psize"><button class="btn" data-ps="10">10</button><button class="btn" data-ps="20">20</button><button class="btn" data-ps="50">50</button><button class="btn" data-ps="999">Все</button></div>
+    <button class="btn big on" id="pgo">▶ Старт</button>
+    <button class="btn big" id="pstop">⏹ Стоп</button>
+    <label class="btn big on" id="pup">📁 Загрузить запись<input type="file" id="pfin" accept="audio/*,.m4a,.mp3,.wav,.aac" hidden></label>
+    <button class="btn on" id="psave">✓ Сохранить отмеченные</button>
+    <button class="btn" id="pclose">✕ Закрыть</button>
+  </div>
+</div>
+
+<div id="wrap"><div id="kb"><div id="keys"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const S={layout:'en',mode:'name',lang:'ru',voice:true,click:true,elang:'ru',etype:'n',auto:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem('kbt3')||'{}'))}catch(e){}
+S.edit=false;
+const save=()=>{try{const {edit,...o}=S;localStorage.setItem('kbt3',JSON.stringify(o))}catch(e){}};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- раскладка клавиш ---------- */
+const KEYS=[];
+function row(y,x,items){for(const it of items){if(typeof it==='number'){x+=it;continue}const [c,w=1,h=1]=Array.isArray(it)?it:[it];KEYS.push({c,x,y,w,h});x+=w}}
+const K=s=>s.split('').map(ch=>'Key'+ch);
+const D='1234567890'.split('').map(d=>'Digit'+d);
+row(0,0,['Escape',1,'F1','F2','F3','F4',.5,'F5','F6','F7','F8',.5,'F9','F10','F11','F12']);
+row(0,15.5,['PrintScreen','ScrollLock','Pause']);
+row(1.5,0,['Backquote',...D,'Minus','Equal',['Backspace',2]]);
+row(1.5,15.5,['Insert','Home','PageUp']);
+row(1.5,19,['NumLock','NumpadDivide','NumpadMultiply','NumpadSubtract']);
+row(2.5,0,[['Tab',1.5],...K('QWERTYUIOP'),'BracketLeft','BracketRight',['Backslash',1.5]]);
+row(2.5,15.5,['Delete','End','PageDown']);
+row(2.5,19,['Numpad7','Numpad8','Numpad9',['NumpadAdd',1,2]]);
+row(3.5,0,[['CapsLock',1.75],...K('ASDFGHJKL'),'Semicolon','Quote',['Enter',2.25]]);
+row(3.5,19,['Numpad4','Numpad5','Numpad6']);
+row(4.5,0,[['ShiftLeft',2.25],...K('ZXCVBNM'),'Comma','Period','Slash',['ShiftRight',2.75]]);
+row(4.5,16.5,['ArrowUp']);
+row(4.5,19,['Numpad1','Numpad2','Numpad3',['NumpadEnter',1,2]]);
+row(5.5,0,[['ControlLeft',1.25],['Globe',1.25],['MetaLeft',1.25],['AltLeft',1.25],['Space',6.25],['AltRight',1.25],['ContextMenu',1.25],['ControlRight',1.25]]);
+row(5.5,15.5,['ArrowLeft','ArrowDown','ArrowRight']);
+row(5.5,19,[['Numpad0',2],'NumpadDecimal']);
+const TW=23,TH=6.5;
+
+/* ---------- символы ---------- */
+const EN_B={Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/'};
+const EN_S={Digit1:'!',Digit2:'@',Digit3:'#',Digit4:'$',Digit5:'%',Digit6:'^',Digit7:'&',Digit8:'*',Digit9:'(',Digit0:')',Minus:'_',Equal:'+',Backquote:'~',BracketLeft:'{',BracketRight:'}',Backslash:'|',Semicolon:':',Quote:'"',Comma:'<',Period:'>',Slash:'?'};
+const RU_B={Backquote:'ё',KeyQ:'й',KeyW:'ц',KeyE:'у',KeyR:'к',KeyT:'е',KeyY:'н',KeyU:'г',KeyI:'ш',KeyO:'щ',KeyP:'з',BracketLeft:'х',BracketRight:'ъ',KeyA:'ф',KeyS:'ы',KeyD:'в',KeyF:'а',KeyG:'п',KeyH:'р',KeyJ:'о',KeyK:'л',KeyL:'д',Semicolon:'ж',Quote:'э',KeyZ:'я',KeyX:'ч',KeyC:'с',KeyV:'м',KeyB:'и',KeyN:'т',KeyM:'ь',Comma:'б',Period:'ю',Slash:'.',Minus:'-',Equal:'=',Backslash:'\\'};
+const RU_S={Digit1:'!',Digit2:'"',Digit3:'№',Digit4:';',Digit5:'%',Digit6:':',Digit7:'?',Digit8:'*',Digit9:'(',Digit0:')',Minus:'_',Equal:'+',Backslash:'/',Slash:','};
+const RU_LN={а:'а',б:'бэ',в:'вэ',г:'гэ',д:'дэ',е:'е',ё:'ё',ж:'жэ',з:'зэ',и:'и',й:'и краткое',к:'ка',л:'эль',м:'эм',н:'эн',о:'о',п:'пэ',р:'эр',с:'эс',т:'тэ',у:'у',ф:'эф',х:'ха',ц:'цэ',ч:'че',ш:'ша',щ:'ща',ъ:'твёрдый знак',ы:'ы',ь:'мягкий знак',э:'э',ю:'ю',я:'я'};
+const RU_LU={а:'a',б:'be',в:'ve',г:'ge',д:'de',е:'ye',ё:'yo',ж:'je',з:'ze',и:'i',й:'i qisqa',к:'ka',л:'el',м:'em',н:'en',о:'o',п:'pe',р:'er',с:'es',т:'te',у:'u',ф:'ef',х:'xa',ц:'tse',ч:'che',ш:'sha',щ:'shcha',ъ:'qattiq belgi',ы:'i',ь:'yumshoq belgi',э:'e',ю:'yu',я:'ya'};
+const EN_LN={a:'эй',b:'би',c:'си',d:'ди',e:'и',f:'эф',g:'джи',h:'эйч',i:'ай',j:'джей',k:'кей',l:'эл',m:'эм',n:'эн',o:'оу',p:'пи',q:'кью',r:'ар',s:'эс',t:'ти',u:'ю',v:'ви',w:'дабл-ю',x:'экс',y:'уай',z:'зет'};
+const DIG_R=['ноль','один','два','три','четыре','пять','шесть','семь','восемь','девять'];
+const DIG_U=['Nol','Bir','Ikki','Uch',"To'rt",'Besh','Olti','Yetti','Sakkiz',"To'qqiz"];
+const SYM={'`':['Обратный апостроф','Teskari apostrof'],'-':['Минус, или дефис','Minus yoki chiziqcha'],'=':['Знак равно','Teng belgisi'],'[':['Открывающая квадратная скобка','Ochiluvchi kvadrat qavs'],']':['Закрывающая квадратная скобка','Yopiluvchi kvadrat qavs'],'\\':['Обратная косая черта','Teskari qiya chiziq'],';':['Точка с запятой','Nuqtali vergul'],"'":['Апостроф','Apostrof'],',':['Запятая','Vergul'],'.':['Точка','Nuqta'],'/':['Косая черта','Qiya chiziq'],'!':['Восклицательный знак','Undov belgisi'],'@':['Собака, или эт','Kuchukcha belgisi'],'#':['Решётка','Panjara belgisi'],'$':['Знак доллара','Dollar belgisi'],'%':['Знак процент','Foiz belgisi'],'^':['Крышечка','Qopqoq belgisi'],'&':['Амперсанд, знак и','Ampersand belgisi'],'*':['Звёздочка','Yulduzcha belgisi'],'(':['Открывающая скобка','Ochiluvchi qavs'],')':['Закрывающая скобка','Yopiluvchi qavs'],'_':['Нижнее подчёркивание','Pastki chiziq'],'+':['Плюс','Plyus belgisi'],'~':['Тильда','Tilda belgisi'],'{':['Открывающая фигурная скобка','Ochiluvchi figurali qavs'],'}':['Закрывающая фигурная скобка','Yopiluvchi figurali qavs'],'|':['Вертикальная черта','Vertikal chiziq'],':':['Двоеточие','Ikki nuqta'],'"':['Кавычки',"Qo'shtirnoq"],'<':['Знак меньше','Kichik belgisi'],'>':['Знак больше','Katta belgisi'],'?':['Вопросительный знак',"So'roq belgisi"],'№':['Знак номер','Raqam belgisi']};
+
+/* ---------- специальные клавиши: l=надпись, n=имя, r/u=как говорить, rd/ud=объяснение ---------- */
+const FN_D={1:['Открывает справку и помощь.','Yordam oynasini ochadi.'],2:['Переименовывает выбранный файл.',"Tanlangan fayl nomini o'zgartiradi."],5:['Обновляет страницу.','Sahifani yangilaydi.'],11:['Включает полноэкранный режим.',"To'liq ekran rejimini yoqadi."]};
+const SP={
+Escape:{l:'Esc',n:'Escape',r:'Клавиша Эскейп',u:'Eskeyp tugmasi',rd:'Отменяет действие или закрывает окно.',ud:'Amalni bekor qiladi yoki oynani yopadi.',k:'esc'},
+Backspace:{l:'⌫ Backspace',n:'Backspace',r:'Клавиша Бэкспейс',u:'Bekspeys tugmasi',rd:'Стирает букву слева от курсора.',ud:"Kursordan chapdagi belgini o'chiradi.",k:'del'},
+Tab:{l:'⇥ Tab',n:'Tab',r:'Клавиша Таб',u:'Tab tugmasi',rd:'Делает большой отступ или переходит к следующему полю.',ud:"Katta bo'sh joy qo'yadi yoki keyingi maydonga o'tadi.",k:'mod'},
+CapsLock:{l:'⇪ Caps Lock',n:'Caps Lock',r:'Клавиша Капс Лок',u:'Kaps Lok tugmasi',rd:'Включает и выключает большие буквы.',ud:"Katta harflarni yoqadi va o'chiradi.",k:'mod'},
+Enter:{l:'↵ Enter',n:'Enter',r:'Клавиша Энтер',u:'Enter tugmasi',rd:'Переносит на новую строку или подтверждает действие.',ud:"Yangi qatorga o'tkazadi yoki amalni tasdiqlaydi.",k:'ent'},
+ShiftLeft:{l:'⇧ Shift',n:'Shift',r:'Клавиша Шифт',u:'Shift tugmasi',rd:'Если держать её и нажать букву, получится большая буква.',ud:'Uni bosib turib harf bosilsa, katta harf chiqadi.',k:'mod'},
+ControlLeft:{l:'Ctrl',n:'Control',r:'Клавиша Контрол',u:'Kontrol tugmasi',rd:'Работает вместе с другими клавишами. Например, Контрол и Цэ — копировать, Контрол и Вэ — вставить.',ud:"Boshqa tugmalar bilan birga ishlaydi. Masalan, Kontrol va C — nusxa olish, Kontrol va V — qo'yish.",k:'mod'},
+MetaLeft:{l:'⊞ Win',n:'Windows',r:'Клавиша Виндоус',u:'Vindous tugmasi',rd:'Открывает меню Пуск.',ud:'Pusk menyusini ochadi.',k:'mod'},
+AltLeft:{l:'Alt',n:'Alt',r:'Клавиша Альт',u:'Alt tugmasi',rd:'Работает вместе с другими клавишами. Альт и Шифт меняют язык.',ud:'Boshqa tugmalar bilan birga ishlaydi. Alt va Shift tilni almashtiradi.',k:'mod'},
+Space:{l:'',n:'Пробел',r:'Клавиша Пробел',u:'Probel tugmasi',rd:'Делает пустое место между словами.',ud:"So'zlar orasida bo'sh joy qiladi.",k:'sym',tr:'Клавиша Пробел',tu:'Probel tugmasi'},
+ContextMenu:{l:'☰',n:'Menu',r:'Клавиша Меню',u:'Menyu tugmasi',rd:'Открывает меню, как правая кнопка мыши.',ud:"Sichqonchaning o'ng tugmasi kabi menyuni ochadi.",k:'mod'},
+Globe:{l:'🌐',k:'globe'},
+PrintScreen:{l:'PrtSc',n:'Print Screen',r:'Клавиша Принт Скрин',u:'Print Skrin tugmasi',rd:'Делает снимок экрана.',ud:'Ekran rasmini oladi.',k:'nav'},
+ScrollLock:{l:'ScrLk',n:'Scroll Lock',r:'Клавиша Скролл Лок',u:'Skroll Lok tugmasi',rd:'Блокирует прокрутку. Сейчас используется редко.',ud:'Aylantirishni bloklaydi. Hozir kam ishlatiladi.',k:'nav'},
+Pause:{l:'Pause',n:'Pause',r:'Клавиша Пауза',u:'Pauza tugmasi',rd:'Ставит на паузу некоторые программы.',ud:"Ba'zi dasturlarni to'xtatib turadi.",k:'nav'},
+Insert:{l:'Ins',n:'Insert',r:'Клавиша Инсерт',u:'Insert tugmasi',rd:'Переключает режим вставки и замены текста.',ud:"Matn qo'shish va almashtirish rejimini o'zgartiradi.",k:'nav'},
+Home:{l:'Home',n:'Home',r:'Клавиша Хоум',u:'Xoum tugmasi',rd:'Переносит курсор в начало строки.',ud:"Kursorni qator boshiga o'tkazadi.",k:'nav'},
+End:{l:'End',n:'End',r:'Клавиша Энд',u:'End tugmasi',rd:'Переносит курсор в конец строки.',ud:"Kursorni qator oxiriga o'tkazadi.",k:'nav'},
+PageUp:{l:'PgUp',n:'Page Up',r:'Клавиша Пейдж Ап',u:'Peyj Ap tugmasi',rd:'Листает страницу вверх.',ud:'Sahifani yuqoriga varaqlaydi.',k:'nav'},
+PageDown:{l:'PgDn',n:'Page Down',r:'Клавиша Пейдж Даун',u:'Peyj Daun tugmasi',rd:'Листает страницу вниз.',ud:'Sahifani pastga varaqlaydi.',k:'nav'},
+Delete:{l:'Del',n:'Delete',r:'Клавиша Делит',u:'Delit tugmasi',rd:'Удаляет букву справа от курсора или выбранный файл.',ud:"Kursordan o'ngdagi belgini yoki tanlangan faylni o'chiradi.",k:'del'},
+ArrowUp:{l:'↑',r:'Стрелка вверх',u:'Yuqoriga strelka',rd:'Двигает курсор вверх.',ud:'Kursorni yuqoriga suradi.',k:'nav'},
+ArrowDown:{l:'↓',r:'Стрелка вниз',u:'Pastga strelka',rd:'Двигает курсор вниз.',ud:'Kursorni pastga suradi.',k:'nav'},
+ArrowLeft:{l:'←',r:'Стрелка влево',u:'Chapga strelka',rd:'Двигает курсор влево.',ud:'Kursorni chapga suradi.',k:'nav'},
+ArrowRight:{l:'→',r:'Стрелка вправо',u:"O'ngga strelka",rd:'Двигает курсор вправо.',ud:"Kursorni o'ngga suradi.",k:'nav'},
+NumLock:{l:'Num',n:'Num Lock',r:'Клавиша Нам Лок',u:'Nam Lok tugmasi',rd:'Включает цифры на цифровом блоке справа.',ud:"O'ng tomondagi raqamli blokda raqamlarni yoqadi.",k:'mod'},
+NumpadDivide:{l:'/',r:'Знак делить',u:"Bo'lish belgisi",rd:'Делит числа, например в калькуляторе.',ud:"Sonlarni bo'ladi, masalan kalkulyatorda.",k:'sym'},
+NumpadMultiply:{l:'*',r:'Знак умножить',u:"Ko'paytirish belgisi",rd:'Умножает числа.',ud:"Sonlarni ko'paytiradi.",k:'sym'},
+NumpadSubtract:{l:'−',r:'Знак минус',u:'Ayirish belgisi',rd:'Вычитает числа.',ud:'Sonlarni ayiradi.',k:'sym'},
+NumpadAdd:{l:'+',r:'Знак плюс',u:"Qo'shish belgisi",rd:'Складывает числа.',ud:"Sonlarni qo'shadi.",k:'sym'},
+NumpadDecimal:{l:'.',r:'Точка',u:'Nuqta',rd:'Ставит точку или запятую в числе.',ud:"Sonda nuqta yoki vergul qo'yadi.",k:'sym'}
+};
+SP.ShiftRight=SP.ShiftLeft;SP.ControlRight=SP.ControlLeft;SP.AltRight=SP.AltLeft;SP.NumpadEnter=SP.Enter;
+for(let i=1;i<=12;i++){const d=FN_D[i]||['Функциональная клавиша. В разных программах делает разные команды.',"Funksional tugma. Har xil dasturlarda turli buyruqlarni bajaradi."];SP['F'+i]={l:'F'+i,n:'F'+i,r:'Клавиша Эф '+i,u:'Ef '+i+' tugmasi',rd:d[0],ud:d[1],k:'fn'}}
+const NORM={ShiftRight:'ShiftLeft',ControlRight:'ControlLeft',AltRight:'AltLeft',NumpadEnter:'Enter'};
+const ALIAS={MetaRight:'MetaLeft',OSLeft:'MetaLeft',OSRight:'MetaLeft'};
+
+/* ---------- состояние ---------- */
+let caps=false,physShift=false,sticky=false,typed='',lastLit=null;
+const shiftOn=()=>physShift||sticky;
+const up=()=>shiftOn()!==caps;
+const base=(c,lay)=>{if(c.startsWith('Digit'))return c[5];if(lay==='ru')return RU_B[c]||null;if(c.startsWith('Key'))return c[3].toLowerCase();return EN_B[c]||null};
+const shifted=(c,lay)=>(lay==='ru'?RU_S:EN_S)[c]||null;
+const isL=ch=>!!ch&&/^[a-zа-яё]$/i.test(ch);
+
+/* ---------- что это за клавиша (текст, озвучка, id для записи) ---------- */
+function sym(ch,sh){const n=SYM[ch]||['Знак','Belgi'];return{id:'S:'+ch,g:ch,tr:n[0]+' «'+ch+'»',tu:n[1]+' «'+ch+'»',sr:n[0],su:n[1],hr:n[0],
+  dr:sh?'Этот знак печатается вместе с клавишей Шифт.':'Этот знак печатается без Шифта.',du:sh?'Bu belgi Shift tugmasi bilan birga yoziladi.':'Bu belgi Shiftsiz yoziladi.'}}
+function item(c,lay,sh,U){
+  if(c==='Globe'){const ru=lay==='ru';return{id:'G:'+lay,g:'🌐',tr:ru?'Русские буквы':'Английские буквы',tu:ru?'Rus harflari':'Ingliz harflari',sr:ru?'Русский язык':'Английский язык',su:ru?'Rus tili':'Ingliz tili',dr:'Глобус переключает английские и русские буквы.',du:'Globus ingliz va rus harflarini almashtiradi.'}}
+  if(/^Numpad\d$/.test(c)||c.startsWith('Digit')){const n=+c.slice(-1),np=c.startsWith('Numpad');
+    if(!np&&sh&&shifted(c,lay))return sym(shifted(c,lay),true);
+    return{id:'D:'+n,g:String(n),tr:'Цифра '+n,tu:n+' raqami',sr:'Цифра '+DIG_R[n],su:DIG_U[n]+' raqami',hr:'цифра '+DIG_R[n],dr:'Цифры находятся в верхнем ряду и на цифровом блоке справа.',du:"Raqamlar yuqori qatorda va o'ng tomondagi raqamli blokda joylashgan."}}
+  if(c==='NumpadDecimal'){const s=SP[c];return{id:'K:NumpadDecimal',g:lay==='ru'?',':'.',tr:'Точка на цифровом блоке',tu:'Nuqta (raqamli blok)',sr:s.r,su:s.u,dr:s.rd,du:s.ud}}
+  if(SP[c]){const s=SP[c];return{id:'K:'+(NORM[c]||c),g:s.l||'␣',tr:s.tr||(s.n?'Клавиша '+s.n:s.r),tu:s.tu||(s.n?s.n+' tugmasi':s.u),sr:s.r,su:s.u,hr:s.r,dr:s.rd,du:s.ud,small:(s.l||'').length>3}}
+  const b=base(c,lay);if(!b)return null;
+  if(isL(b)){const ch=U?b.toUpperCase():b,ru=/[а-яё]/.test(b),B=b.toUpperCase();
+    const nm=ru?RU_LN[b]:EN_LN[b],nu=ru?RU_LU[b]:B;
+    return{id:'L:'+b,g:ch,tr:(U?'Большая буква ':'Буква ')+'«'+ch+'»',tu:(U?'Katta ':'')+'«'+ch+'» harfi',
+      sr:(U?'Большая буква ':'Буква ')+nm,su:(U?'Katta ':'')+nu+' harfi',hr:'буква '+nm,hu:ru?nu+' harfi':'',
+      dr:(ru?'Русская буква.':'Английская буква.')+(U?' Она большая, потому что включён Шифт или Капс Лок.':' Нажми её, чтобы напечатать.'),
+      du:(ru?'Rus alifbosidagi harf.':'Ingliz alifbosidagi harf.')+(U?' U katta, chunki Shift yoki Kaps Lok yoqilgan.':' Yozish uchun uni bosing.')}}
+  const s2=sh&&shifted(c,lay);return sym(s2||b,!!s2);
+}
+/* список всего, что можно озвучить своим голосом */
+const ITEMS=[];{const seen=new Set();
+  for(const lay of ['en','ru'])for(const k of KEYS)for(const sh of [false,true]){
+    if(sh&&!shifted(k.c,lay))continue;const it=item(k.c,lay,sh,false);if(!it||seen.has(it.id))continue;seen.add(it.id);ITEMS.push(Object.assign(it,{code:k.c,lay,sh}))}}
+const ck=(l,t,id)=>l+'|'+t+'|'+id;
+
+/* ---------- рисуем клавиши ---------- */
+const box=$('#keys'),EL={};
+for(const k of KEYS){const d=document.createElement('div');d.className='key';d.dataset.c=k.c;k.el=d;EL[k.c]=d;box.appendChild(d)}
+function cls(c){if(SP[c])return 'k-'+SP[c].k;if(c.startsWith('Numpad')||c.startsWith('Digit'))return 'k-dig';return isL(base(c,S.layout))?'':'k-sym'}
+function label(){
+  for(const k of KEYS){const c=k.c,d=k.el;let h='',x='key '+cls(c);
+    if(c.startsWith('Numpad')&&/\d$/.test(c)){h='<span class="mn">'+c.slice(-1)+'</span>'}
+    else if(c==='NumpadDecimal'){h=S.layout==='ru'?',':'.'}
+    else if(c==='Space'){h=S.layout==='ru'?'Пробел':'Space';x+=' long'}
+    else if(SP[c]){h=SP[c].l;if(h.length>2&&c!=='Globe')x+=' long'}
+    else{const b=base(c,S.layout),s=shifted(c,S.layout);
+      if(isL(b)){h=up()?b.toUpperCase():b;x+=' letter'}
+      else{h=(s?'<span class="tp">'+s+'</span>':'')+'<span class="mn">'+b+'</span>';if(s)x+=' two'}}
+    if(c==='CapsLock')h+='<span class="led'+(caps?' on':'')+'"></span>';
+    if(c==='NumLock')h+='<span class="led on"></span>';
+    if((c==='ShiftLeft'||c==='ShiftRight')&&sticky)x+=' down';
+    else if(d.classList.contains('down'))x+=' down';
+    if(d.classList.contains('lit'))x+=' lit';
+    if(S.edit){const it=item(c,S.layout,shiftOn(),false);if(it)x+=clips[ck(S.elang,S.etype,it.id)]?' has':' miss'}
+    d.className=x;d.innerHTML=h}
+  const gb=document.querySelector('[data-dd=layout]');if(gb)gb.textContent='🌐 '+S.layout.toUpperCase()+' ▾';
+  if(S.edit)ecount();
+}
+function layout(){
+  const w=$('#wrap'),vh=window.visualViewport?visualViewport.height:innerHeight,top=w.getBoundingClientRect().top+scrollY;
+  const byW=(w.clientWidth-8)/(TW+.6),byH=(vh-top-30)/(TH+.9),U=Math.max(10,Math.min(byW,Math.max(byH,Math.min(byW,24))));
+  $('#kb').style.setProperty('--u',U+'px');box.style.width=TW*U+'px';box.style.height=TH*U+'px';
+  const g=U*.07;for(const k of KEYS){k.el.style.display='';Object.assign(k.el.style,{left:k.x*U+g+'px',top:k.y*U+g+'px',width:k.w*U-2*g+'px',height:k.h*U-2*g+'px'})}
+}
+{const ro=new ResizeObserver(()=>requestAnimationFrame(layout));document.querySelectorAll('.bar,.panel,.typed,.rec').forEach(el=>ro.observe(el));
+ addEventListener('resize',layout);if(window.visualViewport)visualViewport.addEventListener('resize',layout);
+ new MutationObserver(()=>requestAnimationFrame(layout)).observe(document.body,{attributes:true,attributeFilter:['class']})}
+
+/* ---------- звук ---------- */
+let ac=null;
+function AC(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
+function tick(down){
+  if(!S.click)return;
+  try{AC();const t=ac.currentTime,len=down?.035:.022,buf=ac.createBuffer(1,Math.floor(ac.sampleRate*len),ac.sampleRate),a=buf.getChannelData(0);
+    for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,4);
+    const n=ac.createBufferSource();n.buffer=buf;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=down?2400+Math.random()*500:3600;f.Q.value=.9;
+    const g=ac.createGain();g.gain.value=down?.9:.4;n.connect(f).connect(g).connect(ac.destination);n.start(t);
+    if(down){const o=ac.createOscillator(),og=ac.createGain();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(60,t+.05);og.gain.setValueAtTime(.35,t);og.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(og).connect(ac.destination);o.start(t);o.stop(t+.07)}
+  }catch(e){}
+}
+function beep(f){try{AC();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.13)}catch(e){}}
+
+/* ---------- хранилище голоса: артефакт (облако) или это устройство ---------- */
+const clips={};const dec=new Map(),blobC=new Map();
+let cdb=null,cas=null,cdl=null,ctts=null;
+let idb=null;
+function idbOpen(){return new Promise(r=>{try{const q=indexedDB.open('kbt-voice',1);q.onupgradeneeded=()=>q.result.createObjectStore('c');q.onsuccess=()=>r(idb=q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+function idbDo(mode,fn){return new Promise(r=>{if(!idb)return r(null);try{const t=idb.transaction('c',mode);fn(t.objectStore('c'));t.oncomplete=()=>r(true);t.onerror=()=>r(null)}catch(e){r(null)}})}
+function idbAll(){return new Promise(r=>{if(!idb)return r([]);const out=[];try{const q=idb.transaction('c').objectStore('c').openCursor();q.onsuccess=()=>{const cu=q.result;if(cu){out.push([cu.key,cu.value]);cu.continue()}else r(out)};q.onerror=()=>r(out)}catch(e){r(out)}})}
+const docId=k=>[...k].map(ch=>ch.codePointAt(0).toString(16)).join('-');
+const cloud=()=>!!(cdb&&cas);
+async function loadAll(){
+  await idbOpen();const lb={},loc=[];
+  for(const [k,v] of await idbAll()){if(String(k).startsWith('#b:'))lb[String(k).slice(3)]=v;else loc.push([k,v])}
+  for(const [k,v] of loc){if(v&&v.bid)v.blob=lb[v.bid];if(v&&v.blob)clips[k]=v}
+  if(cdb){try{const snap=await cdb.collection('voice').limit(1000).get();
+    for(const d of snap.docs){const v=d.data();if(v&&v.k&&v.a)clips[v.k]={a:v.a,s:+v.s||0,e:+v.e||0}}}catch(e){}}
+  $('#estore').textContent=cloud()?'☁ Сохраняется в артефакте (на всех устройствах)':'💾 Сохраняется только на этом устройстве';
+  label();preload();
+}
+async function preload(){const seen=new Set();for(const c of Object.values(clips)){const k=c.a||c.blob;if(seen.has(k))continue;seen.add(k);try{await decodeSrc(c)}catch(e){}await wait(30)}}
+function upType(b,name){const t=((b.type||'')+' '+(name||'')).toLowerCase();if(t.includes('webm'))return 'video/webm';if(/mp4|m4a|aac|quicktime|\.mov/.test(t))return 'video/mp4';return null}
+async function upload(blob,name){if(!cloud())return null;const t=upType(blob,name);if(!t)return null;try{const r=await cas.upload(blob,{type:t});blobC.set(r.id,Promise.resolve(blob));return r.id}catch(e){return null}}
+function gc(old){if(old&&old.a&&cas&&!Object.values(clips).some(c=>c.a===old.a))cas.delete(old.a).catch(()=>{})}
+async function saveRef(key,src,s,e){
+  const old=clips[key];
+  if(src.a&&cloud()){try{await cdb.doc('voice/'+docId(key)).set({k:key,a:src.a,s,e,t:Date.now()});clips[key]={a:src.a,blob:src.blob,s,e};idbDo('readwrite',st=>st.delete(key));gc(old);return}catch(err){}}
+  clips[key]={blob:src.blob,bid:src.bid,s,e};
+  await idbDo('readwrite',st=>st.put(src.bid?{bid:src.bid,s,e}:{blob:src.blob,s,e},key));
+  if(old&&old.a&&cdb){cdb.doc('voice/'+docId(key)).delete().catch(()=>{});gc(old)}
+}
+async function saveClip(key,blob,s,e,name){
+  let b=blob,ss=s,ee=e;
+  if(cloud()&&!upType(b,name)){try{b=await reencode(blob,s,e);ee=e-s+.15;ss=0;name=''}catch(x){}}
+  const a=await upload(b,name);
+  if(cloud()&&!a)toast('Не удалось сохранить в артефакт — сохраняю на этом устройстве');
+  await saveRef(key,{a,blob:b},ss,ee)}
+async function delClip(key){const c=clips[key];if(!c)return;delete clips[key];if(c.a&&cdb)cdb.doc('voice/'+docId(key)).delete().catch(()=>{});gc(c);idbDo('readwrite',st=>st.delete(key))}
+function clipBlob(c){if(c.blob)return Promise.resolve(c.blob);if(!blobC.has(c.a)){const p=fetch('/_blob/'+c.a).then(r=>{if(!r.ok)throw 0;return r.blob()});p.catch(()=>blobC.delete(c.a));blobC.set(c.a,p)}return blobC.get(c.a)}
+function decodeAB(ab){AC();return new Promise((res,rej)=>{try{const p=ac.decodeAudioData(ab,res,rej);if(p&&p.catch)p.catch(rej)}catch(e){rej(e)}})}
+function decodeSrc(c){const k=c.a||c.blob;if(dec.has(k))return dec.get(k);const p=clipBlob(c).then(b=>b.arrayBuffer()).then(decodeAB);dec.set(k,p);p.catch(()=>dec.delete(k));return p}
+const getBuf=k=>clips[k]?decodeSrc(clips[k]):Promise.resolve(null);
+
+/* ---------- воспроизведение: мой голос, если записан, иначе синтезатор ---------- */
+let playTok=0,curSrc=null;
+function stopAll(){playTok++;try{curSrc&&curSrc.stop()}catch(e){}curSrc=null;try{if(hasTTS&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}catch(e){}}
+async function playClip(k,tok){
+  const b=await getBuf(k);if(!b||tok!==playTok)return;const c=clips[k];
+  const s=Math.max(0,c.s||0),e=c.e>s?Math.min(c.e,b.duration):b.duration;
+  return new Promise(r=>{const src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.onended=r;curSrc=src;src.start(0,s,e-s)})}
+const hasTTS='speechSynthesis' in window;
+const vs=()=>hasTTS?speechSynthesis.getVoices():[];
+const pick=l=>vs().find(v=>v.lang.toLowerCase().replace('_','-').startsWith(l));
+function vstat(){const r=pick('ru'),u=pick('uz'),t=pick('tr');$('#vstat').textContent=!hasTTS?'Синтезатор голоса недоступен':'Синтезатор RU '+(r?'✓':'✗')+' · UZ '+(u?'✓':t?'≈':'✗')}
+if(hasTTS)speechSynthesis.onvoiceschanged=vstat;
+function utter(text,l){const u=new SpeechSynthesisUtterance(text);const v=l==='uz'?(pick('uz')||pick('tr')):pick(l);
+  if(v)u.voice=v;u.lang=v?v.lang:(l==='uz'?'uz-UZ':'ru-RU');u.rate=l==='uz'?.9:.95;u.pitch=1.1;return u}
+function synth(text,l,tok){
+  return new Promise(res=>{
+    if(tok!==playTok||!hasTTS)return res();
+    const u=utter(text,l);const to=setTimeout(res,text.length*110+2500);u.onend=u.onerror=()=>{clearTimeout(to);res()};speechSynthesis.speak(u)})}
+let holdTouch=false,deferred=null;
+function later(fn){if(holdTouch)deferred=fn;else fn()}
+function speakItem(it){later(()=>speakNow(it))}
+async function speakNow(it){
+  stopAll();if(!S.voice)return;const tok=playTok,d=S.mode==='desc',langs=S.lang==='both'?['ru','uz']:[S.lang];
+  const parts=langs.map(l=>{const kd=ck(l,'d',it.id),kn=ck(l,'n',it.id),nm=l==='ru'?it.sr:it.su,ds=l==='ru'?it.dr:it.du;
+    return{l,clip:d&&clips[kd]?kd:(clips[kn]?kn:null),extra:d&&!clips[kd]&&clips[kn]?ds:null,text:d?nm+'. '+ds:nm}});
+  if(!parts.some(p=>p.clip)){if(hasTTS)for(const p of parts)speechSynthesis.speak(utter(p.text,p.l));return}
+  for(const p of parts){if(tok!==playTok)return;
+    try{if(p.clip){await playClip(p.clip,tok);if(p.extra)await synth(p.extra,p.l,tok)}else await synth(p.text,p.l,tok)}
+    catch(e){await synth(p.text,p.l,tok)}}
+}
+
+/* ---------- табло ---------- */
+function show(c){
+  const i=item(c,S.layout,shiftOn(),up());if(!i)return;
+  const g=$('#glyph');g.textContent=i.g;g.classList.toggle('small',!!i.small||i.g.length>2);g.classList.add('pop');setTimeout(()=>g.classList.remove('pop'),90);
+  $('#title').textContent=S.lang==='uz'?i.tu:i.tr;
+  $('#dru').textContent=S.lang==='uz'?'':i.dr;$('#duz').textContent=S.lang==='ru'?'':(S.lang==='uz'?i.du:i.tu+' — '+i.du);
+  speakItem(i);
+  if(c!=='Globe'&&!SP[c]||/^Numpad(Add|Subtract|Multiply|Divide|Decimal)$/.test(c))type(i.g);
+}
+function type(ch){typed=(typed+ch).slice(-120);$('#tt').textContent=typed}
+
+/* ---------- нажатие ---------- */
+function press(c,ev){
+  const el=EL[c];if(!el)return;
+  if(lastLit&&lastLit!==el)lastLit.classList.remove('lit');el.classList.add('down','lit');lastLit=el;tick(true);
+  if(c==='CapsLock')caps=ev?ev.getModifierState('CapsLock'):!caps;
+  else if(ev&&ev.getModifierState)caps=ev.getModifierState('CapsLock');
+  if(S.edit){if(c==='ShiftLeft'||c==='ShiftRight'){if(ev)physShift=true}label();queue=null;const it0=item(c,S.layout,shiftOn(),false);later(()=>openRec(it0,true));return}
+  if(c==='ShiftLeft'||c==='ShiftRight'){if(ev)physShift=true;else sticky=!sticky}
+  if(c==='Globe'){S.layout=S.layout==='ru'?'en':'ru';save()}
+  label();show(c);
+  if(c==='Backspace'){typed=typed.slice(0,-1);$('#tt').textContent=typed}
+  if(c==='Space')type(' ');
+  if(c==='Enter'||c==='NumpadEnter')type(' ⏎ ');
+  if(!ev&&sticky&&c!=='ShiftLeft'&&c!=='ShiftRight'&&!SP[c]){sticky=false;label()}
+}
+function release(c){const el=EL[c];if(!el||!el.classList.contains('down'))return;el.classList.remove('down');tick(false);if((c==='ShiftLeft'||c==='ShiftRight')&&sticky)label()}
+
+addEventListener('keydown',e=>{if(ddFor)ddClose();
+  if(e.target&&e.target.tagName==='INPUT')return;
+  if(document.body.classList.contains('recording')){
+    if(rstate==='count'||rstate==='rec'){e.preventDefault();if(e.code==='Escape')cancelTake();return}
+    if(rstate==='review'&&(e.code==='Enter'||e.code==='NumpadEnter')){e.preventDefault();doSave();return}
+    if(e.code==='Escape'){e.preventDefault();closeRec();return}
+  }
+  if(document.body.classList.contains('prompt')){e.preventDefault();return}
+  const c=ALIAS[e.code]||e.code;if(!EL[c])return;e.preventDefault();if(e.repeat)return;press(c,e)});
+addEventListener('keyup',e=>{const c=ALIAS[e.code]||e.code;if(!EL[c])return;e.preventDefault();if(c==='ShiftLeft'||c==='ShiftRight'){physShift=false;label()}
+  if(c==='CapsLock'&&e.getModifierState){caps=e.getModifierState('CapsLock');label()}release(c)});
+addEventListener('blur',()=>{physShift=false;for(const c in EL)EL[c].classList.remove('down');label()});
+box.addEventListener('pointerdown',e=>{const k=e.target.closest('.key');if(!k)return;e.preventDefault();
+  if(rstate==='count'||rstate==='rec'||document.body.classList.contains('prompt'))return;const c=k.dataset.c;
+  holdTouch=e.pointerType!=='mouse';deferred=null;press(c,null);
+  const end=()=>{removeEventListener('pointerup',end);removeEventListener('pointercancel',end);release(c);
+    if(holdTouch){holdTouch=false;AC();const f=deferred;deferred=null;if(f)f()}};
+  addEventListener('pointerup',end);addEventListener('pointercancel',end)});
+box.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- студия записи ---------- */
+let cur=null,queue=null,rstate='idle',take=0,pending=null,mic=null,micBlocked=false,autoT=null;
+const curKey=()=>ck(S.elang,S.etype,cur.id);
+function script(it){const ru=S.elang==='ru',d=S.etype==='d';
+  const t=ru?it.tr:it.tu,ds=ru?it.dr:it.du;
+  const say=ru?(it.hr&&it.hr.toLowerCase()!==it.tr.toLowerCase()?'Произносите: «'+it.hr+'»':''):(it.hu?'Произносите: «'+it.hu+'»':'');
+  return{text:d?t+'. '+ds:t,hint:say}}
+function lights(n){['l1','l2','l3'].forEach(i=>$('#'+i).className='');
+  if(n===3)$('#l1').className='r';else if(n===2){$('#l1').className='r';$('#l2').className='y'}else if(n===1)$('#l2').className='y';else if(n===0)$('#l3').className='g'}
+function setState(st){rstate=st;const has=cur&&!!clips[curKey()];
+  const v={rgo:st==='idle',rstop:st==='count'||st==='rec',rplay:(st==='idle'&&has)||st==='review',rsave:st==='review',rredo:st==='review',rdel:st==='idle'&&has,rskip:st!=='count'&&st!=='rec'&&!!queue,rfile:st==='idle'||st==='review',rclose:st!=='count'&&st!=='rec'};
+  for(const k in v)$('#'+k).style.display=v[k]?'':'none'}
+const stat=(t,c)=>{const s=$('#rstat');s.textContent=t;s.style.color=c||'#fff'};
+function openRec(it,auto){
+  if(!it)return;clearTimeout(autoT);cancelTake(true);cur=it;pending=null;
+  if(it.lay&&it.lay!==S.layout&&!it.id.startsWith('D:')&&!it.id.startsWith('K:')){S.layout=it.lay}
+  document.body.classList.remove('prompt');document.body.classList.add('recording');
+  const sc=script(it),rk=$('#rkey');rk.textContent=it.g;rk.classList.toggle('small',it.g.length>2);
+  $('#rscript').textContent=sc.text;$('#rscript').classList.toggle('long',sc.text.length>60);$('#rhint').textContent=sc.hint;
+  $('#rmeta').textContent=(S.elang==='ru'?'Русский':'Узбекский')+' · '+(S.etype==='n'?'Название':'Объяснение')+(queue?' · осталось '+(queue.length):'')+(clips[curKey()]?' · уже записано':'');
+  lights(-1);$('#rlev').style.width='0';
+  if(it.code&&EL[it.code]){if(lastLit)lastLit.classList.remove('lit');EL[it.code].classList.add('lit');lastLit=EL[it.code]}
+  label();
+  setState('idle');stat('');
+  if(auto!==false)startTake();
+}
+function closeRec(){clearTimeout(autoT);cancelTake(true);queue=null;cur=null;document.body.classList.remove('recording');setState('idle');label()}
+function pickMime(){if(!window.MediaRecorder)return '';for(const m of ['audio/webm;codecs=opus','audio/webm','audio/mp4'])if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))return m;return ''}
+let mr=null,raf=0,force=false;
+function cancelTake(silent){take++;cancelAnimationFrame(raf);try{mr&&mr.state!=='inactive'&&(mr.onstop=null,mr.stop())}catch(e){}mr=null;lights(-1);if(!silent&&cur){setState('idle');stat('Отменено')}}
+async function startTake(){
+  stopAll();clearTimeout(autoT);const my=++take;pending=null;setState('count');stat('Приготовьтесь читать…','#ffe27a');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){return micFail({name:'нет доступа к микрофону в этом окне'})}
+  try{if(!(mic&&mic.active)){try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e1){mic=await navigator.mediaDevices.getUserMedia({audio:true})}}micBlocked=false}catch(e){return micFail(e)}
+  if(my!==take)return;
+  AC();const an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(mic).connect(an);
+  const buf=new Float32Array(an.fftSize);const rms=()=>{an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];return Math.sqrt(s/buf.length)};
+  let noise=0,nn=0,lvl=0;const meter=()=>{if(my!==take)return;lvl=rms();$('#rlev').style.width=Math.min(100,lvl*500)+'%';if(rstate==='count'){noise+=lvl;nn++}raf=requestAnimationFrame(meter)};meter();
+  const chunks=[];const mt=pickMime();
+  for(const n of [3,2,1]){if(my!==take)return;lights(n);stat('Читайте про себя… '+n,'#ffe27a');beep(n===1?700:520);
+    if(n===1){await wait(160);if(my!==take)return;mr=new MediaRecorder(mic,mt?{mimeType:mt}:{});mr.ondataavailable=e=>e.data&&e.data.size&&chunks.push(e.data);mr.start();await wait(840)}else await wait(1000)}
+  if(my!==take)return;
+  lights(0);setState('rec');stat('🟢 ГОВОРИТЕ!','#2bff7a');
+  const thr=Math.max(.02,(nn?noise/nn:0)*3),t0=Date.now(),sil=S.etype==='d'?1300:800,max=S.etype==='d'?16000:4500;let heard=false,last=0;
+  const stopped=new Promise(r=>{mr.onstop=r});force=false;
+  while(my===take){await wait(50);const now=Date.now();if(lvl>thr){heard=true;last=now}
+    if(force||(heard&&now-last>sil)||now-t0>max||(!heard&&now-t0>5000))break}
+  if(my!==take)return;
+  try{mr.stop()}catch(e){}await stopped;cancelAnimationFrame(raf);lights(-1);$('#rlev').style.width='0';
+  if(my!==take)return;
+  await processBlob(new Blob(chunks,{type:mr.mimeType||mt||'audio/webm'}),my);
+}
+function micFail(e){micBlocked=true;lights(-1);setState('idle');
+  stat('Браузер не дал микрофон ('+((e&&e.name)||'запрет')+'). Нажмите «🎬 Суфлёр» сверху — запишем всё через Диктофон iPhone одной дорожкой.','#ffb35c')}
+function trimInfo(b){const d=b.getChannelData(0),f=Math.max(1,Math.floor(b.sampleRate*.01)),n=Math.floor(d.length/f),r=new Float32Array(n);let mx=0;
+  for(let i=0;i<n;i++){let s=0;for(let j=i*f;j<(i+1)*f;j++)s+=d[j]*d[j];r[i]=Math.sqrt(s/f);if(r[i]>mx)mx=r[i]}
+  if(mx<.01)return null;const th=Math.max(.008,mx*.1);let a=0;while(a<n&&r[a]<th)a++;let z=n-1;while(z>a&&r[z]<th)z--;if(z-a<6)return null;
+  return{s:Math.max(0,a*.01-.08),e:Math.min(b.duration,(z+1)*.01+.18)}}
+async function processBlob(blob,my,name){
+  stat('Убираю тишину…','#ffe27a');
+  let b;try{b=await decodeAB(await blob.arrayBuffer())}catch(e){setState('idle');stat('Не получилось прочитать запись. Попробуйте ещё раз.','#ff6b6b');return}
+  if(my!==undefined&&my!==take)return;
+  const t=trimInfo(b);if(!t){setState('idle');stat('Голос не слышно 🙉 Скажите громче и ближе к микрофону.','#ff6b6b');return}
+  pending={blob,s:t.s,e:t.e,b,name};setState('review');stat('Слушайте, что получилось…','#7fd3ff');
+  await playPending();
+  if(rstate!=='review')return;
+  if(S.auto&&queue){stat('Сохраню через 2 секунды… (↻ Заново — если плохо)','#ffe27a');autoT=setTimeout(()=>{if(rstate==='review')doSave()},2000)}
+  else stat('Хорошо? Нажмите ✓ Сохранить или ↻ Заново','#ffe27a');
+}
+function playPending(){return new Promise(r=>{if(!pending)return r();stopAll();const s=ac.createBufferSource();s.buffer=pending.b;s.connect(ac.destination);s.onended=r;curSrc=s;s.start(0,pending.s,pending.e-pending.s)})}
+async function doSave(){clearTimeout(autoT);if(!pending||!cur)return;const p=pending;pending=null;setState('saving');stat('Сохраняю…','#ffe27a');
+  await saveClip(curKey(),p.blob,p.s,p.e,p.name);stat('✓ Сохранено','#2bff7a');label();await wait(350);next()}
+function next(){if(!queue){setState('idle');openRecIdle();return}
+  queue=queue.filter(it=>!clips[ck(S.elang,S.etype,it.id)]&&it!==cur);
+  if(!queue.length){queue=null;setState('idle');stat('🎉 Готово! Всё записано.','#2bff7a');sticky=false;label();return}
+  const it=queue[0];sticky=!!it.sh;openRec(it,true)}
+function openRecIdle(){if(cur){$('#rmeta').textContent=(S.elang==='ru'?'Русский':'Узбекский')+' · '+(S.etype==='n'?'Название':'Объяснение')+' · записано';setState('idle')}}
+async function reencode(blob,s,e){AC();const b=await decodeAB(await blob.arrayBuffer());const dest=ac.createMediaStreamDestination(),src=ac.createBufferSource();src.buffer=b;src.connect(dest);
+  const mt=pickMime(),rec=new MediaRecorder(dest.stream,mt?{mimeType:mt}:{}),ch=[];rec.ondataavailable=x=>x.data.size&&ch.push(x.data);const done=new Promise(r=>rec.onstop=r);
+  rec.start();src.start(0,s,e-s);await new Promise(r=>src.onended=r);await wait(150);rec.stop();await done;return new Blob(ch,{type:rec.mimeType||'audio/webm'})}
+
+$('#rgo').onclick=()=>startTake();
+$('#rstop').onclick=()=>{if(rstate==='rec'){force=true;return}cancelTake(false);queue=null};
+$('#rplay').onclick=async()=>{if(rstate==='review')return playPending();if(cur&&clips[curKey()]){stopAll();try{await playClip(curKey(),playTok)}catch(e){}}};
+$('#rsave').onclick=()=>doSave();
+$('#rredo').onclick=()=>{clearTimeout(autoT);startTake()};
+$('#rdel').onclick=async()=>{if(!cur)return;await delClip(curKey());label();setState('idle');stat('Удалено')};
+$('#rskip').onclick=()=>{clearTimeout(autoT);cancelTake(true);if(!queue)return;queue=queue.filter(x=>x!==cur).concat([cur]);
+  const it=queue[0];if(it===cur){setState('idle');stat('Это последняя');return}sticky=!!it.sh;openRec(it,true)};
+$('#rclose').onclick=()=>{sticky=false;closeRec()};
+$('#rfin').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!cur)return;clearTimeout(autoT);cancelTake(true);await processBlob(f,undefined,f.name)};
+
+/* ---------- панель редактирования ---------- */
+function ecount(){let n=0;for(const it of ITEMS)if(clips[ck(S.elang,S.etype,it.id)])n++;$('#ecount').textContent='Записано '+n+' из '+ITEMS.length}
+function missing(){return ITEMS.filter(it=>!clips[ck(S.elang,S.etype,it.id)])}
+$('#qall').onclick=()=>{const m=missing();if(!m.length){toast('Всё уже записано 🎉');return}queue=m;sticky=!!m[0].sh;openRec(m[0],true)};
+$('#auto').onclick=()=>{S.auto=!S.auto;save();bar()};
+$('#edit').onclick=()=>{S.edit=!S.edit;document.body.classList.toggle('edit',S.edit);if(!S.edit){sticky=false;closeRec();prClose()}else toast('Нажмите на клавишу, чтобы записать её своим голосом. Красные — ещё не записаны.');bar();label();layout()};
+function b64(blob){return new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(blob)})}
+$('#exp').onclick=async()=>{const keys=Object.keys(clips);if(!keys.length){toast('Пока нечего сохранять');return}
+  toast('Собираю файл…');const out={v:1,clips:{}};
+  for(const k of keys){try{const c=clips[k],bl=await clipBlob(c);out.clips[k]={s:c.s,e:c.e,m:bl.type||c.m,d:await b64(bl)}}catch(e){}}
+  const data=JSON.stringify(out),fn='moy-golos-klaviatura.json';
+  if(cdl){try{await cdl.save({filename:fn,data:new Blob([data],{type:'application/json'})});return}catch(e){if(e&&e.code==='declined')return}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove()}catch(e){toast('Скачивание здесь недоступно')}};
+$('#imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  let j;try{j=JSON.parse(await f.text())}catch(_){toast('Это не файл голоса');return}
+  const ent=Object.entries((j&&j.clips)||{});let i=0;
+  for(const [k,v] of ent){i++;$('#ecount').textContent='Загружаю '+i+' из '+ent.length+'…';
+    try{const bin=atob(v.d),u=new Uint8Array(bin.length);for(let x=0;x<bin.length;x++)u[x]=bin.charCodeAt(x);await saveClip(k,new Blob([u],{type:v.m||'audio/webm'}),+v.s||0,+v.e||0)}catch(_){}}
+  toast('Загружено записей: '+i);label()};
+
+/* ---------- суфлёр: одна длинная запись через Диктофон, потом нарезка ---------- */
+let PS=null;try{PS=JSON.parse(localStorage.getItem('kbt-ps')||'null')}catch(e){}
+const savePS=()=>{try{localStorage.setItem('kbt-ps',JSON.stringify(PS))}catch(e){}};
+let prTok=0,prState='intro',PR=null,prBuf=null,prBlob=null,wl=null;
+S.psize=S.psize||20;
+const CD=3,LEAD=4,gnOf=t=>t==='d'?9:3.5;
+const pst=(t,c)=>{const x=$('#pstat');x.textContent=t;x.style.color=c||'#fff'};
+function plights(n){['p1','p2','p3'].forEach(i=>$('#'+i).className='');
+  if(n===3)$('#p1').className='r';else if(n===2){$('#p1').className='r';$('#p2').className='y'}else if(n===1)$('#p2').className='y';else if(n===0)$('#p3').className='g'}
+function setPr(st){prState=st;const v={psize:st==='intro',pgo:st==='intro'||st==='done',pstop:st==='run',pup:(st==='intro'&&!!PS)||st==='done'||st==='review',psave:st==='review',pclose:st!=='run'&&st!=='busy'};
+  for(const k in v)$('#'+k).style.display=v[k]?'':'none';$('#plist').classList.toggle('on',st==='review');
+  document.querySelectorAll('[data-ps]').forEach(b=>b.classList.toggle('on',+b.dataset.ps===S.psize))}
+const LN=l=>l==='ru'?'Русский':'Узбекский',TN=t=>t==='n'?'Название':'Объяснение';
+function prIntro(){prTok++;plights(-1);$('#pkey').textContent='🎬';
+  $('#pmeta').textContent=LN(S.elang)+' · '+TN(S.etype)+' · не записано: '+missing().length;
+  $('#pscript').textContent='Запишем голос через Диктофон iPhone — одной дорожкой';
+  $('#phint').textContent='1) Откройте «Диктофон» и начните запись. 2) Вернитесь сюда, выберите, сколько клавиш, и нажмите ▶ Старт. 3) Читайте текст, когда загорится 🟢. 4) В конце остановите Диктофон → «Поделиться» → «Сохранить в Файлы». 5) Нажмите «📁 Загрузить запись».';
+  pst(PS?'Есть сеанс без загрузки ('+LN(PS.lang)+', '+PS.ids.length+' шт.) — можно загрузить его запись.':'',PS?'#ffe27a':'#fff');setPr('intro')}
+function prOpen(){closeRec();document.body.classList.add('prompt');prIntro()}
+function prClose(){prTok++;try{wl&&wl.release()}catch(e){}document.body.classList.remove('prompt');sticky=false;label()}
+function prShow(it,i,n){
+  if(it.lay&&!it.id.startsWith('D:')&&!it.id.startsWith('K:'))S.layout=it.lay;sticky=!!it.sh;
+  const sc=script(it);$('#pkey').textContent=it.g;$('#pkey').classList.toggle('small',it.g.length>2);
+  $('#pscript').textContent=sc.text;$('#phint').textContent=sc.hint;$('#pmeta').textContent=LN(PS.lang)+' · '+TN(PS.type)+' · '+(i+1)+' из '+n;
+  if(it.code&&EL[it.code]){if(lastLit)lastLit.classList.remove('lit');EL[it.code].classList.add('lit');lastLit=EL[it.code]}label()}
+async function prRun(){
+  const list=missing().slice(0,S.psize);if(!list.length){toast('Всё уже записано 🎉');return}
+  PS={lang:S.elang,type:S.etype,ids:list.map(i=>i.id),gn:gnOf(S.etype),done:0};savePS();
+  const my=++prTok,P=CD+PS.gn,t0=performance.now();setPr('run');
+  try{wl=await navigator.wakeLock.request('screen')}catch(e){}
+  const at=x=>new Promise(r=>setTimeout(r,Math.max(0,t0+x*1000-performance.now())));
+  $('#pkey').textContent='🎙';$('#pscript').textContent='Начинаем! Диктофон уже записывает?';$('#phint').textContent='Не выключайте экран и не уходите со страницы.';
+  for(let c=LEAD;c>0;c--){pst('Старт через '+c,'#ffe27a');await at(LEAD-c+1);if(my!==prTok)return}
+  for(let i=0;i<list.length;i++){const st=LEAD+i*P;
+    prShow(list[i],i,list.length);
+    for(const n of [3,2,1]){plights(n);pst('Читайте про себя… '+n,'#ffe27a');await at(st+(3-n)+1);if(my!==prTok)return}
+    plights(0);pst('🟢 ГОВОРИТЕ!','#2bff7a');PS.done=i+1;savePS();
+    await at(st+P);if(my!==prTok)return}
+  prDone()}
+function prDone(){prTok++;try{wl&&wl.release()}catch(e){}plights(-1);sticky=false;label();
+  if(PS&&PS.done<PS.ids.length){PS.ids=PS.ids.slice(0,PS.done);savePS()}
+  if(!PS||!PS.ids.length){PS=null;savePS();prIntro();return}
+  $('#pkey').textContent='✅';$('#pscript').textContent='Готово! Остановите запись в Диктофоне.';
+  $('#phint').textContent='Диктофон → эта запись → «Поделиться» → «Сохранить в Файлы». Потом вернитесь и нажмите «📁 Загрузить запись».';
+  pst('Записано клавиш: '+PS.ids.length,'#2bff7a');setPr('done')}
+async function prUpload(f){
+  if(!PS){toast('Сначала нажмите ▶ Старт и прочитайте клавиши');return}
+  setPr('busy');pst('Открываю запись…','#ffe27a');
+  let b;try{b=await decodeAB(await f.arrayBuffer())}catch(e){pst('Не получилось открыть файл. Нужна запись из Диктофона (.m4a).','#ff6b6b');setPr(PR?'review':'done');return}
+  pst('Ищу, где какая клавиша…','#ffe27a');await wait(30);
+  const fr=.02,d=b.getChannelData(0),F=Math.max(1,Math.floor(b.sampleRate*fr)),n=Math.floor(d.length/F),r=new Float32Array(n);
+  for(let i=0;i<n;i++){let q=0;for(let j=i*F;j<(i+1)*F;j++)q+=d[j]*d[j];r[i]=Math.sqrt(q/F)}
+  const so=Array.from(r).sort((x,y)=>x-y),noise=so[Math.floor(n*.3)]||0,mx=so[Math.floor(n*.995)]||0;
+  const thr=Math.max(noise*3.5,mx*.07,.004),sp=new Uint8Array(n),ps=new Uint32Array(n+1);
+  for(let i=0;i<n;i++){sp[i]=r[i]>thr?1:0;ps[i+1]=ps[i]+sp[i]}
+  const N=PS.ids.length,P=CD+PS.gn,W=i=>[LEAD+i*P+CD-.3,LEAD+i*P+CD+PS.gn+.6];
+  const gnS=PS.gn;const fi=x=>Math.max(0,Math.min(n,Math.floor(x/fr))),sum=(a,z)=>{a=fi(a);z=fi(z);return z>a?ps[z]-ps[a]:0};
+  let best=-1e18,bo=0;const tot=ps[n];
+  const WS=i=>[LEAD+i*P+CD+.1,LEAD+i*P+CD+Math.min(gnS,4)];const sco=[];for(let o=-(LEAD+2*P);o<=b.duration;o+=fr){let inn=0;for(let i=0;i<N;i++){const w=WS(i);inn+=sum(o+w[0],o+w[1])}const sc=inn-(tot-inn);sco.push([o,sc]);if(sc>best){best=sc;bo=o}}
+  {const bi=sco.findIndex(x=>x[0]===bo);let l=bi,h=bi;while(l>0&&sco[l-1][1]>=best-1)l--;while(h<sco.length-1&&sco[h+1][1]>=best-1)h++;bo=(sco[l][0]+sco[h][0])/2}
+  PR=PS.ids.map((id,i)=>{const it=ITEMS.find(x=>x.id===id),w=W(i),a=fi(bo+w[0]),z=fi(bo+w[1]);let f1=-1,f2=-1,cnt=0;
+    for(let k=a;k<z;k++)if(sp[k]){if(f1<0)f1=k;f2=k;cnt++}
+    const ok=!!it&&cnt>=6;return{it,ok,chk:ok,s:ok?Math.max(bo+w[0]-.1,f1*fr-.08,0):0,e:ok?Math.min(bo+w[1]+.3,(f2+1)*fr+.15,b.duration):0}});
+  prBuf=b;prBlob=f;dec.set(f,Promise.resolve(b));
+  const L=$('#plist');L.innerHTML='';
+  PR.forEach((x,i)=>{const row=document.createElement('div');row.className='prow'+(x.ok?'':' bad');
+    const c=document.createElement('input');c.type='checkbox';c.checked=x.chk;c.disabled=!x.ok;c.onchange=()=>x.chk=c.checked;
+    const t=document.createElement('span');t.textContent=(i+1)+'. '+(x.it?script(x.it).text:'?')+(x.ok?'':' — голос не найден');
+    const p=document.createElement('button');p.className='btn';p.textContent='▶';p.disabled=!x.ok;p.onclick=()=>{stopAll();AC();const s0=ac.createBufferSource();s0.buffer=prBuf;s0.connect(ac.destination);curSrc=s0;s0.start(0,x.s,x.e-x.s)};
+    row.append(c,t,p);L.appendChild(row)});
+  const good=PR.filter(x=>x.ok).length;
+  $('#pkey').textContent='🎧';$('#pscript').textContent='Проверьте: нажмите ▶ у любой строки';$('#phint').textContent='Снимите галочку с неудачных — их можно переписать потом.';
+  pst('Найдено '+good+' из '+N,good===N?'#2bff7a':'#ffe27a');setPr('review')}
+async function prSave(){
+  const sel=(PR||[]).filter(x=>x.ok&&x.chk);if(!sel.length){toast('Ничего не отмечено');return}
+  setPr('busy');pst('Сохраняю запись…','#ffe27a');
+  const a=await upload(prBlob,prBlob.name);let bid=null;
+  if(!a){if(cloud())toast('В артефакт не загрузилось — сохраняю на этом устройстве');bid=Date.now().toString(36);await idbDo('readwrite',st=>st.put(prBlob,'#b:'+bid))}
+  if(a)dec.set(a,Promise.resolve(prBuf));
+  let i=0;for(const x of sel){i++;pst('Сохраняю '+i+' из '+sel.length,'#ffe27a');await saveRef(ck(PS.lang,PS.type,x.it.id),{a,blob:prBlob,bid},x.s,x.e)}
+  PS=null;savePS();PR=null;label();prIntro();pst('✓ Сохранено клавиш: '+sel.length+'. Можно продолжать следующую порцию.','#2bff7a')}
+$('#prompt').onclick=()=>prOpen();
+$('#pgo').onclick=()=>prRun();
+$('#pstop').onclick=()=>prDone();
+$('#pclose').onclick=()=>prClose();
+$('#psave').onclick=()=>prSave();
+$('#pfin').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)prUpload(f)};
+document.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{S.psize=+b.dataset.ps;save();setPr(prState)});
+
+/* ---------- общие кнопки ---------- */
+const DD={
+  layout:{opts:[['en','EN — английские буквы'],['ru','RU — русские буквы']],get:()=>S.layout,lab:v=>'🌐 '+v.toUpperCase()+' ▾',
+    set:v=>{if(v===S.layout)return;if(S.edit){S.layout=v;save();label();return}press('Globe',null);setTimeout(()=>release('Globe'),120)}},
+  mode:{opts:[['name','Только название'],['desc','С объяснением']],get:()=>S.mode,lab:v=>'💬 '+(v==='desc'?'Объясн.':'Назв.')+' ▾',set:v=>{S.mode=v;save()}},
+  lang:{opts:[['ru','RU — русский'],['uz','UZ — узбекский'],['both','RU + UZ — оба']],get:()=>S.lang,lab:v=>({ru:'RU',uz:'UZ',both:'RU+UZ'})[v]+' ▾',set:v=>{S.lang=v;save()}},
+  elang:{opts:[['ru','RU — записываю на русском'],['uz','UZ — записываю на узбекском']],get:()=>S.elang,lab:v=>'🎙 '+v.toUpperCase()+' ▾',
+    set:v=>{S.elang=v;save();label();if(cur)openRec(cur,false);else if(document.body.classList.contains('prompt'))prIntro()}},
+  etype:{opts:[['n','Название'],['d','Объяснение']],get:()=>S.etype,lab:v=>'📝 '+(v==='d'?'Объясн.':'Назв.')+' ▾',
+    set:v=>{S.etype=v;save();label();if(cur)openRec(cur,false);else if(document.body.classList.contains('prompt'))prIntro()}}
+};
+const ddEl=$('#dd');let ddFor=null;
+function ddClose(){ddEl.classList.remove('on');ddFor=null}
+function ddOpen(btn){const k=btn.dataset.dd,d=DD[k];if(ddFor===btn){ddClose();return}ddFor=btn;ddEl.innerHTML='';
+  for(const [v,t] of d.opts){const b=document.createElement('button');b.textContent=(d.get()===v?'✓ ':'')+t;if(d.get()===v)b.className='cur';
+    b.onclick=()=>{ddClose();d.set(v);bar()};ddEl.appendChild(b)}
+  ddEl.classList.add('on');const r=btn.getBoundingClientRect(),w=ddEl.offsetWidth,h=ddEl.offsetHeight;
+  let x=Math.min(r.left,innerWidth-w-6),y=r.bottom+6;if(y+h>innerHeight-6)y=Math.max(6,r.top-h-6);
+  ddEl.style.left=Math.max(6,x)+'px';ddEl.style.top=y+'px'}
+document.querySelectorAll('[data-dd]').forEach(b=>b.onclick=e=>{e.stopPropagation();ddOpen(b)});
+document.addEventListener('pointerdown',e=>{if(ddFor&&!ddEl.contains(e.target)&&!e.target.closest('[data-dd]'))ddClose()},true);
+addEventListener('resize',ddClose);
+function bar(){
+  document.querySelectorAll('[data-dd]').forEach(b=>{const d=DD[b.dataset.dd];b.textContent=d.lab(d.get())});
+  $('#voice').textContent=S.voice?'🗣':'🤐';$('#voice').classList.toggle('off',!S.voice);
+  $('#click').textContent=S.click?'🔊':'🔇';$('#click').classList.toggle('off',!S.click);
+  $('#auto').classList.toggle('on',S.auto);$('#edit').classList.toggle('on',S.edit);
+}
+$('#voice').onclick=e=>{S.voice=!S.voice;if(!S.voice)stopAll();save();bar();e.currentTarget.blur()};
+$('#click').onclick=e=>{S.click=!S.click;save();bar();e.currentTarget.blur()};
+$('#clear').onclick=e=>{typed='';$('#tt').textContent='';e.currentTarget.blur()};
+function toast(t){const x=$('#toast');x.textContent=t;x.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>x.classList.remove('show'),3800)}
+$('#fs').onclick=async e=>{e.currentTarget.blur();
+  try{if(document.fullscreenElement){await document.exitFullscreen();return}
+    await document.documentElement.requestFullscreen();try{await navigator.keyboard.lock()}catch(_){}toast('Чтобы выйти, удерживай Esc')}
+  catch(_){toast('Полный экран здесь недоступен — откройте страницу в браузере и нажмите F11')}};
+document.addEventListener('fullscreenchange',()=>{$('#fs').textContent=document.fullscreenElement?'✕ Выйти':'⛶ На весь экран'});
+
+bar();label();layout();vstat();setState('idle');setPr('intro');
+(async()=>{
+  if(window.claude&&typeof window.claude.use==='function'){
+    const g=n=>window.claude.use(n).catch(()=>null);
+    [cdb,cas,cdl]=await Promise.all([g('db'),g('assets'),g('downloads')]);
+  }
+  await loadAll();
+})();
+}
+</script>
+</body>
+</html>
