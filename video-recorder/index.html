@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07130f">
+<meta name="description" content="Локальная запись лёгких видеообращений для отправки в ChatGPT.">
+<title>ChatGPT Video Recorder</title>
+<style>
+:root{color-scheme:dark;--bg:#07130f;--panel:#10251c;--line:#294537;--gold:#f5ca58;--mint:#51e0a0;--muted:#a9bdb1}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;padding:20px 16px calc(28px + env(safe-area-inset-bottom));font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f5f7f5;background:radial-gradient(ellipse at 50% -10%,#174b39 0%,#0b241b 48%,#050d0a 100%)}
+main{width:min(100%,560px);margin:auto}.top{display:flex;align-items:center;gap:12px;margin:8px 0 22px}.mark{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#ffe18a,#d79b26);color:#152016;font-size:22px;box-shadow:0 6px 18px #0005}.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#b9d9c8;font-weight:800}.top strong{display:block;font-size:17px;margin-top:3px}
+h1{font-size:clamp(28px,7vw,38px);line-height:1.08;margin:0 0 9px;font-weight:900;letter-spacing:-.04em}.intro{color:var(--muted);line-height:1.5;margin:0 0 20px}
+.panel{border:1px solid #ffffff20;border-radius:23px;background:linear-gradient(145deg,#ffffff12,#ffffff07);box-shadow:0 16px 38px #0003;padding:16px;margin:14px 0}
+.preview{width:100%;aspect-ratio:16/9;background:#020806;border-radius:16px;object-fit:cover;display:block}.preview-note{font-size:12px;color:var(--muted);margin:10px 2px 0}
+label{display:block;font-size:13px;font-weight:800;margin:0 0 8px}select{width:100%;padding:14px 12px;border:1px solid #466452;border-radius:13px;background:#0b1b13;color:#fff;font-size:16px}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hint{font-size:12px;color:var(--muted);line-height:1.45;margin:12px 2px 0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}button{border:0;border-radius:15px;padding:15px 12px;font-size:15px;font-weight:900;cursor:pointer;color:#102016;background:linear-gradient(145deg,#ffe18a,#d79b26);box-shadow:0 5px 15px #0004}button.secondary{background:#1b392b;color:#e8f5ed;border:1px solid #45614f;box-shadow:none}button:disabled{opacity:.4;cursor:not-allowed}.recording{background:#b93232!important;color:white!important}
+.status{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-top:13px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#71877a;margin-right:7px}.dot.live{background:#ff5757;box-shadow:0 0 0 5px #ff575722}
+.result{display:none}.result video{width:100%;border-radius:14px;background:#000}.result-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.foot{font-size:12px;line-height:1.55;color:#8fa79a;text-align:center;margin:20px 8px}.small{font-size:11px;color:#8fa79a}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div class="mark">●</div><div><div class="eyebrow">Local-first · No cloud</div><strong>CHATGPT VIDEO RECORDER</strong></div></div>
+  <h1>Лёгкая видеозапись</h1>
+  <p class="intro">Запиши видеообращение с небольшим размером файла. Видео остаётся на твоём iPhone, пока ты сам не решишь его отправить.</p>
+
+  <section class="panel">
+    <video id="preview" class="preview" autoplay muted playsinline></video>
+    <p class="preview-note" id="previewNote">Нажми «Включить камеру». Safari запросит доступ к камере и микрофону.</p>
+  </section>
+
+  <section class="panel">
+    <div class="settings">
+      <div><label for="quality">Качество</label><select id="quality"><option value="480">480p · самый лёгкий</option><option value="720">720p · чётче</option></select></div>
+      <div><label for="fps">Частота кадров</label><select id="fps"><option value="24">24 FPS · экономно</option><option value="30">30 FPS · плавнее</option></select></div>
+    </div>
+    <p class="hint">Звук включён. Для обычного видеообращения рекомендуем 480p / 24 FPS. Если нужно показать мелкие детали — выбери 720p.</p>
+    <div class="actions">
+      <button id="cameraBtn">Включить камеру</button>
+      <button id="recordBtn" class="secondary" disabled>● Запись</button>
+    </div>
+    <div class="status"><span><i id="dot" class="dot"></i><span id="status">Камера выключена</span></span><strong id="timer">00:00</strong></div>
+  </section>
+
+  <section class="panel result" id="result">
+    <strong>Готовое видео</strong>
+    <p class="hint" id="fileInfo"></p>
+    <video id="playback" controls playsinline></video>
+    <div class="result-actions"><button id="shareBtn">Поделиться / Файлы</button><button id="againBtn" class="secondary">Записать ещё</button></div>
+  </section>
+  <p class="foot">Запись обрабатывается на устройстве. Не закрывай страницу во время записи. Размер зависит от движения в кадре и возможностей Safari. При первом запуске нужен доступ к камере и микрофону.</p>
+</main>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ const preview=$('preview'), cameraBtn=$('cameraBtn'), recordBtn=$('recordBtn');
+ let stream=null, recorder=null, chunks=[], blob=null, fileName='', started=0, ticker=null, previewUrl='';
+ const setStatus=(text,live=false)=>{$('status').textContent=text;$('dot').classList.toggle('live',live)};
+ const formatTime=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+ const stopStream=()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}preview.srcObject=null;cameraBtn.textContent='Включить камеру';recordBtn.disabled=true;};
+ async function enableCamera(){
+  try{
+   const height=Number($('quality').value),fps=Number($('fps').value);
+   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:{facingMode:'user',width:{ideal:height===480?854:1280},height:{ideal:height},frameRate:{ideal:fps,max:fps}}});
+   preview.srcObject=stream;await preview.play();cameraBtn.textContent='Выключить камеру';recordBtn.disabled=false;setStatus('Камера готова');$('previewNote').textContent='Проверь кадр и освещение. Для лучшего звука говори рядом с телефоном.';
+  }catch(e){setStatus(e.name==='NotAllowedError'?'Нет доступа к камере или микрофону':'Не удалось включить камеру');$('previewNote').textContent='Разреши доступ к камере и микрофону в настройках Safari и попробуй снова.';}
+ }
+ cameraBtn.addEventListener('click',()=>{if(stream){if(recorder&&recorder.state==='recording')return;stopStream();setStatus('Камера выключена');}else enableCamera();});
+ $('quality').addEventListener('change',()=>{if(stream){stopStream();enableCamera();}});
+ $('fps').addEventListener('change',()=>{if(stream){stopStream();enableCamera();}});
+ function chooseMime(){const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'];return types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';}
+ recordBtn.addEventListener('click',()=>{
+  if(!stream)return;
+  if(recorder&&recorder.state==='recording'){recorder.stop();return;}
+  if(!window.MediaRecorder){setStatus('Запись не поддерживается этим браузером');return;}
+  chunks=[];const mime=chooseMime();
+  try{recorder=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:$('quality').value==='480'?520000:1050000,audioBitsPerSecond:64000});}
+  catch(e){try{recorder=new MediaRecorder(stream);}catch(err){setStatus('Не удалось начать запись');return;}}
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  recorder.onstop=finishRecording;
+  recorder.start(1000);started=Date.now();recordBtn.textContent='■ Остановить';recordBtn.classList.add('recording');cameraBtn.disabled=true;setStatus('Идёт запись',true);
+  $('timer').textContent='00:00';ticker=setInterval(()=>$('timer').textContent=formatTime(Math.floor((Date.now()-started)/1000)),500);
+ });
+ function finishRecording(){
+  clearInterval(ticker);recordBtn.textContent='● Запись';recordBtn.classList.remove('recording');cameraBtn.disabled=false;
+  const type=recorder.mimeType||chunks[0]?.type||'video/mp4';blob=new Blob(chunks,{type});const ext=type.includes('mp4')?'mp4':'webm';fileName='ChatGPT-video-'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+ext;
+  if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(blob);$('playback').src=previewUrl;
+  $('fileInfo').textContent='Размер: '+(blob.size/1024/1024).toFixed(1)+' МБ · Формат: '+ext.toUpperCase()+' · Длительность: '+$('timer').textContent;
+  $('result').style.display='block';$('result').scrollIntoView({behavior:'smooth',block:'nearest'});setStatus('Запись готова');chunks=[];
+ }
+ $('shareBtn').addEventListener('click',async()=>{
+  if(!blob)return;const file=new File([blob],fileName,{type:blob.type});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Моё видеообращение'});return;}}catch(e){if(e.name==='AbortError')return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ });
+ $('againBtn').addEventListener('click',()=>{$('result').style.display='none';$('timer').textContent='00:00';if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}blob=null;});
+ window.addEventListener('pagehide',()=>{clearInterval(ticker);stopStream();if(previewUrl)URL.revokeObjectURL(previewUrl);});
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){cameraBtn.disabled=true;setStatus('Нужен Safari с доступом к камере');}
+})();
+</script>
+</body>
+</html>
