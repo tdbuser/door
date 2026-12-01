@@ -3,6 +3,7 @@
 Здесь хранятся отдельные передачи задач между ChatGPT, Claude и владельцем. Каждый handoff описывает только одну задачу и не заменяет постоянные правила или журнал решений.
 
 ## Постоянные документы — читать перед работой
+- [FIVERR-SERVICE-ROADMAP.md](../FIVERR-SERVICE-ROADMAP.md) — очередь будущих направлений Fiverr и условия запуска.
 - [AI-ROLES.md](../AI-ROLES.md) — роли, разрешения и правила команды.
 - [AUTONOMOUS-BUSINESS-PLAYBOOK.md](../AUTONOMOUS-BUSINESS-PLAYBOOK.md) — бизнес-процесс, ZERO BUDGET и контроль качества.
 - [BUSINESS-DECISIONS-AND-STARTUP-PROMPT.md](../BUSINESS-DECISIONS-AND-STARTUP-PROMPT.md) — решения владельца и история идей.
@@ -12,7 +13,7 @@
 
 | Задание | Файл | Текущая точка |
 |---|---|---|
-| Fiverr — Minimalist Business Logo Design | [FIVERR_LOGO_GIG_HANDOFF_CLAUDE.md](FIVERR_LOGO_GIG_HANDOFF_CLAUDE.md) | Шаг 2 Pricing; продолжить с проверки пакетов и Save & Continue |
+| Fiverr — Minimalist Business Logo Design | [FIVERR_LOGO_GIG_HANDOFF_CLAUDE.md](FIVERR_LOGO_GIG_HANDOFF_CLAUDE.md) | Шаг 4 Gallery; изображения ещё не загружены, Gig не опубликован |
 
 ## Правила ведения
 1. Не удалять историю и не заменять старые задания новыми.
