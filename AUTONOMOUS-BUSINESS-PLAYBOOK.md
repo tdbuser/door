@@ -211,3 +211,12 @@
 6. Сохранить обновление в GitHub.
 
 **Не полагаться только на память чата. Этот файл и связанные карточки услуг — рабочая база знаний.**
+
+
+## 12. Связанные рабочие документы и handoff
+- Общие роли, запреты и порядок передачи задач: [AI-ROLES.md](AI-ROLES.md).
+- История решений владельца, подтверждённые ограничения и текущая точка MILLIONER AI: [BUSINESS-DECISIONS-AND-STARTUP-PROMPT.md](BUSINESS-DECISIONS-AND-STARTUP-PROMPT.md).
+- Реестр отдельных передач задач Claude: [handoffs/README.md](handoffs/README.md).
+- Текущая задача по настройке Fiverr Logo Gig: [handoffs/FIVERR_LOGO_GIG_HANDOFF_CLAUDE.md](handoffs/FIVERR_LOGO_GIG_HANDOFF_CLAUDE.md).
+
+Правило: playbook является постоянным процессным документом. Не заменять его содержимое текстом отдельной задачи. Изменения процесса добавлять отдельным разделом после успешной проверки; историю не удалять.
