@@ -113,3 +113,28 @@ Deliver low-resolution previews for approval after Shot 2, then after Shot 5. Ke
 - Approved character and workshop reference images: prepared in this conversation; must be supplied/imported into Claude's active workspace by the owner or through an agreed shared asset location.
 - No Flow changes have been made by ChatGPT.
 - Next owner action: tell Claude to open this handoff and take over the Flow/video rebuild.
+
+## 9. OWNER CORRECTION — ACTUAL COMPUTER / MONITOR LOCATION (2026-12-02)
+**This correction overrides any earlier generic desk placement in this handoff.**
+
+The computer and monitor in the real workshop were NOT positioned on the larger desk/workbench shown in the inaccurate generated scene. The owner has clarified the exact real location:
+
+- The monitor/computer stood on the **small, low cabinet / bedside-table-sized stand**.
+- That small stand is **next to the glass-front cabinet** (the glass cabinet/display cabinet).
+- The monitor must be placed on that small low stand in the reconstruction, matching the owner's original workshop photos.
+- Do not relocate it to the central desk, green workbench, or another invented table.
+- The small stand's height and footprint matter: it is low and compact, not a full-size computer desk.
+- Before generating or animating any shot, inspect the original workshop photos and identify this exact glass cabinet + adjacent low stand. Use that pair as the spatial anchor.
+- Keep the monitor's starting position, kick direction, flight path, and final floor position physically consistent with this actual location.
+- If the supplied reference images show the monitor in the wrong place, mark those images as inaccurate for monitor placement; do not treat them as authoritative on this detail. Correct the still reference first using the original workshop photo as the ground truth.
+
+### Required asset correction before animation
+1. Re-open the owner's original workshop photos (especially photos 4–7) in the active workspace.
+2. Locate the glass cabinet and the adjacent small low stand.
+3. Prepare a corrected clean-room reference with the monitor on that small low stand, preserving the room's real geometry.
+4. Prepare the matching destroyed-room reference only after the clean layout is correct.
+5. Do not start Flow animation until the owner-visible still/reference passes the location check.
+
+**Face lock remains mandatory:** the rejected AI-generated K2/K3 frames are not approved identity references. Use the original `IMG_7765.jpeg` as the face source. Do not regenerate or redraw the face; preserve original face pixels through a suitable compositing workflow. If exact pixel-preserving compositing cannot be done for a given angle, change the shot/camera to fit the original face source rather than inventing a replacement face.
+
+**Current blocker:** ChatGPT's current file search did not retrieve the original UDAR1 workshop photos/video as inspectable attachments in this turn. Claude must reopen the exact original uploads in its active Flow/workspace before making the corrected still. Do not infer the cabinet/stand geometry from the failed preview or generated references.
