@@ -14,6 +14,7 @@
 | Задание | Файл | Текущая точка |
 |---|---|---|
 | Fiverr — Minimalist Business Logo Design | [FIVERR_LOGO_GIG_HANDOFF_CLAUDE.md](FIVERR_LOGO_GIG_HANDOFF_CLAUDE.md) | Шаг 4 Gallery; изображения ещё не загружены, Gig не опубликован |
+| UDAR1 — Cinematic Rebuild | [UDAR1_CINEMATIC_REBUILD_HANDOFF_CLAUDE.md](UDAR1_CINEMATIC_REBUILD_HANDOFF_CLAUDE.md) | Текущий preview отклонён; Claude должен пересобрать сцену по утверждённым референсам и покадровому плану |
 
 ## Правила ведения
 1. Не удалять историю и не заменять старые задания новыми.
