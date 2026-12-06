@@ -91,3 +91,5 @@ Verify the live page and test on iPhone. Then set up the lawful payment checkout
 - Currency auto-detection uses browser locale and time zone (not GPS or precise location). If these are set to another country, user can search and select the correct currency manually.
 - Amounts are displayed with two decimal places after leaving a field, including currencies where minor units are rarely used in daily cash transactions; this follows the requested consistent input style.
 - Daily estimates assume 365 days per year; this convention is stated in the code calculation but should also be shown in the UI explanation during the next polish pass.
+
+- Final polish commit `28c83a80ea7af826134fa55256e4dffe5daec8f9`: focusing the currency search selects its current text so the next keystroke starts a fresh search; Uzbek, Russian, and English period guidance now explains the 365-day annualization assumption. Inline JavaScript syntax rechecked successfully.
