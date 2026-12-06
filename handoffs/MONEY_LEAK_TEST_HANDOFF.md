@@ -50,3 +50,17 @@ Do not spam or buy ads. Create a few short demonstrations showing a sample calcu
 
 ## Next step
 Verify the live page and test on iPhone. Then set up the lawful payment checkout only after the owner's seller account and payout route are confirmed.
+
+## UX and internationalization update — 2026-12-07
+
+- Updated `money-leak-test/index.html` additively; original calculator purpose, five input categories, browser-only calculation, copy/share, and no-account/no-tracking model are preserved.
+- Added language selection with browser-language detection and 12 interface languages: English, Uzbek (Latin), Russian, Spanish, Portuguese, French, German, Turkish, Arabic (RTL), Hindi, Chinese (Simplified), and Indonesian.
+- Expanded the currency selector to 47 currencies/currency options, including UZS and common currencies across the Americas, Europe, Africa, Asia, and the Middle East. Currency formatting uses the browser's Intl.NumberFormat; this is display formatting only, not currency conversion or live exchange rates.
+- Added weekly/monthly input period. Weekly values are annualized using 52 weeks; monthly values using 12 months.
+- UX changes: clearer labels and examples, privacy and time indicators, better mobile layout, accessible labels/focus states, inline validation, result explanation, restart action, and an expandable “how it works” explanation.
+- No external APIs, analytics, accounts, storage, payment services, or paid tools were added.
+- Commit: `673f014d7ba7eb016c91e0136290424f85ab8c81`.
+- Verification performed: fetched committed file from GitHub; inline JavaScript compiled successfully in the V8 runtime; confirmed 12 language dictionaries, 47 currency options, five original input IDs, and weekly calculation branch. This is a syntax/structure check, not a full interactive browser/device QA.
+- Still required: open the updated public GitHub Pages URL on iPhone Safari and desktop; test language switching, Arabic RTL, numeric entry, currency display, weekly/monthly calculation, copy/share, and reset. Confirm the published deployment has refreshed.
+- Scope limitation: the interface now supports 12 languages, not every language in the world; 47 currency options are not a complete ISO currency catalogue. No exchange-rate conversion is provided.
+- Payment checkout remains disabled and no revenue is claimed.
