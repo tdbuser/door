@@ -64,3 +64,5 @@ Verify the live page and test on iPhone. Then set up the lawful payment checkout
 - Still required: open the updated public GitHub Pages URL on iPhone Safari and desktop; test language switching, Arabic RTL, numeric entry, currency display, weekly/monthly calculation, copy/share, and reset. Confirm the published deployment has refreshed.
 - Scope limitation: the interface now supports 12 languages, not every language in the world; 47 currency options are not a complete ISO currency catalogue. No exchange-rate conversion is provided.
 - Payment checkout remains disabled and no revenue is claimed.
+
+- Follow-up commit `78cca3b611acbb880600692cd399e074a47e63f1` adds automatic currency preselection from the browser's region where recognized (for example, `uz-UZ` selects UZS). The user can always change it manually. Inline JavaScript syntax was rechecked after this change.
