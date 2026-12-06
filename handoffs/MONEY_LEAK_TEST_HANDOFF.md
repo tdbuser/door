@@ -66,3 +66,28 @@ Verify the live page and test on iPhone. Then set up the lawful payment checkout
 - Payment checkout remains disabled and no revenue is claimed.
 
 - Follow-up commit `78cca3b611acbb880600692cd399e074a47e63f1` adds automatic currency preselection from the browser's region where recognized (for example, `uz-UZ` selects UZS). The user can always change it manually. Inline JavaScript syntax was rechecked after this change.
+
+
+## User feedback implementation — 2026-12-07
+
+### Changes committed
+- `money-leak-test/index.html` updated in commit `7a4e2cc41ff92abd776fe1fdc39d8b4f7fd2f362`:
+  - Replaced the long currency dropdown with a searchable currency field, magnifier icon, and live suggestions as the user types.
+  - Currency ordering prioritizes the detected browser region; UZS is automatically selected for Uzbekistan browser locale/time zone and whenever the interface language is switched to Uzbek. Nearby/regional options are listed next, followed by a curated common-currency order.
+  - Added Daily spending. Annualization convention: daily × 365, weekly × 52, monthly × 12; monthly equivalent is annual ÷ 12.
+  - Replaced vague categories with more concrete examples: unused paid auto-renewing subscriptions; frequent small shop/market purchases; impulse or duplicate purchases; late penalties and extra card/transfer/reconnection charges; other identifiable reducible costs with an explicit instruction not to double-count.
+  - Switched amount fields to text inputs with decimal mobile keyboard, live thousands grouping, and two decimal places on blur. Parsing accepts either comma or dot decimal input.
+  - Added a more contemporary green/lime/gold/violet visual treatment, subtle motion (respects reduced-motion setting), stronger focus states, and a styled search suggestion list.
+- Localization follow-up committed in `df98dd09d14adcd2a5625f5d338562084a08fb4d`:
+  - Updated the revised category copy and daily period/currency search labels in the supported 12 languages.
+  - Changing the interface language to Uzbek immediately selects UZS.
+- No payment, external API, analytics, tracking, server, or paid service was added.
+
+### Verification performed
+- Re-fetched committed GitHub file and compiled the complete inline JavaScript successfully.
+- Tested amount helpers: `500000` formats as `500 000,00` in Uzbek; `500 000,25` parses as 500000.25; `500000,5` formats as `500 000,50`; English-style `1,234.56` parses as 1234.56.
+- Confirmed 47 currency options, live currency-search listener, daily period option, Uzbek UZS selection logic, and daily annualization branch.
+- These are source/syntax/helper tests only. A real interactive browser test on iPhone Safari and desktop is still required for cursor behavior while typing, selection-list interaction, language changes, result calculations, copy/share, and visual layout. GitHub Pages deployment refresh is not yet independently verified.
+- Currency auto-detection uses browser locale and time zone (not GPS or precise location). If these are set to another country, user can search and select the correct currency manually.
+- Amounts are displayed with two decimal places after leaving a field, including currencies where minor units are rarely used in daily cash transactions; this follows the requested consistent input style.
+- Daily estimates assume 365 days per year; this convention is stated in the code calculation but should also be shown in the UI explanation during the next polish pass.
