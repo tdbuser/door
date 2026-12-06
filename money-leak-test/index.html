@@ -193,6 +193,13 @@ document.getElementById("period").addEventListener("change",()=>{if(document.get
 document.getElementById("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(report);document.getElementById("copy").textContent=tr("copied")}catch(e){document.getElementById("error").textContent=tr("copyFallback");document.getElementById("error").classList.add("show")}});
 document.getElementById("share").addEventListener("click",async()=>{if(navigator.share){try{await navigator.share({title:"Money Leak Test",text:report,url:location.href})}catch(e){}}else{try{await navigator.clipboard.writeText(report);document.getElementById("share").textContent=tr("copied")}catch(e){document.getElementById("error").textContent=tr("copyFallback");document.getElementById("error").classList.add("show")}}});
 document.getElementById("reset").addEventListener("click",()=>{ids.forEach(id=>document.getElementById(id).value="");document.getElementById("result").classList.remove("show");document.getElementById("error").classList.remove("show");document.getElementById("copy").textContent=tr("copy");document.getElementById("share").textContent=tr("share");document.getElementById("subscriptions").focus()});
+function detectCurrency(){
+ const region=(navigator.language||"").split("-")[1]?.toUpperCase();
+ const byRegion={US:"USD",GB:"GBP",UZ:"UZS",RU:"RUB",TR:"TRY",KZ:"KZT",AE:"AED",SA:"SAR",IN:"INR",PK:"PKR",BD:"BDT",CN:"CNY",JP:"JPY",KR:"KRW",ID:"IDR",MY:"MYR",SG:"SGD",TH:"THB",VN:"VND",PH:"PHP",AU:"AUD",NZ:"NZD",CA:"CAD",MX:"MXN",BR:"BRL",AR:"ARS",CL:"CLP",CO:"COP",NG:"NGN",ZA:"ZAR",EG:"EGP",MA:"MAD",CH:"CHF",PL:"PLN",SE:"SEK",NO:"NOK",DK:"DKK",UA:"UAH",GE:"GEL",IL:"ILS",QA:"QAR",KW:"KWD",BH:"BHD",OM:"OMR",FR:"EUR",DE:"EUR",ES:"EUR",IT:"EUR",NL:"EUR",PT:"EUR",BE:"EUR",AT:"EUR",FI:"EUR",IE:"EUR"};
+ const currency=byRegion[region];
+ if(currency&&[...currencySelect.options].some(option=>option.value===currency))currencySelect.value=currency;
+}
+detectCurrency();
 applyLanguage(detectLanguage());
 </script>
 </body>
