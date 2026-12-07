@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06130f">
+<meta name="description" content="MILLIONER GROUP OS — интерактивная карта цифровой корпорации">
+<title>MILLIONER GROUP OS — Global Command Map</title>
+<link rel="preconnect" href="https://unpkg.com">
+<link rel="preconnect" href="https://tile.openstreetmap.org">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:dark;--bg:#06130f;--panel:rgba(7,24,18,.88);--line:rgba(218,183,94,.25);--gold:#e8bd58;--mint:#70d8a5;--muted:#9db2a7;--white:#f4f7f3}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--white);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{overflow:hidden}button{font:inherit;color:inherit;cursor:pointer}#map{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#183f32,#071811 68%,#030906)}
+.leaflet-container{background:#0a2119;font:inherit}.leaflet-tile{filter:brightness(.67) saturate(.72) hue-rotate(76deg) contrast(1.06)}.leaflet-control-attribution{background:rgba(4,13,10,.72)!important;color:#a9b9af!important;font-size:9px!important}.leaflet-control-attribution a{color:#d8bb72!important}
+.topbar{position:absolute;z-index:700;top:calc(14px + env(safe-area-inset-top));left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}.brand,.status,.search,.quickbar,.sidepanel,.bottomnav,.maptools{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);backdrop-filter:blur(18px);box-shadow:0 10px 30px #0005}.brandmark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#ffe29a,#b47a20);color:#152016;font-weight:1000;font-size:20px}.brandtext{font-size:12px;font-weight:900;letter-spacing:.13em}.brandtext small{display:block;color:var(--gold);font-size:9px;letter-spacing:.2em;margin-top:3px}
+.status{display:flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid #70d8a54a;border-radius:30px;background:var(--panel);backdrop-filter:blur(16px);font-size:10px;font-weight:800;letter-spacing:.08em;color:#b7e8cb}.dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint)}
+.quickbar{position:absolute;z-index:700;top:82px;left:14px;display:flex;gap:7px;max-width:calc(100vw - 28px);overflow:auto;padding:2px 1px 8px;scrollbar-width:none}.quickbar::-webkit-scrollbar{display:none}.pill{white-space:nowrap;border:1px solid #ffffff20;border-radius:30px;background:var(--panel);backdrop-filter:blur(16px);padding:10px 13px;font-size:11px;font-weight:750;color:#dce8df;box-shadow:0 7px 20px #0003}.pill.active,.pill:focus-visible{border-color:#e8bd58a8;color:#ffe5a0;background:#382d16d9}
+.maptools{position:absolute;z-index:700;right:14px;top:50%;transform:translateY(-50%);display:grid;gap:8px}.toolbtn{width:43px;height:43px;border-radius:14px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(15px);font-size:19px;box-shadow:0 8px 22px #0004}.toolbtn:active,.pill:active,.company:active{transform:scale(.96)}
+.sidepanel{position:absolute;z-index:700;left:14px;bottom:calc(78px + env(safe-area-inset-bottom));width:min(350px,calc(100vw - 76px));max-height:43vh;overflow:auto;padding:15px;border:1px solid var(--line);border-radius:20px;background:var(--panel);backdrop-filter:blur(20px);box-shadow:0 18px 50px #0006;transition:transform .22s,opacity .22s}.sidepanel.hidden{transform:translateY(15px);opacity:0;pointer-events:none}
+.eyebrow{color:var(--gold);font-size:9px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}.paneltitle{font-size:20px;font-weight:900;margin:6px 0 3px;letter-spacing:-.03em}.muted{color:var(--muted);font-size:11px;line-height:1.5}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:13px}.metric{padding:10px 8px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff08}.metric b{display:block;font-size:15px;color:#f5d98e}.metric span{display:block;font-size:9px;color:var(--muted);margin-top:3px}
+.companylist{display:grid;gap:7px;margin-top:13px}.company{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px;border:1px solid #ffffff13;border-radius:12px;background:#ffffff08}.companyicon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#c89b3b20;color:#f3d68b;font-size:17px}.company strong{display:block;font-size:11px}.company small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+.bottomnav{position:absolute;z-index:700;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;gap:6px;padding:8px;border:1px solid var(--line);border-radius:18px;background:var(--panel);backdrop-filter:blur(20px);box-shadow:0 12px 40px #0007}.navitem{flex:1;min-width:0;border:0;border-radius:12px;background:transparent;padding:8px 4px;color:#9fb3a7;font-size:9px;font-weight:800}.navitem span{display:block;font-size:17px;margin-bottom:4px}.navitem.active{color:#f4d58a;background:#d3a54118}
+.toast{position:absolute;z-index:900;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;pointer-events:none;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#071810ed;color:#f6e6bd;font-size:11px;white-space:nowrap;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0b2118;color:#f4f7f3;border:1px solid #b48c3b66}.leaflet-popup-content{margin:12px 14px;font-size:12px}.leaflet-popup-content b{color:#f1d18a}.hq-pin{width:18px;height:18px;border-radius:50%;background:#f2c85e;border:4px solid #fff5c9;box-shadow:0 0 0 7px #e8bd5830,0 0 25px #e8bd58}.leaflet-marker-icon{filter:drop-shadow(0 2px 7px #0009)}
+@media(min-width:760px){.topbar{left:24px;right:24px;top:20px}.quickbar{top:90px;left:24px}.sidepanel{left:24px;bottom:24px;width:340px;max-height:calc(100vh - 190px)}.bottomnav{left:auto;right:24px;bottom:24px;width:360px}.maptools{right:24px}.status{font-size:11px}}
+@media(max-width:420px){.brand{padding:8px 10px}.brandtext{font-size:10px}.status{padding:9px 10px;font-size:9px}.sidepanel{width:calc(100vw - 76px);padding:12px}.paneltitle{font-size:18px}}
+</style>
+</head>
+<body>
+<div id="map" aria-label="Интерактивная карта мира"></div>
+<header class="topbar">
+ <div class="brand"><div class="brandmark">M</div><div class="brandtext">MILLIONER GROUP<small>GLOBAL COMMAND MAP</small></div></div>
+ <div class="status"><i class="dot"></i><span>OWNER MODE</span></div>
+</header>
+<nav class="quickbar" aria-label="Быстрая навигация">
+ <button class="pill active" data-view="world">🌍 Весь мир</button>
+ <button class="pill" data-view="continent">🌏 Азия</button>
+ <button class="pill" data-view="hub">✦ Наш штаб</button>
+ <button class="pill" data-view="companies">▦ Компании</button>
+</nav>
+<div class="maptools" aria-label="Управление картой">
+ <button class="toolbtn" id="zoomIn" aria-label="Приблизить">＋</button>
+ <button class="toolbtn" id="zoomOut" aria-label="Отдалить">−</button>
+ <button class="toolbtn" id="locate" aria-label="Моя локация">⌖</button>
+ <button class="toolbtn" id="reset" aria-label="Сбросить вид">⟲</button>
+</div>
+<section class="sidepanel" id="panel">
+ <div class="eyebrow">Digital civilization · Owner overview</div>
+ <div class="paneltitle" id="panelTitle">Весь мир — наша сцена</div>
+ <div class="muted" id="panelText">Одна карта для управления международной сетью компаний. Приближай, выбирай направление и открывай его структуру.</div>
+ <div class="metrics">
+  <div class="metric"><b>01</b><span>Штаб-квартира</span></div>
+  <div class="metric"><b>∞</b><span>Потенциал рынков</span></div>
+  <div class="metric"><b>24/7</b><span>Цель управления</span></div>
+ </div>
+ <div class="companylist" id="companyList" hidden>
+  <button class="company" data-company="media"><span class="companyicon">▶</span><span><strong>MEDIA GROUP</strong><small>YouTube · Instagram · Telegram</small></span></button>
+  <button class="company" data-company="products"><span class="companyicon">◇</span><span><strong>DIGITAL PRODUCTS</strong><small>Приложения · SaaS · лицензии</small></span></button>
+  <button class="company" data-company="software"><span class="companyicon">⌘</span><span><strong>AI & SOFTWARE</strong><small>Разработка · автоматизация</small></span></button>
+  <button class="company" data-company="commerce"><span class="companyicon">▤</span><span><strong>GLOBAL COMMERCE</strong><small>Торговля · партнёрства</small></span></button>
+  <button class="company" data-company="services"><span class="companyicon">◎</span><span><strong>GLOBAL SERVICES</strong><small>Клиенты · услуги · продажи</small></span></button>
+ </div>
+</section>
+<nav class="bottomnav" aria-label="Главные разделы">
+ <button class="navitem active" data-tab="map"><span>🌐</span>Карта</button>
+ <button class="navitem" data-tab="companies"><span>▦</span>Компании</button>
+ <button class="navitem" data-tab="people"><span>♙</span>Команда</button>
+ <button class="navitem" data-tab="finance"><span>◈</span>Финансы</button>
+ <button class="navitem" data-tab="alerts"><span>⚑</span>События</button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const map=L.map('map',{zoomControl:false,worldCopyJump:true,minZoom:2,maxZoom:18,zoomSnap:.25}).setView([22,18],2.35);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
+ const hq=[41.2995,69.2401];
+ const hqIcon=L.divIcon({className:'',html:'<div class="hq-pin"></div>',iconSize:[24,24],iconAnchor:[12,12]});
+ const hqMarker=L.marker(hq,{icon:hqIcon}).addTo(map).bindPopup('<b>MILLIONER GROUP · DIGITAL HQ</b><br>Узбекистан — символическая штаб-квартира сети');
+ let userMarker=null,userCircle=null;
+ const views={world:{center:[22,18],zoom:2.35,title:'Весь мир — наша сцена',text:'Одна карта для управления международной сетью компаний. Приближай, выбирай направление и открывай его структуру.'},continent:{center:[34,75],zoom:3.6,title:'Азия — наш континент',text:'Региональный обзор. Это географический масштаб карты, а не утверждение о владении территориями.'},hub:{center:hq,zoom:6.2,title:'Штаб-квартира · Узбекистан',text:'Символический центр основания MILLIONER GROUP. Отсюда управляется глобальная цифровая сеть.'},companies:{center:hq,zoom:4.5,title:'Компании холдинга',text:'Выбери направление в списке. Сейчас это концептуальные подразделения; реальные команды и показатели подключаются отдельно.'}};
+ function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2400)}
+ function setView(key){const v=views[key];map.flyTo(v.center,v.zoom,{duration:1.15});$('panelTitle').textContent=v.title;$('panelText').textContent=v.text;$('companyList').hidden=key!=='companies';document.querySelectorAll('.pill').forEach(b=>b.classList.toggle('active',b.dataset.view===key));}
+ document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+ $('zoomIn').onclick=()=>map.zoomIn();$('zoomOut').onclick=()=>map.zoomOut();$('reset').onclick=()=>setView('world');
+ $('locate').onclick=()=>{if(!navigator.geolocation){toast('Геолокация не поддерживается этим браузером');return}toast('Запрашиваем разрешение на геолокацию…');navigator.geolocation.getCurrentPosition(p=>{const pos=[p.coords.latitude,p.coords.longitude];map.flyTo(pos,12,{duration:1.4});if(userMarker)map.removeLayer(userMarker);if(userCircle)map.removeLayer(userCircle);userMarker=L.marker(pos).addTo(map).bindPopup('<b>Ваша текущая локация</b><br>Видна только после вашего разрешения');userCircle=L.circle(pos,{radius:p.coords.accuracy,color:'#70d8a5',weight:1,fillColor:'#70d8a5',fillOpacity:.08}).addTo(map);userMarker.openPopup();toast('Ваша локация найдена');},e=>toast(e.code===1?'Доступ к геолокации запрещён':e.code===2?'Местоположение недоступно':'Не удалось определить локацию'),{enableHighAccuracy:false,timeout:12000,maximumAge:60000})};
+ document.querySelectorAll('[data-company]').forEach(b=>b.addEventListener('click',()=>{const names={media:['MEDIA GROUP','Медиа-направления: YouTube, Instagram и Telegram.'],products:['DIGITAL PRODUCTS','Приложения, SaaS и цифровые продукты с моделью лицензирования.'],software:['AI & SOFTWARE','Разработка программного обеспечения и AI-автоматизация.'],commerce:['GLOBAL COMMERCE','Торговые проекты, магазины и партнёрские каналы.'],services:['GLOBAL SERVICES','Клиентские услуги, продажи и международные партнёрства.']};const n=names[b.dataset.company];$('panelTitle').textContent=n[0];$('panelText').textContent=n[1]+' Это концептуальная карточка направления, а не подтверждение действующей компании.';map.flyTo(hq,7,{duration:1});hqMarker.openPopup();toast(n[0]+' · обзор направления')}));
+ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x===b));const tab=b.dataset.tab;if(tab==='map'){setView('world');return}if(tab==='companies'){setView('companies');return}const labels={people:['Команда','Здесь появится реестр AI-сотрудников, роли, задачи и загрузка.'],finance:['Финансы','Здесь появятся подтверждённые доходы, расходы, лицензии и выплаты.'],alerts:['События','Здесь появятся уведомления, сбои, согласования и важные решения.']};$('panelTitle').textContent=labels[tab][0];$('panelText').textContent=labels[tab][1]+' Раздел пока демонстрационный.';$('companyList').hidden=true;toast('Раздел '+labels[tab][0]+' — следующий этап подключения')}));
+ map.on('zoomend',()=>{const z=map.getZoom();if(z>9){$('panelTitle').textContent='Локальный масштаб';$('panelText').textContent='Ты приблизил карту до уровня города и окрестностей. Используй кнопку сброса, чтобы вернуться к планете.'}});
+ setTimeout(()=>map.invalidateSize(),250);
+})();
+</script>
+</body>
+</html>
