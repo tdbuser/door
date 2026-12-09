@@ -11,7 +11,8 @@
 html,body{margin:0;min-height:100%;background:var(--bg)}
 body{min-height:100svh;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;place-items:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text)}
 main{width:min(100%,440px);margin:auto}
-.langbar{display:flex;justify-content:center;gap:8px;margin:0 auto 15px}.langbar button{width:auto;min-width:58px;min-height:38px;padding:7px 12px;border:1px solid #5b4a1c;background:#151515;color:var(--gold);font-size:13px;box-shadow:none;border-radius:12px}.langbar button.active{background:var(--gold);color:#17130a;border-color:var(--gold)}\n.brand{text-align:center;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.17em;margin-bottom:20px}
+.langbar{display:flex;justify-content:center;gap:8px;margin:0 auto 15px}.langbar button{width:auto;min-width:58px;min-height:38px;padding:7px 12px;border:1px solid #5b4a1c;background:#151515;color:var(--gold);font-size:13px;box-shadow:none;border-radius:12px}.langbar button.active{background:var(--gold);color:#17130a;border-color:var(--gold)}
+.brand{text-align:center;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.17em;margin-bottom:20px}
 h1{text-align:center;font-size:clamp(27px,7.5vw,35px);line-height:1.12;margin:0 0 24px;font-weight:900;letter-spacing:-.6px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:23px 19px;box-shadow:0 18px 55px #000b}
 .phone-head{display:flex;align-items:center;justify-content:center;gap:12px;margin:2px 0 20px}
@@ -57,7 +58,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </head>
 <body>
 <main>
- <div class="brand" id="brand" data-i18n="brand">JOYLANUVINGIZ</div>\n <nav class="langbar" aria-label="Tilni tanlang"><button type="button" data-lang="uz" class="active">O‘Z</button><button type="button" data-lang="ru">РУ</button><button type="button" data-lang="en">EN</button></nav>
+ <div class="brand" id="brand" data-i18n="brand">JOYLANUVINGIZ</div>
+ <nav class="langbar" aria-label="Tilni tanlang"><button type="button" data-lang="uz" class="active">O‘Z</button><button type="button" data-lang="ru">РУ</button><button type="button" data-lang="en">EN</button></nav>
  <h1 id="title" data-i18n="title">Kimga lokatsiya yuborilsin?</h1>
  <section class="card" id="sender">
   <div id="phoneStep">
@@ -120,7 +122,9 @@ function setLanguage(lang){
  currentLang=lang;
  document.documentElement.lang=lang;
  document.title=({uz:'Joylashuvni yuborish',ru:'Отправить локацию',en:'Share location'})[lang];
- document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});\n document.querySelectorAll('.help summary').forEach(el=>el.setAttribute('aria-label',t('helpAria')));
+ document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
+ if($('phoneStep').classList.contains('hidden')&&!$('locationStep').classList.contains('hidden'))$('title').textContent=t('locationTitle');
+ document.querySelectorAll('.help summary').forEach(el=>el.setAttribute('aria-label',t('helpAria')));
  const phone=$('phone1');phone.placeholder=t('phonePlaceholder');phone.setAttribute('aria-label',t('phoneAria'));
  document.querySelectorAll('[data-lang]').forEach(b=>{b.classList.toggle('active',b.dataset.lang===lang);b.setAttribute('aria-pressed',String(b.dataset.lang===lang))});
 }
