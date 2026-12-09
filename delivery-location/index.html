@@ -293,12 +293,15 @@ function animateGeoHeadline(text){
  };
  tick();
 }
-function showGeoHelp(kind){
- const denied=kind==='denied';
+function showWaitingScreen(){
+ const entering=$('geoHelp').classList.contains('hidden');
  $('sender').classList.add('hidden');
  $('geoHelp').classList.remove('hidden');
- animateGeoHeadline(t('gpsDisabledTitle'));
- // Keep the waiting screen minimal; detailed instructions are under the top-right info icon.
+ if(entering)animateGeoHeadline(t('gpsDisabledTitle'));
+}
+function showGeoHelp(kind){
+ // The same quiet waiting screen is used for disabled GPS and blocked site permission.
+ showWaitingScreen();
 }
 // Geolocation is monitored continuously; no manual retry button is needed.
 function startLocation(){
@@ -315,9 +318,7 @@ function startLocation(){
   const accuracy=Number(p.coords.accuracy);
   if(!Number.isFinite(accuracy)||accuracy>50){
    geoReady=false;position=null;
-   $('sender').classList.add('hidden');
-   $('geoHelp').classList.remove('hidden');
-   animateGeoHeadline(t('gpsDisabledTitle'));
+   showWaitingScreen();
    return;
   }
   position={lat:p.coords.latitude,lon:p.coords.longitude,accuracy};
@@ -330,9 +331,7 @@ function startLocation(){
  },e=>{
   if(e.code===1){showGeoHelp('denied');return}
   // Keep watching while system Location is disabled or temporarily unavailable.
-  $('sender').classList.add('hidden');
-  $('geoHelp').classList.remove('hidden');
-  animateGeoHeadline(t('gpsDisabledTitle'));
+  showWaitingScreen();
  },{enableHighAccuracy:true,maximumAge:0,timeout:120000});
 }
 retryGeo.addEventListener('click',startLocation);
