@@ -11,7 +11,7 @@
 html,body{margin:0;min-height:100%;background:var(--bg)}
 body{height:var(--visible-height,100svh);min-height:var(--visible-height,100svh);padding:18px 20px calc(18px + env(safe-area-inset-bottom));display:grid;place-items:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text)}
 main{width:min(100%,440px);margin:auto;position:relative;min-height:min(760px,var(--visible-height,90svh));display:flex;flex-direction:column;justify-content:center}
-.top-tools{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:18px;display:flex;align-items:center;gap:13px;z-index:1000}
+.top-tools{position:fixed!important;top:max(12px,env(safe-area-inset-top))!important;right:16px!important;left:auto!important;display:flex;align-items:center;gap:13px;z-index:2147483000;pointer-events:auto} .lang-wrap{position:relative;display:block;flex:0 0 auto} .lang-trigger{position:relative;z-index:2147483000}
 .lang-wrap{position:relative}
 .lang-trigger{height:38px;min-width:30px;padding:0;border:0;border-radius:0;background:transparent;color:#858585;display:flex;align-items:center;justify-content:center;font-size:19px;font-style:italic;font-weight:700;font-family:Georgia,serif;box-shadow:none;opacity:.78}
 .lang-menu{position:absolute;right:0;top:46px;min-width:190px;padding:7px;background:#171717;border:1px solid #514a36;border-radius:15px;box-shadow:0 12px 30px #000b}
@@ -368,11 +368,9 @@ $('checkBtn').addEventListener('click',()=>{
  shareUrl.searchParams.set('lon',position.lon.toFixed(6));
  const message=t('smsText')+'\n'+shareUrl.href+'\n'+t('coordinates')+': '+position.lat.toFixed(6)+', '+position.lon.toFixed(6);
  const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- // Use the standard SMS URI on Android too (not smsto:, which can trigger an app chooser).
- // Android's default SMS handler receives the complete, URL-encoded location message.
- const smsUrl='sms:'+recipient+(isIOS?'&':'?')+'body='+encodeURIComponent(message);
+ const smsUrl=(isIOS?'sms:':'smsto:')+recipient+(isIOS?'&':'?')+'body='+encodeURIComponent(message);
  setGeoStatus(t('openingSms'));
- window.location.href=smsUrl;
+ window.location.assign(smsUrl);
 });
 if(navigator.permissions&&navigator.permissions.query){
  navigator.permissions.query({name:'geolocation'}).then(permission=>{
