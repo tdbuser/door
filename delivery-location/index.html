@@ -85,7 +85,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
    <div class="location-symbol" aria-hidden="true">⌖</div>
    <h1 id="locationTitle" data-i18n="locationTitle" style="margin:0 0 2px">Joylashuvingiz yuborilsinmi?</h1>
    <details class="help" style="display:block;text-align:center;margin:0 auto 2px"><summary aria-label="Помощь" style="margin:auto">?</summary><div class="help-note" style="right:50%;transform:translateX(50%);text-align:left" data-i18n="locationHelp">Tugmani bosing va joylashuvga ruxsat bering.</div></details>
-   <button id="locBtn" type="button" data-i18n="locate">JOYlashuvni ANIQLASH</button>
+   <button id="locBtn" type="button" data-i18n="locate">JOYLASHUVNI ANIQLASH</button>
    <div id="locStatus" class="status hidden" aria-live="polite"></div>
    <div id="sendStep" class="hidden">
     <button id="sendBtn" type="button" data-i18n="openSms">SMS OCHISH</button>
@@ -142,7 +142,7 @@ if(validLocation){
  $('google').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(point);
  $('yandex').href='https://yandex.com/maps/?ll='+encodeURIComponent(lon+','+lat)+'&pt='+encodeURIComponent(lon+','+lat)+'&z=17&l=map';
 }else if(params.has('lat')||params.has('lon')){
- $('phoneStatus').textContent='Ссылка на точку повреждена. Попросите отправителя прислать её снова.';
+ $('phoneStatus').textContent=t('badLink');
  $('phoneStatus').classList.remove('hidden');
  $('phoneStatus').classList.add('error');
 }
