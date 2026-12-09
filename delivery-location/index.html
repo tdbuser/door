@@ -97,28 +97,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
    <div id="phoneStatus" class="status hidden" aria-live="polite"></div>
    <button id="checkBtn" class="hidden" type="button" data-i18n="continue">SMS</button>
   </div>
-  <div id="locationStep" class="hidden">
-   <div class="location-symbol" aria-hidden="true">
-    <svg class="location-art" viewBox="0 0 360 320" role="img" aria-label="Location pin">
-     <defs>
-      <linearGradient id="pinGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a1"/><stop offset=".42" stop-color="#ffd83d"/><stop offset="1" stop-color="#e9a900"/></linearGradient>
-      <radialGradient id="halo"><stop offset="0" stop-color="#ffd43b" stop-opacity=".34"/><stop offset="1" stop-color="#ffd43b" stop-opacity="0"/></radialGradient>
-      <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-     </defs>
-     <ellipse cx="180" cy="255" rx="145" ry="49" fill="url(#halo)"/>
-     <ellipse class="outer-ring" cx="180" cy="252" rx="127" ry="29" fill="none" stroke="#b98a00" stroke-width="2.5" opacity=".9"/>
-     <ellipse class="inner-ring" cx="180" cy="252" rx="77" ry="17" fill="none" stroke="#ffd43b" stroke-width="3.5"/>
-     <g class="pin-glow" filter="url(#softGlow)">
-      <path d="M180 24c-48 0-86 38-86 86 0 61 86 132 86 132s86-71 86-132c0-48-38-86-86-86Z" fill="url(#pinGold)"/>
-      <circle cx="180" cy="110" r="34" fill="#080808"/>
-     </g>
-    </svg>
-   </div>
-   <button id="locBtn" type="button" data-i18n="locate">JOYLASHUVNI ANIQLASH</button>
-   <div id="locStatus" class="status hidden" aria-live="polite"></div>
-   <div id="sendStep" class="hidden"><button id="sendBtn" type="button" data-i18n="openSms">SMS OCHISH</button></div>
-  </div>
- </section>
+</section>
  <section class="card hidden" id="receiver">
   <div class="receiver-symbol" aria-hidden="true">📍</div>
   <h1 data-i18n="receiverTitle">Xaritada nuqtani oching</h1>
@@ -151,7 +130,7 @@ function setLanguage(lang){
  $('helpBtn').setAttribute('aria-label',({uz:'Yordam',ru:'Помощь',en:'Help'})[lang]);
  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));
  if(!$('phoneStep').classList.contains('hidden'))$('title').textContent=t('title');
- if($('phoneStep').classList.contains('hidden')&&!$('locationStep').classList.contains('hidden'))$('title').textContent=t('locationTitle');
+
 }
 $('langTrigger').addEventListener('click',()=>{$('langMenu').classList.toggle('hidden');$('helpPop').classList.add('hidden')});
 $('helpBtn').addEventListener('click',()=>{$('helpPop').classList.toggle('hidden');$('langMenu').classList.add('hidden')});
