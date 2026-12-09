@@ -49,7 +49,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #checkBtn{margin:0}
 #checkBtn.hidden{display:none!important}
 .status{margin:7px 0 0;padding:0;background:transparent;color:var(--muted);font-size:14px;line-height:1.4;overflow-wrap:anywhere;border:0;text-align:center}
-.status.good{color:var(--green)}\n.loading-dots{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:34px;margin:0 0 12px}\n.loading-dots i{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px #ffd43b88;animation:dotPulse 1s ease-in-out infinite}\n.loading-dots i:nth-child(2){animation-delay:.16s}.loading-dots i:nth-child(3){animation-delay:.32s}\n@keyframes dotPulse{0%,80%,100%{opacity:.25;transform:scale(.7)}40%{opacity:1;transform:scale(1.2)}}\n#phoneStatus{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:90px;text-align:center;font-size:15px;max-width:330px;margin:0 auto}\n#retryGeo{max-width:260px;margin:12px auto 0;min-height:50px;font-size:14px}
+.status.good{color:var(--green)}
+.loading-dots{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:34px;margin:0 0 12px}
+.loading-dots i{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px #ffd43b88;animation:dotPulse 1s ease-in-out infinite}
+.loading-dots i:nth-child(2){animation-delay:.16s}.loading-dots i:nth-child(3){animation-delay:.32s}
+@keyframes dotPulse{0%,80%,100%{opacity:.25;transform:scale(.7)}40%{opacity:1;transform:scale(1.2)}}
+#phoneStatus{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:90px;text-align:center;font-size:15px;max-width:330px;margin:0 auto}
+#retryGeo{max-width:260px;margin:12px auto 0;min-height:50px;font-size:14px}
 .status.error{color:var(--red);font-weight:650}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
 .number-confirm{font-size:clamp(23px,6vw,29px);font-weight:950;text-align:center;overflow-wrap:anywhere;padding:13px 6px 5px;color:#fff}
@@ -227,9 +233,12 @@ function startLocation(){
  phoneStatus.querySelector('.loading-dots').classList.remove('hidden');
  setGeoStatus(t('searching'));
  geoWatchId=navigator.geolocation.watchPosition(p=>{
+  $('phoneStep').classList.remove('hidden');
   const accuracy=Number(p.coords.accuracy);
   if(!Number.isFinite(accuracy)||accuracy>50){
+   phoneStatus.querySelector('.loading-dots').classList.remove('hidden');
    setGeoStatus(t('lowAccuracy')+' ('+Math.round(accuracy)+' m)');
+   $('checkBtn').disabled=true;
    return;
   }
   position={lat:p.coords.latitude,lon:p.coords.longitude,accuracy};
@@ -237,8 +246,7 @@ function startLocation(){
   navigator.geolocation.clearWatch(geoWatchId);geoWatchId=null;
   phoneStatus.querySelector('.loading-dots').classList.add('hidden');
   setGeoStatus(t('locationReady'));
-  $('phoneStep').classList.remove('hidden');
-  phone.focus({preventScroll:true});
+  $('checkBtn').disabled=nationalDigits(phone.value).length!==9;
  },e=>{
   const msg=e.code===1?t('gpsDenied'):e.code===2?t('gpsDisabled'):t('gpsTimeout');
   phoneStatus.querySelector('.loading-dots').classList.add('hidden');
@@ -261,6 +269,7 @@ phone.addEventListener('input',()=>{
  const d=nationalDigits(phone.value);national=d;phone.value=formatNational(d);phoneEntry.classList.toggle('has-value',d.length>0);
  $('phoneStatus').classList.add('hidden');$('phoneStatus').classList.remove('error');
  $('checkBtn').classList.toggle('hidden',d.length!==9);
+ $('checkBtn').disabled=d.length!==9||!geoReady;
 });
 phone.addEventListener('blur',()=>{
  if(phone.value.trim()&&nationalDigits(phone.value).length!==9){setGeoStatus(t('phoneError'),true);phoneStatus.classList.remove('hidden')}
@@ -268,7 +277,7 @@ phone.addEventListener('blur',()=>{
 phone.addEventListener('paste',e=>{
  e.preventDefault();const pasted=(e.clipboardData||window.clipboardData).getData('text');
  const d=nationalDigits(pasted);national=d;phone.value=formatNational(d);phoneEntry.classList.toggle('has-value',d.length>0);
- $('phoneStatus').classList.add('hidden');$('checkBtn').classList.toggle('hidden',d.length!==9);
+ $('phoneStatus').classList.add('hidden');$('checkBtn').classList.toggle('hidden',d.length!==9);$('checkBtn').disabled=d.length!==9||!geoReady;
 });
 $('checkBtn').addEventListener('click',()=>{
  const d=nationalDigits(phone.value);
@@ -284,7 +293,7 @@ $('checkBtn').addEventListener('click',()=>{
  setGeoStatus(t('openingSms'));
  location.href=smsUrl;
 });
-startLocation();
+if(!validLocation) startLocation();
 </script>
 </body>
 </html>
