@@ -97,6 +97,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
  main{width:100%;min-height:calc(80svh - env(safe-area-inset-bottom));margin:0 auto;justify-content:flex-start;}
  body.phone-editing .phone-entry{position:static;left:auto;right:auto;bottom:auto;width:100%;max-width:none;margin:0;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;}
 }
+.geo-help{width:100%;min-height:min(66svh,620px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:22px 0}
+.geo-help-icon{width:clamp(86px,24vw,124px);height:clamp(86px,24vw,124px);display:grid;place-items:center;border:2px solid #7a6422;border-radius:50%;color:var(--gold);font-size:clamp(48px,13vw,70px);font-weight:300;animation:geoPulse 1.8s ease-in-out infinite}
+@keyframes geoPulse{0%,100%{opacity:.55;transform:scale(.94);box-shadow:0 0 0 0 #ffd43b00}50%{opacity:1;transform:scale(1.04);box-shadow:0 0 0 12px #ffd43b12}}
+.geo-help h2{font-size:clamp(25px,7vw,34px);line-height:1.12;font-weight:900;margin:0;max-width:420px}
+.geo-help p{font-size:clamp(15px,4vw,18px);line-height:1.5;color:#c0bba9;margin:0;max-width:390px;white-space:pre-line}
+#geoHelpRetry{width:100%;max-width:440px;min-height:76px;font-size:clamp(17px,4.8vw,20px);margin-top:5px;animation:buttonGlow 1.8s ease-in-out infinite}
+@keyframes buttonGlow{0%,100%{box-shadow:0 0 0 0 #ffd43b00}50%{box-shadow:0 0 24px 4px #ffd43b28}}
 </style>
 </head>
 <body>
@@ -114,6 +121,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
  </div>
  <div class="brand" id="brand" data-i18n="brand">JOYLANUVINGIZ</div>
  <h1 id="title" data-i18n="title">Kimga lokatsiya yuborilsin?</h1>
+ <section id="geoHelp" class="geo-help hidden" aria-live="assertive">
+  <div class="geo-help-icon" aria-hidden="true">◎</div>
+  <h2 id="geoHelpTitle"></h2>
+  <p id="geoHelpText"></p>
+  <button id="geoHelpRetry" type="button"></button>
+ </section>
  <section class="card" id="sender">
   <div id="phoneStep" class="hidden">
    <div class="phone-head"></div>
@@ -151,9 +164,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 'use strict';
 const $=id=>document.getElementById(id);
 const translations={
- uz:{title:'Kimga lokatsiya yuborilsin?',placeholder:'Raqamni kiriting',helpText:'Kimga lokatsiya yuborilsin? Qabul qiluvchining raqamini kiriting. Joylashuv faqat siz ruxsat berganingizdan keyin aniqlanadi.',continue:'SMS',androidSteps:'Android oynalari chiqsa: “YOQISH”, keyin “DAVOM ETISH”ni bosing.',confirmQuestion:'Shu raqamga yuborilsinmi?',yes:'HA',edit:'O‘ZGARTIRISH',locationTitle:'Joylashuvni aniqlash',locate:'JOYLASHUVNI ANIQLASH',openSms:'SMS OCHISH',receiverTitle:'Xaritada nuqtani oching',receiverSub:'Xaritani tanlang',appleMaps:'APPLE XARITALAR',googleMaps:'GOOGLE XARITALAR',yandexMaps:'YANDEX XARITALAR',phoneError:'To‘g‘ri raqam kiriting.',badLink:'Joylashuv havolasi noto‘g‘ri. Qayta yuborishni so‘rang.',searching:'Joylashuv aniqlanmoqda…',lowAccuracy:'Aniqlik yetarli emas, kuting…',locationReady:'Joylashuv tayyor. Raqamni kiriting.',gpsDisabled:'Telefon sozlamalaridan yoki yuqori paneldan Joylashuv / GPS ni yoqing.',waitForLocation:'Aniq joylashuv tayyor bo‘lishini kuting.',retry:'QAYTA URINISH',openingSms:'SMS ochilmoqda…',https:'HTTPS havolasini oching.',noGeo:'Brauzer geolokatsiyani qo‘llab-quvvatlamaydi.',gpsDenied:'Joylashuvga ruxsat bering.',gpsFail:'GPS va internetni tekshiring.',gpsTimeout:'Qayta urinib ko‘ring.',found:'Joylashuv aniqlandi.',smsText:'Mening joylashuvim:',coordinates:'Koordinatalar',gpsOther:'Joylashuv aniqlanmadi.',mapPinName:'Joylashuv'},
- ru:{title:'Кому отправить локацию?',placeholder:'Введите номер',helpText:'Кому отправить локацию? Введите номер получателя. Геолокация определяется только после вашего разрешения.',continue:'SMS',androidSteps:'Если появятся окна Android: нажмите «ВКЛЮЧИТЬ», затем «Продолжить».',confirmQuestion:'Отправить этому номеру?',yes:'ДА',edit:'ИЗМЕНИТЬ',locationTitle:'Определить местоположение',locate:'ОПРЕДЕЛИТЬ ЛОКАЦИЮ',openSms:'ОТКРЫТЬ SMS',receiverTitle:'Откройте точку на карте',receiverSub:'Выберите карту',appleMaps:'APPLE КАРТЫ',googleMaps:'GOOGLE КАРТЫ',yandexMaps:'ЯНДЕКС КАРТЫ',phoneError:'Введите правильный номер.',badLink:'Ссылка на точку повреждена. Попросите отправить её снова.',searching:'Определяем местоположение…',lowAccuracy:'Точность пока недостаточна, подождите…',locationReady:'Геолокация готова. Введите номер.',gpsDisabled:'Включите «Геолокацию» в верхней шторке телефона.',waitForLocation:'Дождитесь точного определения геолокации.',retry:'ПОВТОРИТЬ',openingSms:'Открываем SMS…',https:'Откройте HTTPS-ссылку.',noGeo:'Браузер не поддерживает геолокацию.',gpsDenied:'Разрешите доступ к геопозиции.',gpsFail:'Проверьте GPS и интернет.',gpsTimeout:'Попробуйте ещё раз.',found:'Точка определена.',smsText:'Моё местоположение:',coordinates:'Координаты',gpsOther:'Не удалось определить местоположение.',mapPinName:'Местоположение'},
- en:{title:'Who should receive your location?',placeholder:'Enter phone number',helpText:'Who should receive your location? Enter their phone number. Your location is accessed only after you allow it.',continue:'SMS',androidSteps:'If Android shows prompts: tap “TURN ON”, then “Continue”.',confirmQuestion:'Send to this number?',yes:'YES',edit:'EDIT',locationTitle:'Find my location',locate:'FIND MY LOCATION',openSms:'OPEN SMS',receiverTitle:'Open the location on a map',receiverSub:'Choose a map app',appleMaps:'APPLE MAPS',googleMaps:'GOOGLE MAPS',yandexMaps:'YANDEX MAPS',phoneError:'Enter a valid phone number.',badLink:'The location link is invalid. Ask the sender to share it again.',searching:'Finding your location…',lowAccuracy:'Accuracy is not sufficient yet. Please wait…',locationReady:'Location ready. Enter the number.',gpsDisabled:'Turn on Location / GPS in your phone quick settings.',waitForLocation:'Wait until location is accurate.',retry:'RETRY',openingSms:'Opening SMS…',https:'Open the HTTPS link.',noGeo:'This browser does not support geolocation.',gpsDenied:'Allow location access.',gpsFail:'Check GPS and internet.',gpsTimeout:'Please try again.',found:'Location found.',smsText:'My location:',coordinates:'Coordinates',gpsOther:'Could not determine location.',mapPinName:'Location'}
+ uz:{title:'Kimga lokatsiya yuborilsin?',placeholder:'Raqamni kiriting',helpText:'Kimga lokatsiya yuborilsin? Qabul qiluvchining raqamini kiriting. Joylashuv faqat siz ruxsat berganingizdan keyin aniqlanadi.',continue:'SMS',androidSteps:'Android oynalari chiqsa: “YOQISH”, keyin “DAVOM ETISH”ni bosing.',confirmQuestion:'Shu raqamga yuborilsinmi?',yes:'HA',edit:'O‘ZGARTIRISH',locationTitle:'Joylashuvni aniqlash',locate:'JOYLASHUVNI ANIQLASH',openSms:'SMS OCHISH',receiverTitle:'Xaritada nuqtani oching',receiverSub:'Xaritani tanlang',appleMaps:'APPLE XARITALAR',googleMaps:'GOOGLE XARITALAR',yandexMaps:'YANDEX XARITALAR',phoneError:'To‘g‘ri raqam kiriting.',badLink:'Joylashuv havolasi noto‘g‘ri. Qayta yuborishni so‘rang.',searching:'Joylashuv aniqlanmoqda…',lowAccuracy:'Aniqlik yetarli emas, kuting…',locationReady:'Joylashuv tayyor. Raqamni kiriting.',gpsDisabled:'Telefon sozlamalaridan yoki yuqori paneldan Joylashuv / GPS ni yoqing.',waitForLocation:'Aniq joylashuv tayyor bo‘lishini kuting.',retry:'QAYTA URINISH',openingSms:'SMS ochilmoqda…',https:'HTTPS havolasini oching.',noGeo:'Brauzer geolokatsiyani qo‘llab-quvvatlamaydi.',gpsDenied:'Joylashuvga ruxsat bering.',gpsDeniedTitle:'Joylashuvga ruxsat bering',gpsDeniedHelp:'Brauzer manzilidagi sozlamalar belgisini bosing → Joylashuv → Ruxsat berish. Keyin pastdagi tugmani bosing.',gpsDisabledTitle:'GPS ni yoqing',gpsDisabledHelp:'Telefon ekranining yuqorisidan pastga suring. Joylashuv / GPS tugmasini yoqing. So‘ng pastdagi tugmani bosing.',geoRetry:'YOQDIM — TEKSHIRISH',gpsFail:'GPS va internetni tekshiring.',gpsTimeout:'Qayta urinib ko‘ring.',found:'Joylashuv aniqlandi.',smsText:'Mening joylashuvim:',coordinates:'Koordinatalar',gpsOther:'Joylashuv aniqlanmadi.',mapPinName:'Joylashuv'},
+ ru:{title:'Кому отправить локацию?',placeholder:'Введите номер',helpText:'Кому отправить локацию? Введите номер получателя. Геолокация определяется только после вашего разрешения.',continue:'SMS',androidSteps:'Если появятся окна Android: нажмите «ВКЛЮЧИТЬ», затем «Продолжить».',confirmQuestion:'Отправить этому номеру?',yes:'ДА',edit:'ИЗМЕНИТЬ',locationTitle:'Определить местоположение',locate:'ОПРЕДЕЛИТЬ ЛОКАЦИЮ',openSms:'ОТКРЫТЬ SMS',receiverTitle:'Откройте точку на карте',receiverSub:'Выберите карту',appleMaps:'APPLE КАРТЫ',googleMaps:'GOOGLE КАРТЫ',yandexMaps:'ЯНДЕКС КАРТЫ',phoneError:'Введите правильный номер.',badLink:'Ссылка на точку повреждена. Попросите отправить её снова.',searching:'Определяем местоположение…',lowAccuracy:'Точность пока недостаточна, подождите…',locationReady:'Геолокация готова. Введите номер.',gpsDisabled:'Включите «Геолокацию» в верхней шторке телефона.',waitForLocation:'Дождитесь точного определения геолокации.',retry:'ПОВТОРИТЬ',openingSms:'Открываем SMS…',https:'Откройте HTTPS-ссылку.',noGeo:'Браузер не поддерживает геолокацию.',gpsDenied:'Разрешите доступ к геопозиции.',gpsDeniedTitle:'Разрешите доступ к геолокации',gpsDeniedHelp:'Откройте настройки сайта в адресной строке → Местоположение → Разрешить. Затем нажмите кнопку ниже.',gpsDisabledTitle:'Включите геолокацию',gpsDisabledHelp:'Проведите пальцем сверху вниз и включите «Геолокацию» или GPS. Затем нажмите кнопку ниже.',geoRetry:'ВКЛЮЧИЛ — ПРОВЕРИТЬ',gpsFail:'Проверьте GPS и интернет.',gpsTimeout:'Попробуйте ещё раз.',found:'Точка определена.',smsText:'Моё местоположение:',coordinates:'Координаты',gpsOther:'Не удалось определить местоположение.',mapPinName:'Местоположение'},
+ en:{title:'Who should receive your location?',placeholder:'Enter phone number',helpText:'Who should receive your location? Enter their phone number. Your location is accessed only after you allow it.',continue:'SMS',androidSteps:'If Android shows prompts: tap “TURN ON”, then “Continue”.',confirmQuestion:'Send to this number?',yes:'YES',edit:'EDIT',locationTitle:'Find my location',locate:'FIND MY LOCATION',openSms:'OPEN SMS',receiverTitle:'Open the location on a map',receiverSub:'Choose a map app',appleMaps:'APPLE MAPS',googleMaps:'GOOGLE MAPS',yandexMaps:'YANDEX MAPS',phoneError:'Enter a valid phone number.',badLink:'The location link is invalid. Ask the sender to share it again.',searching:'Finding your location…',lowAccuracy:'Accuracy is not sufficient yet. Please wait…',locationReady:'Location ready. Enter the number.',gpsDisabled:'Turn on Location / GPS in your phone quick settings.',waitForLocation:'Wait until location is accurate.',retry:'RETRY',openingSms:'Opening SMS…',https:'Open the HTTPS link.',noGeo:'This browser does not support geolocation.',gpsDenied:'Allow location access.',gpsDeniedTitle:'Allow location access',gpsDeniedHelp:'Open site settings in the address bar → Location → Allow. Then tap the button below.',gpsDisabledTitle:'Turn on location',gpsDisabledHelp:'Swipe down from the top of the screen and turn on Location / GPS. Then tap the button below.',geoRetry:'I TURNED IT ON — CHECK',gpsFail:'Check GPS and internet.',gpsTimeout:'Please try again.',found:'Location found.',smsText:'My location:',coordinates:'Coordinates',gpsOther:'Could not determine location.',mapPinName:'Location'}
 };
 let currentLang='uz';
 function t(k){return translations[currentLang][k]||translations.uz[k]||k}
@@ -236,6 +249,19 @@ function formatNational(d){
  if(d.length<=7)return d.slice(0,2)+' '+d.slice(2,5)+' '+d.slice(5);
  return d.slice(0,2)+' '+d.slice(2,5)+' '+d.slice(5,7)+' '+d.slice(7,9);
 }
+function showGeoHelp(kind){
+ const denied=kind==='denied';
+ $('sender').classList.add('hidden');
+ $('geoHelp').classList.remove('hidden');
+ $('geoHelpTitle').textContent=t(denied?'gpsDeniedTitle':'gpsDisabledTitle');
+ $('geoHelpText').textContent=t(denied?'gpsDeniedHelp':'gpsDisabledHelp');
+ $('geoHelpRetry').textContent=t('geoRetry');
+}
+$('geoHelpRetry').addEventListener('click',()=>{
+ $('geoHelp').classList.add('hidden');
+ $('sender').classList.remove('hidden');
+ startLocation();
+});
 function startLocation(){
  if(!window.isSecureContext){setGeoStatus(t('https'),true);retryGeo.classList.remove('hidden');return}
  if(!navigator.geolocation){setGeoStatus(t('noGeo'),true);retryGeo.classList.remove('hidden');return}
@@ -262,9 +288,10 @@ function startLocation(){
   setGeoStatus(t('locationReady'));
   $('checkBtn').disabled=nationalDigits(phone.value).length!==9;
  },e=>{
-  const msg=e.code===1?t('gpsDenied'):e.code===2?t('gpsDisabled'):t('gpsTimeout');
   phoneStatus.querySelector('.loading-dots').classList.add('hidden');
-  setGeoStatus(msg,true);
+  if(e.code===1){showGeoHelp('denied');return}
+  if(e.code===2){showGeoHelp('disabled');return}
+  setGeoStatus(t('gpsTimeout'),true);
   retryGeo.textContent=t('retry');
   retryGeo.classList.remove('hidden');
  },{enableHighAccuracy:true,maximumAge:0,timeout:60000});
