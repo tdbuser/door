@@ -372,6 +372,13 @@ $('checkBtn').addEventListener('click',()=>{
  setGeoStatus(t('openingSms'));
  window.location.assign(smsUrl);
 });
+if(navigator.permissions&&navigator.permissions.query){
+ navigator.permissions.query({name:'geolocation'}).then(permission=>{
+  permission.addEventListener('change',()=>{
+   if(permission.state==='granted'&&!validLocation)startLocation();
+  });
+ }).catch(()=>{});
+}
 if(!validLocation) startLocation();
 </script>
 </body>
