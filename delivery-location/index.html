@@ -384,7 +384,7 @@ $('checkBtn').addEventListener('click',()=>{
  shareUrl.searchParams.set('lon',position.lon.toFixed(6));
  const message=t('smsText')+'\n'+shareUrl.href+'\n'+t('coordinates')+': '+position.lat.toFixed(6)+', '+position.lon.toFixed(6);
  const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- const smsUrl=(isIOS?'sms:':'smsto:')+recipient+(isIOS?'&':'?')+'body='+encodeURIComponent(message);
+ const smsUrl='sms:'+recipient+(isIOS?'&':'?')+'body='+encodeURIComponent(message);
  setGeoStatus(t('openingSms'));
  window.location.assign(smsUrl);
 });
