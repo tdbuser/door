@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050505">
 <title>Joylashuvni yuborish</title>
 <style>
-:root{color-scheme:dark;--bg:#050505;--gold:#ffd43b;--gold2:#efb900;--text:#fffdf5;--muted:#898579;--red:#ff625c;--green:#b9e8a0}
+:root{color-scheme:dark;--bg:#050505;--gold:#ffd43b;--gold2:#efb900;--text:#fffdf5;--muted:#898579;--red:#ff625c;--green:#25d366}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg)}
 body{height:var(--visible-height,100svh);min-height:var(--visible-height,100svh);padding:18px 20px calc(18px + env(safe-area-inset-bottom));display:grid;place-items:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text)}
@@ -113,6 +113,72 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .geo-type-title .typed-char.space{width:.28em}
 @media(min-width:400px){.geo-help h2,.geo-type-title{font-size:34px!important}}
 @media(prefers-reduced-motion:reduce){.geo-help-icon,.geo-type-title:after{-webkit-animation:none;animation:none}.geo-type-title .typed-char{opacity:1;-webkit-transform:none;transform:none}}
+
+/* Android-safe location waiting screen: single stable headline, vivid green pin. */
+.geo-help{
+ position:fixed!important;
+ top:calc(env(safe-area-inset-top) + 12vh)!important;
+ left:0!important;right:0!important;
+ width:100%!important;max-width:none!important;
+ min-height:0!important;
+ padding:0 22px!important;
+ margin:0!important;
+ gap:22px!important;
+ z-index:50!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+}
+.geo-help-icon{
+ width:78px!important;height:78px!important;
+ color:#25d366!important;
+ margin:0 auto!important;
+ filter:drop-shadow(0 0 9px #25d36699) drop-shadow(0 0 22px #25d36655)!important;
+ -webkit-animation:greenPinPulse 1.8s ease-in-out infinite!important;
+ animation:greenPinPulse 1.8s ease-in-out infinite!important;
+}
+.geo-help-icon svg{width:100%;height:100%;display:block}
+.geo-type-title,.geo-help h2{
+ position:relative!important;
+ display:block!important;
+ width:min(100%,700px)!important;
+ max-width:700px!important;
+ margin:0 auto!important;
+ padding:0!important;
+ text-align:center!important;
+ color:#fff!important;
+ font-size:clamp(27px,7.2vw,40px)!important;
+ line-height:1.22!important;
+ font-weight:900!important;
+ letter-spacing:-.45px!important;
+ text-shadow:0 0 10px #25d36666,0 0 24px #25d36635!important;
+ overflow-wrap:normal!important;
+ word-break:normal!important;
+}
+.geo-type-title:after{display:none!important;content:none!important}
+.geo-type-title .typed-char{
+ display:inline!important;opacity:1!important;
+ transform:none!important;-webkit-transform:none!important;
+ transition:none!important;white-space:normal!important;
+}
+.geo-type-title .typed-char.space{width:auto!important}
+@-webkit-keyframes greenPinPulse{
+ 0%,100%{-webkit-transform:scale(.96);opacity:.82}
+ 50%{-webkit-transform:scale(1.06);opacity:1}
+}
+@keyframes greenPinPulse{
+ 0%,100%{transform:scale(.96);opacity:.82}
+ 50%{transform:scale(1.06);opacity:1}
+}
+@media(max-width:700px){
+ .geo-help{top:calc(env(safe-area-inset-top) + 11vh)!important;padding:0 20px!important}
+ .geo-help-icon{width:76px!important;height:76px!important}
+ .geo-type-title,.geo-help h2{font-size:clamp(27px,7.3vw,36px)!important;line-height:1.24!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .geo-help-icon{-webkit-animation:none!important;animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -280,26 +346,9 @@ function playKeyTap(){
 function animateGeoHeadline(text){
  const el=$('geoHelpTitle');
  if(typingTimer){clearTimeout(typingTimer);typingTimer=null}
- // Avoid replaceChildren/Array.from so older Android browsers can run this screen.
- while(el.firstChild)el.removeChild(el.firstChild);
+ // Render one stable text node: avoids overlapping character layers on older Android WebViews.
+ el.textContent=text;
  el.setAttribute('aria-label',text);
- prepareTypingAudio();
- let i=0;
- const chars=text.split('');
- const tick=()=>{
-  if(i>=chars.length)return;
-  const ch=chars[i],span=document.createElement('span');
-  span.className='typed-char'+(ch===' '?' space':'');
-  span.appendChild(document.createTextNode(ch===' '?'\\u00a0':ch));
-  el.appendChild(span);
-  // Start the transition on the next paint; progressive text remains readable even
-  // when an old browser does not implement CSS transitions.
-  setTimeout(function(){span.style.opacity='1';span.style.webkitTransform='translateY(0) scale(1)';span.style.transform='translateY(0) scale(1)'},25);
-  if(ch!==' ')playKeyTap();
-  i++;
-  typingTimer=setTimeout(tick,ch===' '?105:78);
- };
- tick();
 }
 function showWaitingScreen(){
  const entering=$('geoHelp').classList.contains('hidden');
