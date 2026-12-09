@@ -97,18 +97,21 @@ button:disabled{opacity:.45;cursor:not-allowed}
  main{width:100%;min-height:calc(80svh - env(safe-area-inset-bottom));margin:0 auto;justify-content:flex-start;}
  body.phone-editing .phone-entry{position:static;left:auto;right:auto;bottom:auto;width:100%;max-width:none;margin:0;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;}
 }
-.geo-help{width:100%;min-height:min(66svh,620px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:22px 0}
-.geo-help-icon{display:none!important}
-@keyframes geoPulse{0%,100%{opacity:.55;transform:scale(.94);box-shadow:0 0 0 0 #ffd43b00}50%{opacity:1;transform:scale(1.04);box-shadow:0 0 0 12px #ffd43b12}}
-.geo-help h2{font-size:clamp(27px,7.2vw,36px);line-height:1.28;font-weight:900;margin:0 auto;max-width:390px;color:var(--gold);text-shadow:0 0 16px #ffd43b25}
+.geo-help{width:100%;min-height:64svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:22px;padding:clamp(95px,18vh,170px) 0 20px}
+.geo-help-icon{width:clamp(62px,17vw,82px);height:clamp(62px,17vw,82px);display:grid;place-items:center;color:var(--gold);filter:drop-shadow(0 0 12px #ffd43b66);animation:locationIconBlink 1.45s ease-in-out infinite}
+.geo-help-icon svg{width:100%;height:100%;display:block}
+@keyframes locationIconBlink{0%,100%{opacity:.42;transform:scale(.94);filter:drop-shadow(0 0 3px #ffd43b33)}50%{opacity:1;transform:scale(1.08);filter:drop-shadow(0 0 17px #ffd43bcc)}}
+.geo-help h2{font-size:clamp(27px,7.2vw,36px);line-height:1.28;font-weight:900;margin:0 auto;max-width:390px;color:#fff;text-shadow:0 0 14px #ffffff30}
 .geo-help p{display:none!important}
 #geoHelpRetry{display:none!important}
 @keyframes buttonGlow{0%,100%{box-shadow:0 0 0 0 #ffd43b00}50%{box-shadow:0 0 24px 4px #ffd43b28}}
-.geo-type-title{width:100%;max-width:360px;margin:0 auto!important;text-align:center;font-size:clamp(27px,7.2vw,36px)!important;line-height:1.28!important;letter-spacing:-.45px;overflow-wrap:normal}
-.geo-type-title .typed-char{display:inline-block;color:var(--gold);opacity:0;transform:translateY(13px) scale(.82);transform-origin:center bottom;animation:typedWave .42s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--char-delay,0ms);white-space:pre}
+.geo-type-title{position:relative;width:100%;max-width:360px;margin:0 auto!important;text-align:center;font-size:clamp(27px,7.2vw,36px)!important;line-height:1.28!important;letter-spacing:-.45px;overflow-wrap:normal}
+.geo-type-title::after{content:"";position:absolute;top:-.12em;bottom:-.12em;left:-18%;width:42%;pointer-events:none;background:linear-gradient(90deg,transparent,#ffffff08 25%,#fff9 50%,#ffffff08 75%,transparent);border-radius:50%;filter:blur(5px);transform:translateX(-130%);animation:magnifierSweep 4.2s ease-in-out infinite}
+@keyframes magnifierSweep{0%,18%{transform:translateX(-130%);opacity:0}28%{opacity:.9}68%{transform:translateX(320%);opacity:.85}78%,100%{transform:translateX(320%);opacity:0}}
+.geo-type-title .typed-char{display:inline-block;color:#fff;opacity:0;transform:translateY(13px) scale(.82);transform-origin:center bottom;animation:typedWave .42s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--char-delay,0ms);white-space:pre}
 .geo-type-title .typed-char.space{width:.28em}
 @keyframes typedWave{0%{opacity:0;transform:translateY(13px) scale(.82)}45%{opacity:1;transform:translateY(-4px) scale(1.12)}100%{opacity:1;transform:translateY(0) scale(1)}}
-@media(prefers-reduced-motion:reduce){.geo-type-title .typed-char{animation:none;opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.geo-help-icon,.geo-type-title::after{animation:none}.geo-type-title .typed-char{animation:none;opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -127,7 +130,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
  <div class="brand" id="brand" data-i18n="brand">JOYLANUVINGIZ</div>
  <h1 id="title" data-i18n="title">Kimga lokatsiya yuborilsin?</h1>
  <section id="geoHelp" class="geo-help hidden" aria-live="assertive">
-   <h2 id="geoHelpTitle" class="geo-type-title" aria-label="Joylashuvni ulashishdan Avval Geolokatsiyani yoqib oling"></h2>
+  <div class="geo-help-icon" aria-hidden="true">
+   <svg viewBox="0 0 24 24" role="img" aria-label="Location" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+  </div>
+  <h2 id="geoHelpTitle" class="geo-type-title" aria-label="Joylashuvni ulashishdan Avval Geolokatsiyani yoqib oling"></h2>
  </section>
  <section class="card" id="sender">
   <div id="phoneStep" class="hidden">
@@ -303,36 +309,44 @@ function showGeoHelp(kind){
  // The same quiet waiting screen is used for disabled GPS and blocked site permission.
  showWaitingScreen();
 }
-// Geolocation is monitored continuously; no manual retry button is needed.
+// High-accuracy watch plus a quiet 5-second retry while Android Location is unavailable.
+let geoRetryTimer=null,geoRequestBusy=false;
+function acceptPosition(p){
+ const accuracy=Number(p.coords.accuracy);
+ if(!Number.isFinite(accuracy)||accuracy>50){geoReady=false;position=null;showWaitingScreen();return false}
+ position={lat:p.coords.latitude,lon:p.coords.longitude,accuracy};
+ geoReady=true;
+ $('geoHelp').classList.add('hidden');
+ $('sender').classList.remove('hidden');
+ $('phoneStep').classList.remove('hidden');
+ phoneStatus.classList.add('hidden');
+ $('checkBtn').disabled=nationalDigits(phone.value).length!==9;
+ return true;
+}
+function retryLocationCheck(){
+ if(geoReady||geoRequestBusy||!navigator.geolocation||!window.isSecureContext)return;
+ geoRequestBusy=true;
+ navigator.geolocation.getCurrentPosition(p=>{geoRequestBusy=false;acceptPosition(p)},e=>{
+  geoRequestBusy=false;
+  if(e.code===1){showGeoHelp('denied');return}
+  showWaitingScreen();
+ },{enableHighAccuracy:true,maximumAge:0,timeout:4500});
+}
 function startLocation(){
- if(!window.isSecureContext){setGeoStatus(t('https'),true);retryGeo.classList.remove('hidden');return}
- if(!navigator.geolocation){setGeoStatus(t('noGeo'),true);retryGeo.classList.remove('hidden');return}
+ if(!window.isSecureContext){setGeoStatus(t('https'),true);showWaitingScreen();return}
+ if(!navigator.geolocation){setGeoStatus(t('noGeo'),true);showWaitingScreen();return}
  if(geoWatchId!==null)navigator.geolocation.clearWatch(geoWatchId);
+ if(geoRetryTimer!==null)clearInterval(geoRetryTimer);
  geoReady=false;position=null;
  $('phoneStep').classList.add('hidden');
  retryGeo.classList.add('hidden');
- phoneStatus.classList.remove('hidden');
- phoneStatus.querySelector('.loading-dots').classList.remove('hidden');
- setGeoStatus(t('searching'));
- geoWatchId=navigator.geolocation.watchPosition(p=>{
-  const accuracy=Number(p.coords.accuracy);
-  if(!Number.isFinite(accuracy)||accuracy>50){
-   geoReady=false;position=null;
-   showWaitingScreen();
-   return;
-  }
-  position={lat:p.coords.latitude,lon:p.coords.longitude,accuracy};
-  geoReady=true;
-  $('geoHelp').classList.add('hidden');
-  $('sender').classList.remove('hidden');
-  $('phoneStep').classList.remove('hidden');
-  phoneStatus.classList.add('hidden');
-  $('checkBtn').disabled=nationalDigits(phone.value).length!==9;
- },e=>{
+ showWaitingScreen();
+ geoWatchId=navigator.geolocation.watchPosition(p=>{acceptPosition(p)},e=>{
   if(e.code===1){showGeoHelp('denied');return}
-  // Keep watching while system Location is disabled or temporarily unavailable.
   showWaitingScreen();
  },{enableHighAccuracy:true,maximumAge:0,timeout:120000});
+ retryLocationCheck();
+ geoRetryTimer=setInterval(retryLocationCheck,5000);
 }
 retryGeo.addEventListener('click',startLocation);
 phone.addEventListener('focus',()=>{
