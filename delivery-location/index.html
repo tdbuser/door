@@ -3,81 +3,148 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10251d">
-<title>Отправить местоположение</title>
+<meta name="theme-color" content="#050505">
+<title>Местоположение</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1712;--panel:#14271e;--line:#294536;--gold:#f2c75c;--text:#f7f8f4;--muted:#b8c7bd;--green:#75d5a0}
-*{box-sizing:border-box}body{margin:0;min-height:100svh;padding:24px 16px calc(28px + env(safe-area-inset-bottom));display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0,#214c37 0,#10251b 43%,var(--bg) 80%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text)}
-main{width:min(100%,460px)}.brand{text-align:center;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:13px}
-h1{text-align:center;font-size:clamp(27px,7vw,34px);line-height:1.12;margin:0 0 9px;font-weight:850;letter-spacing:-.7px}.intro{text-align:center;color:var(--muted);font-size:15px;line-height:1.45;margin:0 auto 23px;max-width:330px}
-.card{background:linear-gradient(145deg,#1a3326,#112219);border:1px solid var(--line);border-radius:25px;padding:21px;box-shadow:0 18px 45px #0005}
-.step{display:flex;gap:12px;align-items:flex-start;margin-bottom:18px}.num{flex:0 0 31px;height:31px;border-radius:11px;background:#284b36;color:var(--gold);display:grid;place-items:center;font-weight:900}.stepbody{flex:1;min-width:0}.label{display:block;font-weight:800;font-size:16px;margin:3px 0 8px}.hint{color:var(--muted);font-size:13px;line-height:1.4;margin:0 0 9px}
-input{width:100%;height:53px;border:1px solid #496451;border-radius:14px;background:#09160f;color:#fff;padding:0 14px;font-size:19px;letter-spacing:.3px;outline:none}input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2c75c22}
-button{width:100%;min-height:54px;border:0;border-radius:15px;padding:13px 16px;background:linear-gradient(135deg,#ffe18a,#e8b83f);color:#1b2418;font-size:16px;font-weight:900;cursor:pointer}button:disabled{opacity:.42;cursor:not-allowed}.secondary{background:#294333;color:#f5f7f3;border:1px solid #47624f}.hidden{display:none!important}
-.status{margin-top:12px;padding:12px;border-radius:13px;background:#0b1a12;color:var(--muted);font-size:13px;line-height:1.45;overflow-wrap:anywhere}.status.good{color:var(--green)}.status.error{color:#ffb4a8}.actions{display:grid;gap:10px;margin-top:16px}.fine{color:#8fa397;text-align:center;font-size:11px;line-height:1.45;margin:15px 8px 0}
-.mapbuttons{display:grid;gap:10px;margin-top:16px}.mapbuttons a{display:block;text-align:center;text-decoration:none;border-radius:14px;padding:16px;background:#f2c75c;color:#172219;font-weight:850}.mapbuttons a+ a{background:#294333;color:#fff;border:1px solid #496451}
-hr{border:0;border-top:1px solid #294536;margin:18px 0}
+:root{color-scheme:dark;--bg:#050505;--panel:#101010;--line:#34302a;--gold:#ffd43b;--gold2:#f0b900;--text:#fffdf5;--muted:#c2bda9;--green:#b7f28b}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg)}
+body{min-height:100svh;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:grid;place-items:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text)}
+main{width:min(100%,460px);margin:auto}
+.brand{text-align:center;color:var(--gold);font-size:12px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;margin-bottom:14px}
+h1{text-align:center;font-size:clamp(29px,8vw,38px);line-height:1.08;margin:0 0 12px;font-weight:900;letter-spacing:-.8px}
+.intro{text-align:center;color:var(--muted);font-size:16px;line-height:1.4;margin:0 auto 22px;max-width:340px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:25px;padding:22px 19px;box-shadow:0 18px 55px #000b}
+.step{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.symbol{flex:0 0 54px;width:54px;height:54px;border-radius:17px;background:#211c0c;color:var(--gold);display:grid;place-items:center;font-size:27px;border:1px solid #55451b}
+.stepbody{flex:1;min-width:0}
+.label{display:block;font-weight:900;font-size:20px;line-height:1.2;margin:0 0 7px}
+.hint{color:var(--muted);font-size:14px;line-height:1.4;margin:0 0 12px}
+input{width:100%;height:62px;border:2px solid #615020;border-radius:16px;background:#050505;color:#fff;padding:0 16px;font-size:23px;font-weight:750;letter-spacing:.4px;outline:none}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 4px #ffd43b20}
+button{width:100%;min-height:64px;border:0;border-radius:17px;padding:15px 17px;background:linear-gradient(135deg,#ffe77a,var(--gold2));color:#17130a;font-size:19px;font-weight:950;cursor:pointer;box-shadow:0 7px 22px #ffd43b18}
+button:active{transform:scale(.985)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#171717;color:var(--gold);border:2px solid #6a571d;box-shadow:none}
+.hidden{display:none!important}
+.status{margin-top:14px;padding:14px;border-radius:14px;background:#171717;color:var(--muted);font-size:14px;line-height:1.45;overflow-wrap:anywhere;border:1px solid #34302a}
+.status.good{color:var(--green);border-color:#40542b}
+.status.error{color:#ffaaa0;border-color:#663a34}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.actions.single{grid-template-columns:1fr}
+.fine{color:#777263;text-align:center;font-size:11px;line-height:1.4;margin:13px 8px 0}
+#locationStep{min-height:58svh;display:flex;flex-direction:column;justify-content:center}
+#locationStep .step{margin-bottom:20px}
+#locationStep .label{font-size:23px}
+#locBtn{min-height:78px;font-size:21px}
+#sendStep{margin-top:16px}
+#sendBtn{min-height:72px}
+#receiver{min-height:70svh;display:flex;flex-direction:column;justify-content:center}
+.receiver-icon{font-size:64px;text-align:center;margin-bottom:14px}
+.mapbuttons{display:grid;gap:13px;margin-top:22px}
+.mapbuttons a{display:flex;align-items:center;justify-content:center;gap:12px;min-height:76px;text-align:center;text-decoration:none;border-radius:18px;padding:16px;background:linear-gradient(135deg,#ffe77a,var(--gold2));color:#17130a;font-size:20px;font-weight:950;border:1px solid #ffe77a}
+.mapbuttons a+ a{background:#101010;color:var(--gold);border:2px solid #80691e}
+.mapbuttons .map-icon{font-size:27px}
+@media(max-height:700px){body{padding-top:8px;padding-bottom:8px}#locationStep{min-height:52svh}.card{padding:18px 16px}h1{font-size:29px}}
 </style>
 </head>
 <body>
 <main>
- <div class="brand">Быстрая отправка</div>
- <h1 id="title">Отправить своё местоположение</h1>
- <p class="intro" id="intro">Всего несколько шагов. Ничего устанавливать не нужно.</p>
+ <div class="brand" id="brand">📍 МЕСТОПОЛОЖЕНИЕ</div>
+ <h1 id="title">Кому отправить локацию?</h1>
+ <p class="intro" id="intro">Введите номер телефона получателя.</p>
  <section class="card" id="sender">
-  <div class="step"><div class="num">1</div><div class="stepbody"><label class="label" for="phone1">Кому отправить местоположение?</label><p class="hint">Введите номер телефона получателя.</p><input id="phone1" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67"></div></div>
-  <div class="step"><div class="num">2</div><div class="stepbody"><label class="label" for="phone2">Повторите номер для проверки</label><p class="hint">Проверьте, чтобы не ошибиться.</p><input id="phone2" type="tel" inputmode="tel" autocomplete="off" placeholder="Введите номер ещё раз"></div></div>
-  <div id="phoneStatus" class="status hidden" aria-live="polite"></div>
-  <div class="actions"><button id="checkBtn" type="button">Проверить номер</button></div>
+  <div id="phoneStep">
+   <div class="step">
+    <div class="symbol" aria-hidden="true">☎</div>
+    <div class="stepbody"><label class="label" for="phone1">Номер телефона</label><p class="hint">Введите номер человека, которому отправить точку.</p></div>
+   </div>
+   <input id="phone1" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67" aria-label="Номер телефона получателя">
+   <div id="phoneStatus" class="status hidden" aria-live="polite"></div>
+   <div class="actions single"><button id="checkBtn" type="button">ПРОВЕРИТЬ НОМЕР</button></div>
+   <div id="confirmStep" class="hidden">
+    <div class="status good" style="margin-top:16px">
+     <div style="font-size:13px;margin-bottom:7px">ВЫ УКАЗАЛИ НОМЕР:</div>
+     <div id="shownNumber" style="font-size:25px;font-weight:950;color:#fff;overflow-wrap:anywhere"></div>
+     <div style="font-size:17px;font-weight:850;color:var(--gold);margin-top:12px">Номер правильный?</div>
+    </div>
+    <div class="actions">
+     <button id="yesBtn" type="button">ДА, ВЕРНО</button>
+     <button id="noBtn" class="secondary" type="button">НЕТ, ИЗМЕНИТЬ</button>
+    </div>
+   </div>
+  </div>
   <div id="locationStep" class="hidden">
-   <hr>
-   <div class="step"><div class="num">3</div><div class="stepbody"><span class="label">Отправить точку, где вы сейчас?</span><p class="hint">Разрешите доступ к геолокации. Телефон определит ваше текущее место.</p></div></div>
-   <button id="locBtn" type="button">Определить моё местоположение</button>
+   <div class="step">
+    <div class="symbol" aria-hidden="true">📍</div>
+    <div class="stepbody"><div class="label">Отправить вашу текущую локацию?</div><p class="hint">Нажмите кнопку и разрешите доступ к геопозиции.</p></div>
+   </div>
+   <button id="locBtn" type="button">⌖  ОПРЕДЕЛИТЬ МОЁ МЕСТО</button>
    <div id="locStatus" class="status hidden" aria-live="polite"></div>
    <div id="sendStep" class="hidden">
-    <hr><p class="hint">Проверьте: отправится только ссылка на вашу точку. Нажмите ниже, чтобы открыть SMS.</p>
-    <button id="sendBtn" type="button">Открыть SMS и отправить</button>
+    <div class="status good">Точка определена. Готово к отправке.</div>
+    <button id="sendBtn" type="button" style="margin-top:13px">ОТКРЫТЬ SMS</button>
    </div>
   </div>
  </section>
  <section class="card hidden" id="receiver">
-  <div class="brand">Местоположение получено</div>
-  <h1 style="font-size:27px">Откройте точку на карте</h1>
-  <p class="intro">Выберите карту, которая удобнее на вашем телефоне.</p>
-  <div class="mapbuttons"><a id="google" href="#" rel="noopener">Открыть в Google Картах</a><a id="yandex" href="#" rel="noopener">Открыть в Яндекс Картах</a></div>
-  <p class="fine">Если приложение установлено, ссылка может открыть его. Иначе карта откроется в браузере.</p>
+  <div class="receiver-icon" aria-hidden="true">📍</div>
+  <h1 style="font-size:clamp(28px,7vw,36px)">Местоположение получено</h1>
+  <p class="intro" style="margin-bottom:8px">Выберите карту для просмотра точки.</p>
+  <div class="mapbuttons">
+   <a id="google" href="#" rel="noopener"><span class="map-icon">🗺️</span> GOOGLE КАРТЫ</a>
+   <a id="yandex" href="#" rel="noopener"><span class="map-icon">📌</span> ЯНДЕКС КАРТЫ</a>
+  </div>
  </section>
- <p class="fine" id="privacy">Геолокация используется только для создания ссылки. Координаты не сохраняются на этом сайте. SMS откроется с готовым текстом — отправку нужно подтвердить самостоятельно.</p>
+ <p class="fine" id="privacy">Геопозиция отправляется только после вашего подтверждения в SMS.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const lat=Number(params.get('lat')),lon=Number(params.get('lon'));
 if(params.has('lat')&&params.has('lon')&&Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180){
- $('sender').classList.add('hidden');$('privacy').classList.add('hidden');$('title').classList.add('hidden');$('intro').classList.add('hidden');$('receiver').classList.remove('hidden');
+ $('sender').classList.add('hidden');
+ $('privacy').classList.add('hidden');
+ $('title').classList.add('hidden');
+ $('intro').classList.add('hidden');
+ $('brand').classList.add('hidden');
+ $('receiver').classList.remove('hidden');
  $('google').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lat+','+lon);
  $('yandex').href='https://yandex.com/maps/?pt='+encodeURIComponent(lon+','+lat)+'&z=17&l=map';
 }
 function digits(v){return v.replace(/[^0-9]/g,'')}
 let recipient='',position=null;
 $('checkBtn').addEventListener('click',()=>{
- const a=digits($('phone1').value),b=digits($('phone2').value),s=$('phoneStatus');
+ const raw=$('phone1').value.trim(),a=digits(raw),s=$('phoneStatus');
  s.classList.remove('hidden','good','error');
- if(a.length<9){s.textContent='Проверьте номер: введите полный номер телефона.';s.classList.add('error');return}
- if(a!==b){s.textContent='Номера не совпадают. Проверьте оба поля и повторите.';s.classList.add('error');return}
- recipient=$('phone1').value.trim();
- s.textContent='Номер совпадает. Получатель: '+recipient;s.classList.add('good');
+ if(a.length<9){s.textContent='Введите полный номер телефона.';s.classList.add('error');return}
+ recipient=raw;
+ $('shownNumber').textContent=recipient;
+ $('confirmStep').classList.remove('hidden');
+ $('checkBtn').classList.add('hidden');
+ s.classList.add('hidden');
+});
+$('yesBtn').addEventListener('click',()=>{
+ $('phoneStep').classList.add('hidden');
  $('locationStep').classList.remove('hidden');
+ $('title').textContent='Отправить свою локацию?';
+ $('intro').textContent='Нажмите одну большую кнопку ниже.';
+ $('privacy').classList.add('hidden');
+});
+$('noBtn').addEventListener('click',()=>{
+ $('confirmStep').classList.add('hidden');
+ $('checkBtn').classList.remove('hidden');
+ $('phone1').focus();
 });
 $('locBtn').addEventListener('click',()=>{
- const s=$('locStatus');s.classList.remove('hidden','error','good');s.textContent='Определяем местоположение… Разрешите доступ, если телефон спросит.';
- if(!navigator.geolocation){s.textContent='Этот браузер не поддерживает геолокацию.';s.classList.add('error');return}
+ const s=$('locStatus');s.classList.remove('hidden','error','good');s.textContent='Определяем GPS… Разрешите доступ к геопозиции.';
+ if(!navigator.geolocation){s.textContent='Браузер не поддерживает геолокацию.';s.classList.add('error');return}
  navigator.geolocation.getCurrentPosition(p=>{
   position={lat:p.coords.latitude,lon:p.coords.longitude,accuracy:Math.round(p.coords.accuracy)};
-  s.textContent='Местоположение определено. Точность GPS: примерно '+position.accuracy+' м. Если вы внутри здания, подойдите к окну и попробуйте ещё раз.';s.classList.add('good');
+  s.textContent='Точка найдена. Точность около '+position.accuracy+' м.';s.classList.add('good');
   $('sendStep').classList.remove('hidden');
  },e=>{
-  const msgs={1:'Доступ запрещён. Разрешите геолокацию для этого сайта в настройках браузера.',2:'Не удалось определить точку. Проверьте GPS и интернет и попробуйте ещё раз.',3:'Телефон слишком долго определяет точку. Попробуйте ещё раз.'};
+  const msgs={1:'Доступ запрещён. Разрешите геолокацию для Safari или Chrome.',2:'Не удалось найти точку. Проверьте GPS и интернет.',3:'Поиск занял слишком много времени. Попробуйте ещё раз.'};
   s.textContent=msgs[e.code]||'Не удалось определить местоположение.';s.classList.add('error');
  },{enableHighAccuracy:true,timeout:25000,maximumAge:0});
 });
@@ -89,4 +156,5 @@ $('sendBtn').addEventListener('click',()=>{
  location.href='sms:'+smsNumber+'?body='+encodeURIComponent(body);
 });
 </script>
-</body></html>
+</body>
+</html>
