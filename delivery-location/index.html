@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="ru">
+<html lang="uz">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050505">
-<title>Отправить локацию</title>
+<title>Joylashuvni yuborish</title>
 <style>
 :root{color-scheme:dark;--bg:#050505;--panel:#111;--line:#393326;--gold:#ffd43b;--gold2:#efb900;--text:#fffdf5;--muted:#aaa493;--green:#b9e8a0}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg)}
 body{min-height:100svh;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;place-items:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text)}
 main{width:min(100%,440px);margin:auto}
-.brand{text-align:center;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.17em;margin-bottom:20px}
+.langbar{display:flex;justify-content:center;gap:8px;margin:0 auto 15px}.langbar button{width:auto;min-width:58px;min-height:38px;padding:7px 12px;border:1px solid #5b4a1c;background:#151515;color:var(--gold);font-size:13px;box-shadow:none;border-radius:12px}.langbar button.active{background:var(--gold);color:#17130a;border-color:var(--gold)}\n.brand{text-align:center;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.17em;margin-bottom:20px}
 h1{text-align:center;font-size:clamp(27px,7.5vw,35px);line-height:1.12;margin:0 0 24px;font-weight:900;letter-spacing:-.6px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:23px 19px;box-shadow:0 18px 55px #000b}
 .phone-head{display:flex;align-items:center;justify-content:center;gap:12px;margin:2px 0 20px}
@@ -57,56 +57,76 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </head>
 <body>
 <main>
- <div class="brand" id="brand">ВАША ЛОКАЦИЯ</div>
- <h1 id="title">Кому отправить локацию?</h1>
+ <div class="brand" id="brand" data-i18n="brand">JOYLANUVINGIZ</div>\n <nav class="langbar" aria-label="Tilni tanlang"><button type="button" data-lang="uz" class="active">O‘Z</button><button type="button" data-lang="ru">РУ</button><button type="button" data-lang="en">EN</button></nav>
+ <h1 id="title" data-i18n="title">Kimga lokatsiya yuborilsin?</h1>
  <section class="card" id="sender">
   <div id="phoneStep">
    <div class="phone-head">
     <div class="phone-icon" aria-hidden="true">
      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7.1 3.8 9.3 3.3c.7-.2 1.4.2 1.6.9l1 3.1c.2.6 0 1.2-.5 1.6l-1.4 1.1a14.2 14.2 0 0 0 4 4l1.1-1.4c.4-.5 1-.7 1.6-.5l3.1 1c.7.2 1.1.9.9 1.6l-.5 2.2c-.2.8-.9 1.3-1.7 1.3C10.7 18.2 5.8 13.3 5.8 6.5c0-.8.5-1.5 1.3-1.7Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
-    <div class="field-label">Номер получателя
-     <details class="help"><summary aria-label="Помощь">?</summary><div class="help-note">Введите номер человека, которому хотите отправить свою точку на карте.</div></details>
+    <div class="field-label" data-i18n="phoneLabel">Qabul qiluvchining raqami
+     <details class="help"><summary aria-label="Помощь">?</summary><div class="help-note" data-i18n="phoneHelp">Xaritadagi joylashuvingizni yubormoqchi bo‘lgan odamning raqamini kiriting.</div></details>
     </div>
    </div>
-   <input id="phone1" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67" aria-label="Номер получателя">
+   <input id="phone1" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67" aria-label="Qabul qiluvchining raqami">
    <div id="phoneStatus" class="status hidden" aria-live="polite"></div>
-   <button id="checkBtn" type="button">ПРОДОЛЖИТЬ</button>
+   <button id="checkBtn" type="button" data-i18n="continue">DAVOM ETISH</button>
    <div id="confirmStep" class="hidden">
     <div class="number-confirm" id="shownNumber"></div>
-    <div class="confirm-question">Отправить этому номеру?</div>
+    <div class="confirm-question" data-i18n="confirmQuestion">Shu raqamga yuborilsinmi?</div>
     <div class="actions">
-     <button id="yesBtn" type="button">ДА</button>
-     <button id="noBtn" class="secondary" type="button">ИЗМЕНИТЬ</button>
+     <button id="yesBtn" type="button" data-i18n="yes">HA</button>
+     <button id="noBtn" class="secondary" type="button" data-i18n="edit">O‘ZGARTIRISH</button>
     </div>
    </div>
   </div>
   <div id="locationStep" class="hidden">
    <div class="location-symbol" aria-hidden="true">⌖</div>
-   <h1 style="margin:0 0 2px">Отправить свою локацию?</h1>
-   <details class="help" style="display:block;text-align:center;margin:0 auto 2px"><summary aria-label="Помощь" style="margin:auto">?</summary><div class="help-note" style="right:50%;transform:translateX(50%);text-align:left">Нажмите кнопку. Разрешите доступ к геопозиции — точка определится автоматически.</div></details>
-   <button id="locBtn" type="button">ОПРЕДЕЛИТЬ ЛОКАЦИЮ</button>
+   <h1 id="locationTitle" data-i18n="locationTitle" style="margin:0 0 2px">Joylashuvingiz yuborilsinmi?</h1>
+   <details class="help" style="display:block;text-align:center;margin:0 auto 2px"><summary aria-label="Помощь" style="margin:auto">?</summary><div class="help-note" style="right:50%;transform:translateX(50%);text-align:left" data-i18n="locationHelp">Tugmani bosing va joylashuvga ruxsat bering.</div></details>
+   <button id="locBtn" type="button" data-i18n="locate">JOYlashuvni ANIQLASH</button>
    <div id="locStatus" class="status hidden" aria-live="polite"></div>
    <div id="sendStep" class="hidden">
-    <button id="sendBtn" type="button">ОТКРЫТЬ SMS</button>
+    <button id="sendBtn" type="button" data-i18n="openSms">SMS OCHISH</button>
    </div>
   </div>
  </section>
  <section class="card hidden" id="receiver">
   <div class="receiver-symbol" aria-hidden="true">📍</div>
-  <h1>Откройте точку на карте</h1>
-  <p class="receiver-sub">Выберите приложение</p>
+  <h1 data-i18n="receiverTitle">Xaritada nuqtani oching</h1>
+  <p class="receiver-sub" data-i18n="receiverSub">Xaritani tanlang</p>
   <div class="mapbuttons">
-   <a id="apple" href="#" rel="noopener"><span class="map-icon" aria-hidden="true"></span> APPLE КАРТЫ</a>
-   <a id="google" href="#" rel="noopener"><span class="map-icon" aria-hidden="true">◉</span> GOOGLE КАРТЫ</a>
-   <a id="yandex" href="#" rel="noopener"><span class="map-icon" aria-hidden="true">◆</span> ЯНДЕКС КАРТЫ</a>
+   <a id="apple" href="#" rel="noopener"><span class="map-icon" aria-hidden="true"></span> <span data-i18n="appleMaps">APPLE XARITALAR</span></a>
+   <a id="google" href="#" rel="noopener"><span class="map-icon" aria-hidden="true">◉</span> <span data-i18n="googleMaps">GOOGLE XARITALAR</span></a>
+   <a id="yandex" href="#" rel="noopener"><span class="map-icon" aria-hidden="true">◆</span> <span data-i18n="yandexMaps">YANDEX XARITALAR</span></a>
   </div>
  </section>
- <p class="fine" id="privacy">Геолокация — только с вашего разрешения.</p>
+ <p class="fine" id="privacy" data-i18n="privacy">Joylashuv faqat ruxsatingiz bilan aniqlanadi.</p>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+
+const translations={
+ uz:{brand:'JOYLANUVINGIZ',title:'Kimga lokatsiya yuborilsin?',phoneLabel:'Qabul qiluvchining raqami',phoneHelp:'Xaritadagi joylashuvingizni yubormoqchi bo‘lgan odamning raqamini kiriting.',continue:'DAVOM ETISH',confirmQuestion:'Shu raqamga yuborilsinmi?',yes:'HA',edit:'O‘ZGARTIRISH',locationTitle:'Joylashuvingiz yuborilsinmi?',locationHelp:'Tugmani bosing va joylashuvga ruxsat bering.',locate:'JOYlashuvni ANIQLASH',openSms:'SMS OCHISH',receiverTitle:'Xaritada nuqtani oching',receiverSub:'Xaritani tanlang',appleMaps:'APPLE XARITALAR',googleMaps:'GOOGLE XARITALAR',yandexMaps:'YANDEX XARITALAR',privacy:'Joylashuv faqat ruxsatingiz bilan aniqlanadi.',phoneAria:'Qabul qiluvchining raqami',phonePlaceholder:'+998 90 123 45 67',phoneError:'Telefon raqamini tekshiring.',badLink:'Joylashuv havolasi noto‘g‘ri. Yuboruvchidan qayta yuborishni so‘rang.',searching:'Joylashuv aniqlanmoqda…',https:'Sahifani xavfsiz HTTPS havolasi orqali oching.',noGeo:'Brauzer geolokatsiyani qo‘llab-quvvatlamaydi.',gpsDenied:'Brauzer sozlamalarida joylashuvga ruxsat bering.',gpsFail:'Joylashuv topilmadi. GPS va internetni tekshiring.',gpsTimeout:'Joylashuv aniqlanmadi. Qayta urinib ko‘ring.',found:'Joylashuv aniqlandi.',smsText:'Mening joylashuvim: ',gpsOther:'Joylashuvni aniqlab bo‘lmadi.'},
+ ru:{brand:'ВАША ЛОКАЦИЯ',title:'Кому отправить локацию?',phoneLabel:'Номер получателя',phoneHelp:'Введите номер человека, которому хотите отправить свою точку на карте.',continue:'ПРОДОЛЖИТЬ',confirmQuestion:'Отправить этому номеру?',yes:'ДА',edit:'ИЗМЕНИТЬ',locationTitle:'Отправить свою локацию?',locationHelp:'Нажмите кнопку и разрешите доступ к геопозиции.',locate:'ОПРЕДЕЛИТЬ ЛОКАЦИЮ',openSms:'ОТКРЫТЬ SMS',receiverTitle:'Откройте точку на карте',receiverSub:'Выберите карту',appleMaps:'APPLE КАРТЫ',googleMaps:'GOOGLE КАРТЫ',yandexMaps:'ЯНДЕКС КАРТЫ',privacy:'Геолокация — только с вашего разрешения.',phoneAria:'Номер получателя',phonePlaceholder:'+998 90 123 45 67',phoneError:'Проверьте номер телефона.',badLink:'Ссылка на точку повреждена. Попросите отправителя прислать её снова.',searching:'Определяем местоположение…',https:'Откройте страницу по защищённой ссылке HTTPS.',noGeo:'Браузер не поддерживает геолокацию.',gpsDenied:'Разрешите доступ к геопозиции в настройках браузера.',gpsFail:'Не удалось найти точку. Проверьте GPS и интернет.',gpsTimeout:'Не удалось определить точку вовремя. Попробуйте ещё раз.',found:'Точка определена.',smsText:'Моё местоположение: ',gpsOther:'Не удалось определить местоположение.'},
+ en:{brand:'YOUR LOCATION',title:'Who should receive your location?',phoneLabel:'Recipient phone number',phoneHelp:'Enter the phone number of the person you want to share your map location with.',continue:'CONTINUE',confirmQuestion:'Send to this number?',yes:'YES',edit:'EDIT',locationTitle:'Share your location?',locationHelp:'Tap the button and allow location access.',locate:'FIND MY LOCATION',openSms:'OPEN SMS',receiverTitle:'Open the location on a map',receiverSub:'Choose a map app',appleMaps:'APPLE MAPS',googleMaps:'GOOGLE MAPS',yandexMaps:'YANDEX MAPS',privacy:'Location is accessed only with your permission.',phoneAria:'Recipient phone number',phonePlaceholder:'+998 90 123 45 67',phoneError:'Check the phone number.',badLink:'The location link is invalid. Ask the sender to share it again.',searching:'Finding your location…',https:'Open this page using a secure HTTPS link.',noGeo:'This browser does not support geolocation.',gpsDenied:'Allow location access in your browser settings.',gpsFail:'Location not found. Check GPS and internet.',gpsTimeout:'Could not get your location in time. Try again.',found:'Location found.',smsText:'My location: ',gpsOther:'Could not determine your location.'}
+};
+let currentLang='uz';
+function t(key){return translations[currentLang][key]||translations.uz[key]||key}
+function setLanguage(lang){
+ if(!translations[lang])return;
+ currentLang=lang;
+ document.documentElement.lang=lang;
+ document.title=({uz:'Joylashuvni yuborish',ru:'Отправить локацию',en:'Share location'})[lang];
+ document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
+ const phone=$('phone1');phone.placeholder=t('phonePlaceholder');phone.setAttribute('aria-label',t('phoneAria'));
+ document.querySelectorAll('[data-lang]').forEach(b=>{b.classList.toggle('active',b.dataset.lang===lang);b.setAttribute('aria-pressed',String(b.dataset.lang===lang))});
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setLanguage(b.dataset.lang)));
+setLanguage('uz');
+
 const params=new URLSearchParams(location.search);
 const rawLat=params.get('lat'),rawLon=params.get('lon');
 const lat=rawLat===null?NaN:Number(rawLat),lon=rawLon===null?NaN:Number(rawLon);
@@ -131,7 +151,7 @@ let recipient='',position=null;
 $('checkBtn').addEventListener('click',()=>{
  const raw=$('phone1').value.trim(),count=digits(raw).length,s=$('phoneStatus');
  s.classList.add('hidden');s.classList.remove('error','good');
- if(count<9||count>15){s.textContent='Проверьте номер телефона.';s.classList.remove('hidden');s.classList.add('error');return}
+ if(count<9||count>15){s.textContent=t('phoneError');s.classList.remove('hidden');s.classList.add('error');return}
  recipient=raw;
  $('shownNumber').textContent=recipient;
  $('confirmStep').classList.remove('hidden');
@@ -140,7 +160,7 @@ $('checkBtn').addEventListener('click',()=>{
 $('yesBtn').addEventListener('click',()=>{
  $('phoneStep').classList.add('hidden');
  $('locationStep').classList.remove('hidden');
- $('title').textContent='Отправить свою локацию?';
+ $('title').textContent=t('locationTitle');
  $('privacy').classList.add('hidden');
 });
 $('noBtn').addEventListener('click',()=>{
@@ -149,19 +169,19 @@ $('noBtn').addEventListener('click',()=>{
  $('phone1').focus();
 });
 $('locBtn').addEventListener('click',()=>{
- const s=$('locStatus');s.classList.remove('hidden','error','good');s.textContent='Ищем точку…';
+ const s=$('locStatus');s.classList.remove('hidden','error','good');s.textContent=t('searching');
  $('locBtn').disabled=true;
- if(!window.isSecureContext){s.textContent='Откройте страницу по защищённой ссылке HTTPS.';s.classList.add('error');$('locBtn').disabled=false;return}
+ if(!window.isSecureContext){s.textContent=t('https');s.classList.add('error');$('locBtn').disabled=false;return}
  if(!navigator.geolocation){s.textContent='Геолокация не поддерживается этим браузером.';s.classList.add('error');$('locBtn').disabled=false;return}
  navigator.geolocation.getCurrentPosition(p=>{
   position={lat:p.coords.latitude,lon:p.coords.longitude};
-  s.textContent='Точка определена.';
+  s.textContent=t('found');
   s.classList.add('good');
   $('sendStep').classList.remove('hidden');
   $('locBtn').disabled=false;
  },e=>{
-  const msgs={1:'Разрешите доступ к геопозиции в настройках браузера.',2:'Точка не найдена. Проверьте GPS и интернет.',3:'Не удалось определить точку вовремя. Попробуйте ещё раз.'};
-  s.textContent=msgs[e.code]||'Не удалось определить местоположение.';
+  const msgs={1:t('gpsDenied'),2:t('gpsFail'),3:t('gpsTimeout')};
+  s.textContent=msgs[e.code]||t('gpsOther');
   s.classList.add('error');$('locBtn').disabled=false;
  },{enableHighAccuracy:true,timeout:30000,maximumAge:0});
 });
@@ -170,7 +190,7 @@ $('sendBtn').addEventListener('click',()=>{
  const shareUrl=new URL(location.pathname,location.origin);
  shareUrl.searchParams.set('lat',String(position.lat));
  shareUrl.searchParams.set('lon',String(position.lon));
- const message='Моё местоположение: '+shareUrl.href;
+ const message=t('smsText')+shareUrl.href;
  const smsNumber=recipient.replace(/[^0-9+]/g,'');
  const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const separator=isIOS?'&':'?';
