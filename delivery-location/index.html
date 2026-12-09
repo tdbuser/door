@@ -26,11 +26,12 @@ h1{text-align:center;font-size:clamp(26px,7vw,34px);line-height:1.12;margin:0 0 
 #sender{width:100%}
 #phoneStep{width:100%}
 .phone-head{display:none}
-.phone-entry{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:0 2px}
-.phone-entry #checkBtn{flex:0 0 auto;width:auto;min-width:68px;min-height:48px;height:48px;margin:0;padding:10px 13px;border-radius:13px;font-size:15px}
+.phone-entry{display:flex;align-items:center;gap:9px;width:100%;min-height:76px;padding:0 2px}
+.phone-entry #checkBtn{flex:0 0 auto;width:auto;min-width:58px;min-height:42px;height:42px;margin:0;padding:8px 10px;border-radius:12px;font-size:13px;line-height:1}
 .phone-input-wrap{position:relative;flex:1;min-width:0}
 .phone-input-wrap::before{content:"";position:absolute;z-index:2;left:2px;top:50%;width:2px;height:1.12em;transform:translateY(-50%);border-radius:2px;background:#fff;box-shadow:0 0 5px #ffffff55;animation:phoneCaretBlink 1.05s steps(2,start) infinite;pointer-events:none}
 .phone-entry.has-value .phone-input-wrap::before{display:none}
+body.phone-editing .phone-entry{position:fixed;z-index:100;left:20px;right:20px;bottom:calc(var(--keyboard-gap,0px) + 10px);width:auto;max-width:440px;margin:0 auto;padding:8px 10px;background:#090909;border:1px solid #3d3520;border-radius:16px;box-shadow:0 8px 28px #000b}
 @keyframes phoneCaretBlink{0%,48%{opacity:1}49%,100%{opacity:0}}
 .phone-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;color:var(--gold)}
 .phone-icon svg{width:34px;height:34px;display:block}
@@ -184,7 +185,10 @@ const phoneEntry=phone.closest('.phone-entry');
 function syncVisibleViewport(){
  const vv=window.visualViewport;
  const height=vv?vv.height:window.innerHeight;
+ const keyboardGap=vv?Math.max(0,window.innerHeight-(vv.height+vv.offsetTop)):0;
  document.documentElement.style.setProperty('--visible-height',Math.max(260,height)+'px');
+ document.documentElement.style.setProperty('--keyboard-gap',keyboardGap+'px');
+ if(document.activeElement===phone)document.body.classList.add('phone-editing');
 }
 syncVisibleViewport();
 if(window.visualViewport){
@@ -194,10 +198,13 @@ if(window.visualViewport){
 window.addEventListener('resize',syncVisibleViewport);
 phone.addEventListener('focus',()=>{
  phoneEntry.classList.add('is-focused');
+ document.body.classList.add('phone-editing');
  syncVisibleViewport();
- requestAnimationFrame(()=>phone.scrollIntoView({block:'center',behavior:'smooth'}));
 });
-phone.addEventListener('blur',()=>phoneEntry.classList.remove('is-focused'));
+phone.addEventListener('blur',()=>{
+ phoneEntry.classList.remove('is-focused');
+ document.body.classList.remove('phone-editing');
+});
 phone.addEventListener('input',()=>{
  const d=nationalDigits(phone.value);national=d;phone.value=formatNational(d);phoneEntry.classList.toggle('has-value',d.length>0);
  $('phoneStatus').classList.add('hidden');$('phoneStatus').classList.remove('error');
