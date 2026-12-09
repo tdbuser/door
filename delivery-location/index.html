@@ -26,14 +26,14 @@ h1{text-align:center;font-size:clamp(26px,7vw,34px);line-height:1.12;margin:0 0 
 #sender{width:100%}
 #phoneStep{width:100%}
 .phone-head{display:none}
-.phone-entry{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:0 2px}
+.phone-entry{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:0 2px}\n.phone-input-wrap{position:relative;flex:1;min-width:0}\n.phone-input-wrap::before{content:"";position:absolute;z-index:2;left:2px;top:50%;width:2px;height:1.12em;transform:translateY(-50%);border-radius:2px;background:#fff;box-shadow:0 0 5px #ffffff55;animation:phoneCaretBlink 1.05s steps(2,start) infinite;pointer-events:none}\n.phone-entry.is-focused .phone-input-wrap::before,.phone-entry.has-value .phone-input-wrap::before{display:none}\n@keyframes phoneCaretBlink{0%,48%{opacity:1}49%,100%{opacity:0}}
 .phone-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;color:var(--gold)}
 .phone-icon svg{width:34px;height:34px;display:block}
 .country-code{flex:0 0 auto;color:#8c8a82;font-size:22px;font-weight:700;white-space:nowrap}
 .code-divider{height:30px;width:2px;background:var(--gold);opacity:.85;flex:0 0 2px}
-input{display:block;min-width:0;flex:1;width:100%;height:64px;border:0;border-radius:0;background:transparent;color:#fff;padding:0 2px;font-size:clamp(19px,5vw,23px);font-weight:650;letter-spacing:.1px;outline:none;text-align:left}
+input{display:block;min-width:0;flex:none;width:100%;height:64px;border:0;border-radius:0;background:transparent;color:#fff;padding:0 2px;font-size:clamp(19px,5vw,23px);font-weight:650;letter-spacing:.1px;outline:none;text-align:left}
 input::placeholder{color:#77756e;opacity:1;font-weight:450}
-input:focus{box-shadow:none}
+input:focus{box-shadow:none;caret-color:#fff}
 button{width:100%;min-height:64px;border:0;border-radius:18px;padding:14px 16px;background:linear-gradient(135deg,#ffe77a,var(--gold2));color:#17130a;font-size:18px;font-weight:950;cursor:pointer;box-shadow:0 7px 22px #ffd43b18}
 button:active{transform:scale(.985)}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -94,7 +94,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7.1 3.8 9.3 3.3c.7-.2 1.4.2 1.6.9l1 3.1c.2.6 0 1.2-.5 1.6l-1.4 1.1a14.2 14.2 0 0 0 4 4l1.1-1.4c.4-.5 1-.7 1.6-.5l3.1 1c.7.2 1.1.9.9 1.6l-.5 2.2c-.2.8-.9 1.3-1.7 1.3C10.7 18.2 5.8 13.3 5.8 6.5c0-.8.5-1.5 1.3-1.7Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
     <span class="country-code">+998</span><span class="code-divider" aria-hidden="true"></span>
-    <input id="phone1" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="12" placeholder="Raqamni kiriting" aria-label="Qabul qiluvchining raqami">
+    <div class="phone-input-wrap">
+     <input id="phone1" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="12" placeholder="Raqamni kiriting" aria-label="Qabul qiluvchining raqami">
+    </div>
    </div>
    <div id="phoneStatus" class="status hidden" aria-live="polite"></div>
    <button id="checkBtn" class="hidden" type="button" data-i18n="continue">SMS</button>
@@ -170,8 +172,11 @@ function formatNational(d){
 }
 let national='',recipient='',position=null;
 const phone=$('phone1');
+const phoneEntry=phone.closest('.phone-entry');
+phone.addEventListener('focus',()=>phoneEntry.classList.add('is-focused'));
+phone.addEventListener('blur',()=>phoneEntry.classList.remove('is-focused'));
 phone.addEventListener('input',()=>{
- const d=nationalDigits(phone.value);national=d;phone.value=formatNational(d);
+ const d=nationalDigits(phone.value);national=d;phone.value=formatNational(d);phoneEntry.classList.toggle('has-value',d.length>0);
  $('phoneStatus').classList.add('hidden');$('phoneStatus').classList.remove('error');
  $('checkBtn').classList.toggle('hidden',d.length!==9);
  
@@ -181,7 +186,7 @@ phone.addEventListener('blur',()=>{
 });
 phone.addEventListener('paste',e=>{
  e.preventDefault();const pasted=(e.clipboardData||window.clipboardData).getData('text');
- const d=nationalDigits(pasted);national=d;phone.value=formatNational(d);
+ const d=nationalDigits(pasted);national=d;phone.value=formatNational(d);phoneEntry.classList.toggle('has-value',d.length>0);
  $('phoneStatus').classList.add('hidden');$('checkBtn').classList.toggle('hidden',d.length!==9);
 });
 $('checkBtn').addEventListener('click',()=>{
