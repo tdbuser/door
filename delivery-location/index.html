@@ -13,7 +13,7 @@ body{min-height:100svh;padding:18px 20px calc(18px + env(safe-area-inset-bottom)
 main{width:min(100%,440px);margin:auto;position:relative;min-height:min(760px,90svh);display:flex;flex-direction:column;justify-content:center}
 .top-tools{position:absolute;top:0;right:0;display:flex;align-items:center;gap:13px;z-index:10}
 .lang-wrap{position:relative}
-.lang-trigger{height:38px;min-width:42px;padding:0;border:0;border-radius:0;background:transparent;color:#777;display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:none;filter:grayscale(1);opacity:.68}
+.lang-trigger{height:38px;min-width:30px;padding:0;border:0;border-radius:0;background:transparent;color:#858585;display:flex;align-items:center;justify-content:center;font-size:19px;font-style:italic;font-weight:700;font-family:Georgia,serif;box-shadow:none;opacity:.78}
 .lang-menu{position:absolute;right:0;top:46px;min-width:190px;padding:7px;background:#171717;border:1px solid #514a36;border-radius:15px;box-shadow:0 12px 30px #000b}
 .lang-menu button{min-height:43px;padding:8px 11px;background:transparent;color:#fff;border-radius:10px;box-shadow:none;text-align:left;font-size:15px;display:flex;align-items:center;gap:10px}
 .lang-menu button.active{background:#302812;color:var(--gold)}
@@ -73,11 +73,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <main>
  <div class="top-tools">
   <div class="lang-wrap">
-   <button class="lang-trigger" id="langTrigger" type="button" aria-label="Til va yordam"><span id="langFlag">🇺🇿</span></button>
+   <button class="lang-trigger" id="langTrigger" type="button" aria-label="Til va yordam"><span id="langFlag">i</span></button>
    <div class="lang-menu hidden" id="langMenu">
-    <button type="button" data-lang="uz"><span>🇺🇿</span> O‘zbekcha</button>
-    <button type="button" data-lang="ru"><span>🇷🇺</span> Русский</button>
-    <button type="button" data-lang="en"><span>🇬🇧</span> English</button>
+    <button type="button" data-lang="uz">O‘zbekcha</button>
+    <button type="button" data-lang="ru">Русский</button>
+    <button type="button" data-lang="en">English</button>
     <div class="help-pop" id="helpPop" data-i18n="helpText">Raqamni kiriting. Joylashuv faqat siz ruxsat berganingizdan keyin aniqlanadi.</div>
    </div>
   </div>
@@ -124,7 +124,7 @@ function setLanguage(lang){
  if(!translations[lang])return;
  currentLang=lang;document.documentElement.lang=lang;
  document.title=({uz:'Joylashuvni yuborish',ru:'Отправить локацию',en:'Share location'})[lang];
- $('langFlag').textContent=({uz:'🇺🇿',ru:'🇷🇺',en:'🇬🇧'})[lang];
+ $('langFlag').textContent='i';
  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
  $('phone1').placeholder=t('placeholder');
 
