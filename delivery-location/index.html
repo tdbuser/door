@@ -118,9 +118,9 @@ if(validLocation){
  $('brand').classList.add('hidden');
  $('receiver').classList.remove('hidden');
  const point=lat+','+lon;
- $('apple').href='https://maps.apple.com/?ll='+encodeURIComponent(point)+'&q='+encodeURIComponent('Местоположение');
+ $('apple').href='https://maps.apple.com/place?coordinate='+encodeURIComponent(point)+'&name='+encodeURIComponent('Местоположение');
  $('google').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(point);
- $('yandex').href='https://yandex.com/maps/?pt='+encodeURIComponent(lon+','+lat)+'&z=17&l=map';
+ $('yandex').href='https://yandex.com/maps/?ll='+encodeURIComponent(lon+','+lat)+'&pt='+encodeURIComponent(lon+','+lat)+'&z=17&l=map';
 }else if(params.has('lat')||params.has('lon')){
  $('phoneStatus').textContent='Ссылка на точку повреждена. Попросите отправителя прислать её снова.';
  $('phoneStatus').classList.remove('hidden');
