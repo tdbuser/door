@@ -61,9 +61,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #receiver h1{margin:12px 0 8px}
 .receiver-sub{text-align:center;color:var(--muted);font-size:14px;margin:0 0 20px}
 .mapbuttons{display:grid;gap:12px}
-.mapbuttons a{display:flex;align-items:center;justify-content:center;gap:0;min-height:76px;text-align:center;text-decoration:none;border-radius:18px;padding:14px;background:linear-gradient(135deg,#ffe77a,var(--gold2));color:#17130a;font-size:19px;font-weight:950;border:0}
+.mapbuttons a{display:flex;align-items:center;justify-content:center;gap:22px;min-height:76px;text-align:center;text-decoration:none;border-radius:18px;padding:14px;background:linear-gradient(135deg,#ffe77a,var(--gold2));color:#17130a;font-size:19px;font-weight:950;border:0}
 .mapbuttons a:nth-child(2){background:#151515;color:var(--gold);border:1px solid #80691e}
-.mapbuttons a:nth-child(3){background:#151515;color:#fff;border:1px solid #555}
+.mapbuttons a:nth-child(3){background:#151515;color:#fff;border:1px solid #555}\n.map-icon{width:32px;height:32px;flex:0 0 32px;display:block}\n#receiver{min-height:calc(100svh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;margin:auto}\n#receiver .receiver-sub{margin:0 0 20px}
 .fine{text-align:center;color:#777263;font-size:11px;line-height:1.4;margin:14px 8px 0}
 @media(max-height:700px){body{padding-top:10px;padding-bottom:10px}main{min-height:94svh}.phone-entry{min-height:65px}#locationStep{min-height:70svh;gap:22px}.location-symbol{width:min(58vw,250px)}}
 </style>
@@ -98,12 +98,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
   </div>
 </section>
  <section class="card hidden" id="receiver">
-  <h1 data-i18n="receiverTitle">Xaritada nuqtani oching</h1>
   <p class="receiver-sub" data-i18n="receiverSub">Xaritani tanlang</p>
   <div class="mapbuttons">
-   <a id="apple" href="#" rel="noopener"><span data-i18n="appleMaps">APPLE XARITALAR</span></a>
-   <a id="google" href="#" rel="noopener"><span data-i18n="googleMaps">GOOGLE XARITALAR</span></a>
-   <a id="yandex" href="#" rel="noopener"><span data-i18n="yandexMaps">YANDEX XARITALAR</span></a>
+   <a id="apple" href="#" rel="noopener">
+    <svg class="map-icon apple-icon" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M22.9 16.9c0-3.2 2.6-4.8 2.7-4.9-1.5-2.2-3.9-2.5-4.7-2.5-2-.2-3.9 1.2-4.9 1.2s-2.6-1.2-4.3-1.1c-2.2 0-4.2 1.3-5.3 3.3-2.3 4-.6 9.8 1.6 13 .9 1.6 2 3.3 3.5 3.2 1.4-.1 2-1 3.8-1s2.3 1 3.8 1c1.6 0 2.5-1.6 3.4-3.1 1.1-1.7 1.5-3.4 1.5-3.5-.1 0-3.1-1.2-3.1-5.6ZM19.6 7.4c.8-1 1.4-2.4 1.2-3.8-1.2.1-2.7.8-3.6 1.8-.8.9-1.5 2.3-1.3 3.7 1.4.1 2.8-.7 3.7-1.7Z"/></svg>
+    <span data-i18n="appleMaps">APPLE XARITALAR</span></a>
+   <a id="google" href="#" rel="noopener">
+    <svg class="map-icon google-icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="16" cy="16" r="7.2" fill="currentColor"/></svg>
+    <span data-i18n="googleMaps">GOOGLE XARITALAR</span></a>
+   <a id="yandex" href="#" rel="noopener">
+    <svg class="map-icon yandex-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5 29.5 16 16 29.5 2.5 16Z" fill="currentColor"/></svg>
+    <span data-i18n="yandexMaps">YANDEX XARITALAR</span></a>
   </div>
  </section>
  <p class="fine hidden" id="privacy" data-i18n="privacy">Joylashuv faqat ruxsatingiz bilan aniqlanadi.</p>
