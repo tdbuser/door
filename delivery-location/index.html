@@ -57,14 +57,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #locBtn{min-height:82px;font-size:19px;width:100%;max-width:440px}
 #sendStep{display:grid;gap:12px}
 #sendBtn{min-height:74px}
-#receiver{min-height:70svh;display:flex;flex-direction:column;justify-content:center}
+#receiver{min-height:calc(100svh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;margin:auto}
 #receiver h1{margin:12px 0 8px}
 .receiver-sub{text-align:center;color:var(--muted);font-size:14px;margin:0 0 20px}
 .mapbuttons{display:grid;gap:12px}
-.mapbuttons a{display:flex;align-items:center;justify-content:center;gap:13px;min-height:76px;text-align:center;text-decoration:none;border-radius:18px;padding:14px;background:linear-gradient(135deg,#ffe77a,var(--gold2));color:#17130a;font-size:19px;font-weight:950;border:0}
+.mapbuttons a{display:flex;align-items:center;justify-content:center;gap:0;min-height:76px;text-align:center;text-decoration:none;border-radius:18px;padding:14px;background:linear-gradient(135deg,#ffe77a,var(--gold2));color:#17130a;font-size:19px;font-weight:950;border:0}
 .mapbuttons a:nth-child(2){background:#151515;color:var(--gold);border:1px solid #80691e}
 .mapbuttons a:nth-child(3){background:#151515;color:#fff;border:1px solid #555}
-.map-icon{width:31px;height:31px;display:grid;place-items:center;font-size:26px}
 .fine{text-align:center;color:#777263;font-size:11px;line-height:1.4;margin:14px 8px 0}
 @media(max-height:700px){body{padding-top:10px;padding-bottom:10px}main{min-height:94svh}.phone-entry{min-height:65px}#locationStep{min-height:70svh;gap:22px}.location-symbol{width:min(58vw,250px)}}
 </style>
@@ -99,13 +98,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
   </div>
 </section>
  <section class="card hidden" id="receiver">
-  <div class="receiver-symbol" aria-hidden="true">📍</div>
   <h1 data-i18n="receiverTitle">Xaritada nuqtani oching</h1>
   <p class="receiver-sub" data-i18n="receiverSub">Xaritani tanlang</p>
   <div class="mapbuttons">
-   <a id="apple" href="#" rel="noopener"><span class="map-icon" aria-hidden="true"></span> <span data-i18n="appleMaps">APPLE XARITALAR</span></a>
-   <a id="google" href="#" rel="noopener"><span class="map-icon" aria-hidden="true">◉</span> <span data-i18n="googleMaps">GOOGLE XARITALAR</span></a>
-   <a id="yandex" href="#" rel="noopener"><span class="map-icon" aria-hidden="true">◆</span> <span data-i18n="yandexMaps">YANDEX XARITALAR</span></a>
+   <a id="apple" href="#" rel="noopener"><span data-i18n="appleMaps">APPLE XARITALAR</span></a>
+   <a id="google" href="#" rel="noopener"><span data-i18n="googleMaps">GOOGLE XARITALAR</span></a>
+   <a id="yandex" href="#" rel="noopener"><span data-i18n="yandexMaps">YANDEX XARITALAR</span></a>
   </div>
  </section>
  <p class="fine hidden" id="privacy" data-i18n="privacy">Joylashuv faqat ruxsatingiz bilan aniqlanadi.</p>
