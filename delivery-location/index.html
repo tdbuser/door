@@ -22,7 +22,8 @@ main{width:min(100%,440px);margin:auto;position:relative;min-height:min(760px,90
 .help-pop{width:min(270px,78vw);padding:14px;color:#eee6cb;font-size:14px;line-height:1.5}
 .hidden{display:none!important}
 .brand{display:none}
-#title{display:none!important}\nh1{text-align:center;font-size:clamp(26px,7vw,34px);line-height:1.12;margin:0 0 24px;font-weight:900;letter-spacing:-.6px}
+#title{display:none!important}
+h1{text-align:center;font-size:clamp(26px,7vw,34px);line-height:1.12;margin:0 0 24px;font-weight:900;letter-spacing:-.6px}
 .card{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
 #sender{width:100%}
 #phoneStep{width:100%}
@@ -185,7 +186,10 @@ phone.addEventListener('input',()=>{
  $('checkBtn').classList.toggle('hidden',d.length!==9);
  $('confirmStep').classList.add('hidden');
 });
-phone.addEventListener('blur',()=>{\n if(phone.value.trim()&&nationalDigits(phone.value).length!==9){$('phoneStatus').textContent=t('phoneError');$('phoneStatus').classList.remove('hidden');$('phoneStatus').classList.add('error')}\n});\nphone.addEventListener('paste',e=>{
+phone.addEventListener('blur',()=>{
+ if(phone.value.trim()&&nationalDigits(phone.value).length!==9){$('phoneStatus').textContent=t('phoneError');$('phoneStatus').classList.remove('hidden');$('phoneStatus').classList.add('error')}
+});
+phone.addEventListener('paste',e=>{
  e.preventDefault();const pasted=(e.clipboardData||window.clipboardData).getData('text');
  const d=nationalDigits(pasted);national=d;phone.value=formatNational(d);
  $('phoneStatus').classList.add('hidden');$('checkBtn').classList.toggle('hidden',d.length!==9);
