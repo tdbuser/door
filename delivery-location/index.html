@@ -9,8 +9,8 @@
 :root{color-scheme:dark;--bg:#050505;--gold:#ffd43b;--gold2:#efb900;--text:#fffdf5;--muted:#898579;--red:#ff625c;--green:#b9e8a0}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg)}
-body{min-height:100svh;padding:18px 20px calc(18px + env(safe-area-inset-bottom));display:grid;place-items:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text)}
-main{width:min(100%,440px);margin:auto;position:relative;min-height:min(760px,90svh);display:flex;flex-direction:column;justify-content:center}
+body{height:var(--visible-height,100svh);min-height:var(--visible-height,100svh);padding:18px 20px calc(18px + env(safe-area-inset-bottom));display:grid;place-items:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text)}
+main{width:min(100%,440px);margin:auto;position:relative;min-height:min(760px,var(--visible-height,90svh));display:flex;flex-direction:column;justify-content:center}
 .top-tools{position:absolute;top:0;right:0;display:flex;align-items:center;gap:13px;z-index:10}
 .lang-wrap{position:relative}
 .lang-trigger{height:38px;min-width:30px;padding:0;border:0;border-radius:0;background:transparent;color:#858585;display:flex;align-items:center;justify-content:center;font-size:19px;font-style:italic;font-weight:700;font-family:Georgia,serif;box-shadow:none;opacity:.78}
@@ -26,7 +26,7 @@ h1{text-align:center;font-size:clamp(26px,7vw,34px);line-height:1.12;margin:0 0 
 #sender{width:100%}
 #phoneStep{width:100%}
 .phone-head{display:none}
-.phone-entry{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:0 2px}
+.phone-entry{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:0 2px}\n.phone-entry #checkBtn{flex:0 0 auto;width:auto;min-width:68px;min-height:48px;height:48px;margin:0;padding:10px 13px;border-radius:13px;font-size:15px}
 .phone-input-wrap{position:relative;flex:1;min-width:0}
 .phone-input-wrap::before{content:"";position:absolute;z-index:2;left:2px;top:50%;width:2px;height:1.12em;transform:translateY(-50%);border-radius:2px;background:#fff;box-shadow:0 0 5px #ffffff55;animation:phoneCaretBlink 1.05s steps(2,start) infinite;pointer-events:none}
 .phone-entry.has-value .phone-input-wrap::before{display:none}
@@ -44,7 +44,7 @@ button{width:100%;min-height:64px;border:0;border-radius:18px;padding:14px 16px;
 button:active{transform:scale(.985)}
 button:disabled{opacity:.45;cursor:not-allowed}
 .secondary{background:#171717;color:var(--gold);border:1px solid #6a571d;box-shadow:none}
-#checkBtn{margin-top:20px}
+#checkBtn{margin:0}
 #checkBtn.hidden{display:none!important}
 .status{margin:7px 0 0;padding:0;background:transparent;color:var(--muted);font-size:14px;line-height:1.4;overflow-wrap:anywhere;border:0;text-align:center}
 .status.good{color:var(--green)}
@@ -74,7 +74,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #receiver{min-height:calc(100svh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;margin:auto}
 #receiver .receiver-sub{margin:0 0 20px}
 .fine{text-align:center;color:#777263;font-size:11px;line-height:1.4;margin:14px 8px 0}
-@media(max-height:700px){body{padding-top:10px;padding-bottom:10px}main{min-height:94svh}.phone-entry{min-height:65px}#locationStep{min-height:70svh;gap:22px}.location-symbol{width:min(58vw,250px)}}
+@media(max-height:700px){body{padding-top:10px;padding-bottom:10px}main{min-height:min(94svh,var(--visible-height,94svh))}.phone-entry{min-height:65px}#locationStep{min-height:70svh;gap:22px}.location-symbol{width:min(58vw,250px)}}
 </style>
 </head>
 <body>
@@ -103,9 +103,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <div class="phone-input-wrap">
      <input id="phone1" type="tel" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="tel-national" maxlength="12" placeholder="Raqamni kiriting" aria-label="Qabul qiluvchining raqami">
     </div>
+    <button id="checkBtn" class="hidden" type="button" data-i18n="continue">SMS</button>
    </div>
    <div id="phoneStatus" class="status hidden" aria-live="polite"></div>
-   <button id="checkBtn" class="hidden" type="button" data-i18n="continue">SMS</button>
   </div>
 </section>
  <section class="card hidden" id="receiver">
@@ -179,7 +179,23 @@ function formatNational(d){
 let national='',recipient='',position=null;
 const phone=$('phone1');
 const phoneEntry=phone.closest('.phone-entry');
-phone.addEventListener('focus',()=>phoneEntry.classList.add('is-focused'));
+// Track the visible viewport so the input row stays above the on-screen keyboard.
+function syncVisibleViewport(){
+ const vv=window.visualViewport;
+ const height=vv?vv.height:window.innerHeight;
+ document.documentElement.style.setProperty('--visible-height',Math.max(260,height)+'px');
+}
+syncVisibleViewport();
+if(window.visualViewport){
+ window.visualViewport.addEventListener('resize',syncVisibleViewport);
+ window.visualViewport.addEventListener('scroll',syncVisibleViewport);
+}
+window.addEventListener('resize',syncVisibleViewport);
+phone.addEventListener('focus',()=>{
+ phoneEntry.classList.add('is-focused');
+ syncVisibleViewport();
+ requestAnimationFrame(()=>phone.scrollIntoView({block:'center',behavior:'smooth'}));
+});
 phone.addEventListener('blur',()=>phoneEntry.classList.remove('is-focused'));
 phone.addEventListener('input',()=>{
  const d=nationalDigits(phone.value);national=d;phone.value=formatNational(d);phoneEntry.classList.toggle('has-value',d.length>0);
