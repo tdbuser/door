@@ -85,7 +85,8 @@ $('sendBtn').addEventListener('click',()=>{
  if(!position||!recipient)return;
  const link=location.origin+location.pathname+'?lat='+encodeURIComponent(position.lat)+'&lon='+encodeURIComponent(position.lon);
  const body='Моё местоположение: '+link;
- location.href='sms:'+encodeURIComponent(recipient)+'?&body='+encodeURIComponent(body);
+ const smsNumber=recipient.replace(/[^0-9+]/g,'');
+ location.href='sms:'+smsNumber+'?body='+encodeURIComponent(body);
 });
 </script>
 </body></html>
