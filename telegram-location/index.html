@@ -44,9 +44,9 @@ button.action:disabled{opacity:.55}
  if(tg){tg.ready();tg.expand();}
  const $=id=>document.getElementById(id);
  const text={
-  uz:{title:"Dostavchiga joylashuvingizni yuboring",sub:"Telefon raqamini kiriting. Telegram joylashuvingizni oladi va SMS matnini tayyorlaydi.",label:"Dostavchining telefon raqami",button:"GEOLOKATSIYANI OLISH",working:"Telegram orqali joylashuv olinmoqda…",noTg:"Bu sahifani Telegram ichidan oching.",bad:"Telefon raqamini to‘liq kiriting.",denied:"Telegram joylashuvga ruxsat bermadi. Telegram sozlamalarida ruxsatni tekshiring.",failed:"Joylashuv olinmadi. Qayta urinib ko‘ring.",ready:"SMS tayyor. Yuborish uchun SMS ilovasida jo‘natish tugmasini bosing.",note:"SMS avtomatik yuborilmaydi. Yuborish uchun telefoningizdagi SMS tugmasini bosing.",lang:"UZ ▾"},
-  ru:{title:"Отправьте геолокацию доставщику",sub:"Введите номер. Telegram получит координаты и подготовит SMS.",label:"Номер телефона доставщика",button:"ПОЛУЧИТЬ ГЕОЛОКАЦИЮ",working:"Получаем геолокацию через Telegram…",noTg:"Откройте эту страницу внутри Telegram.",bad:"Введите полный номер телефона.",denied:"Telegram не предоставил доступ к геолокации. Проверьте разрешение в настройках Telegram.",failed:"Не удалось получить координаты. Попробуйте ещё раз.",ready:"SMS подготовлено. Нажмите «Отправить» в приложении SMS.",note:"SMS не отправляется автоматически. Подтвердите отправку в приложении SMS.",lang:"RU ▾"},
-  en:{title:"Send your location to the courier",sub:"Enter the phone number. Telegram will provide your location and prepare an SMS.",label:"Courier phone number",button:"GET LOCATION",working:"Getting location from Telegram…",noTg:"Open this page inside Telegram.",bad:"Enter the complete phone number.",denied:"Telegram did not grant location access. Check Telegram permissions.",failed:"Could not get location. Please try again.",ready:"SMS is ready. Tap Send in your SMS app.",note:"SMS is not sent automatically. Confirm sending in your SMS app.",lang:"EN ▾"}
+  uz:{title:"Dostavchiga joylashuvingizni yuboring",sub:"Telefon raqamini kiriting. Telegram joylashuvingizni oladi va SMS matnini tayyorlaydi.",label:"Dostavchining telefon raqami",button:"GEOLOKATSIYANI OLISH",working:"Telegram orqali joylashuv olinmoqda…",timeout:"Telegram javob bermadi. Ilovani yoping, qayta oching va yana urinib ko‘ring.",unavailable:"Bu Telegram yoki qurilmada geolokatsiya mavjud emas.",noTg:"Bu sahifani Telegram ichidan oching.",bad:"Telefon raqamini to‘liq kiriting.",denied:"Telegram joylashuvga ruxsat bermadi. Telegram sozlamalarida ruxsatni tekshiring.",failed:"Joylashuv olinmadi. Qayta urinib ko‘ring.",ready:"SMS tayyor. Yuborish uchun SMS ilovasida jo‘natish tugmasini bosing.",note:"SMS avtomatik yuborilmaydi. Yuborish uchun telefoningizdagi SMS tugmasini bosing.",lang:"UZ ▾"},
+  ru:{title:"Отправьте геолокацию доставщику",sub:"Введите номер. Telegram получит координаты и подготовит SMS.",label:"Номер телефона доставщика",button:"ПОЛУЧИТЬ ГЕОЛОКАЦИЮ",working:"Получаем геолокацию через Telegram…",timeout:"Telegram не ответил. Закройте мини-приложение, откройте снова и повторите.",unavailable:"Геолокация недоступна в этом Telegram или на устройстве.",noTg:"Откройте эту страницу внутри Telegram.",bad:"Введите полный номер телефона.",denied:"Telegram не предоставил доступ к геолокации. Проверьте разрешение в настройках Telegram.",failed:"Не удалось получить координаты. Попробуйте ещё раз.",ready:"SMS подготовлено. Нажмите «Отправить» в приложении SMS.",note:"SMS не отправляется автоматически. Подтвердите отправку в приложении SMS.",lang:"RU ▾"},
+  en:{title:"Send your location to the courier",sub:"Enter the phone number. Telegram will provide your location and prepare an SMS.",label:"Courier phone number",button:"GET LOCATION",working:"Getting location from Telegram…",timeout:"Telegram did not respond. Close the Mini App, reopen it and try again.",unavailable:"Location is unavailable in this Telegram client or on this device.",noTg:"Open this page inside Telegram.",bad:"Enter the complete phone number.",denied:"Telegram did not grant location access. Check Telegram permissions.",failed:"Could not get location. Please try again.",ready:"SMS is ready. Tap Send in your SMS app.",note:"SMS is not sent automatically. Confirm sending in your SMS app.",lang:"EN ▾"}
  };
  let lang="uz";
  function render(){const t=text[lang];$("title").textContent=t.title;$("subtitle").textContent=t.sub;$("phoneLabel").textContent=t.label;$("send").textContent=t.button;$("note").textContent=t.note;$("lang").textContent=t.lang;}
@@ -55,25 +55,29 @@ button.action:disabled{opacity:.55}
  $("send").addEventListener("click",()=>{
   const t=text[lang],digits=$("phone").value.replace(/\D/g,"");
   if(digits.length!==9){$("status").textContent=t.bad;$("phone").focus();return;}
-  if(!tg||!tg.LocationManager){$("status").textContent=t.noTg;return;}
+  const lm=tg&&tg.LocationManager;
+  if(!lm||typeof lm.init!=="function"||typeof lm.getLocation!=="function"){$("status").textContent=t.noTg;return;}
   $("send").disabled=true;$("status").textContent=t.working;
+  let finished=false;
+  const finish=(message)=>{if(finished)return;finished=true;clearTimeout(timer);$("send").disabled=false;$("status").textContent=message;};
+  const timer=setTimeout(()=>finish(t.timeout),15000);
   try{
-   tg.LocationManager.init(()=>{
-    if(!tg.LocationManager.isLocationAvailable){$("status").textContent=t.failed;$("send").disabled=false;return;}
-    tg.LocationManager.getLocation(loc=>{
-     $("send").disabled=false;
-     if(!loc||typeof loc.latitude!=="number"||typeof loc.longitude!=="number"){$("status").textContent=t.denied;return;}
+   lm.init(()=>{
+    if(finished)return;
+    if(!lm.isLocationAvailable){finish(t.unavailable);return;}
+    lm.getLocation(loc=>{
+     if(finished)return;
+     if(!loc||typeof loc.latitude!=="number"||typeof loc.longitude!=="number"){finish(t.denied);return;}
      const lat=loc.latitude,lon=loc.longitude;
      const maps="https://maps.google.com/?q="+lat+","+lon;
      const yandex="https://yandex.com/maps/?pt="+lon+","+lat+"&z=17&l=map";
      const message=(lang==="ru"?"Моя геолокация:\n":"Joylashuvim:\n")+maps+"\nYandex: "+yandex+"\n"+lat+","+lon;
      const phone="+998"+digits;
-     $("status").textContent=t.ready;
-     const sms="sms:"+phone+"?body="+encodeURIComponent(message);
-     window.location.href=sms;
+     finish(t.ready);
+     window.location.href="sms:"+phone+"?body="+encodeURIComponent(message);
     });
    });
-  }catch(e){$("status").textContent=t.failed;$("send").disabled=false;}
+  }catch(e){finish(t.failed);}
  });
  render();
 })();
