@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080a09">
+<title>Joylashuvni SMS orqali yuborish</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#080a09;--panel:#171b18;--green:#25a55b;--yellow:#f4d34e;--white:#f7f8f7;--muted:#a6ada8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(100%,480px);margin:auto;padding:24px 20px calc(28px + env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;justify-content:flex-end}
+#lang{background:transparent;border:0;color:var(--muted);font-size:14px;padding:8px}
+h1{font-size:25px;line-height:1.25;margin:30px 0 10px;font-weight:750}
+p{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 28px}
+label{font-size:13px;color:var(--muted);margin-bottom:9px}
+.phone{display:flex;align-items:center;background:var(--yellow);border-radius:14px;padding:0 14px;height:64px;color:#161616}
+.prefix{font-size:18px;font-weight:700;white-space:nowrap;margin-right:8px}
+input{min-width:0;width:100%;height:100%;border:0;outline:0;background:transparent;color:#111;font-size:20px;font-weight:650;letter-spacing:.5px}
+input::placeholder{color:#665d31;opacity:.8}
+button.action{width:100%;min-height:60px;border:0;border-radius:14px;background:var(--green);color:white;font-size:17px;font-weight:750;margin-top:16px}
+button.action:disabled{opacity:.55}
+.status{margin-top:18px;min-height:48px;text-align:center;font-size:14px;color:var(--muted);line-height:1.5}
+.note{margin-top:auto;padding-top:30px;text-align:center;color:#7f8982;font-size:12px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<header><button id="lang" type="button" aria-label="Tilni almashtirish">UZ ▾</button></header>
+<h1 id="title">Dostavchiga joylashuvingizni yuboring</h1>
+<p id="subtitle">Telefon raqamini kiriting. Telegram joylashuvingizni oladi va SMS matnini tayyorlaydi.</p>
+<label id="phoneLabel" for="phone">Dostavchining telefon raqami</label>
+<div class="phone"><span class="prefix">+998</span><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="12" placeholder="90 123 45 67"></div>
+<button class="action" id="send" type="button">GEОLOKATSIYANI OLISH</button>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<div class="note" id="note">SMS avtomatik yuborilmaydi. Yuborish uchun telefoningizdagi SMS tugmasini bosing.</div>
+</main>
+<script>
+(() => {
+ const tg=window.Telegram&&window.Telegram.WebApp;
+ if(tg){tg.ready();tg.expand();}
+ const $=id=>document.getElementById(id);
+ const text={
+  uz:{title:"Dostavchiga joylashuvingizni yuboring",sub:"Telefon raqamini kiriting. Telegram joylashuvingizni oladi va SMS matnini tayyorlaydi.",label:"Dostavchining telefon raqami",button:"GEOLOKATSIYANI OLISH",working:"Telegram orqali joylashuv olinmoqda…",noTg:"Bu sahifani Telegram ichidan oching.",bad:"Telefon raqamini to‘liq kiriting.",denied:"Telegram joylashuvga ruxsat bermadi. Telegram sozlamalarida ruxsatni tekshiring.",failed:"Joylashuv olinmadi. Qayta urinib ko‘ring.",ready:"SMS tayyor. Yuborish uchun SMS ilovasida jo‘natish tugmasini bosing.",note:"SMS avtomatik yuborilmaydi. Yuborish uchun telefoningizdagi SMS tugmasini bosing.",lang:"UZ ▾"},
+  ru:{title:"Отправьте геолокацию доставщику",sub:"Введите номер. Telegram получит координаты и подготовит SMS.",label:"Номер телефона доставщика",button:"ПОЛУЧИТЬ ГЕОЛОКАЦИЮ",working:"Получаем геолокацию через Telegram…",noTg:"Откройте эту страницу внутри Telegram.",bad:"Введите полный номер телефона.",denied:"Telegram не предоставил доступ к геолокации. Проверьте разрешение в настройках Telegram.",failed:"Не удалось получить координаты. Попробуйте ещё раз.",ready:"SMS подготовлено. Нажмите «Отправить» в приложении SMS.",note:"SMS не отправляется автоматически. Подтвердите отправку в приложении SMS.",lang:"RU ▾"},
+  en:{title:"Send your location to the courier",sub:"Enter the phone number. Telegram will provide your location and prepare an SMS.",label:"Courier phone number",button:"GET LOCATION",working:"Getting location from Telegram…",noTg:"Open this page inside Telegram.",bad:"Enter the complete phone number.",denied:"Telegram did not grant location access. Check Telegram permissions.",failed:"Could not get location. Please try again.",ready:"SMS is ready. Tap Send in your SMS app.",note:"SMS is not sent automatically. Confirm sending in your SMS app.",lang:"EN ▾"}
+ };
+ let lang="uz";
+ function render(){const t=text[lang];$("title").textContent=t.title;$("subtitle").textContent=t.sub;$("phoneLabel").textContent=t.label;$("send").textContent=t.button;$("note").textContent=t.note;$("lang").textContent=t.lang;}
+ $("lang").addEventListener("click",()=>{lang=lang==="uz"?"ru":lang==="ru"?"en":"uz";render();});
+ $("phone").addEventListener("input",()=>{$("phone").value=$("phone").value.replace(/\D/g,"").slice(0,9);});
+ $("send").addEventListener("click",()=>{
+  const t=text[lang],digits=$("phone").value.replace(/\D/g,"");
+  if(digits.length!==9){$("status").textContent=t.bad;$("phone").focus();return;}
+  if(!tg||!tg.LocationManager){$("status").textContent=t.noTg;return;}
+  $("send").disabled=true;$("status").textContent=t.working;
+  try{
+   tg.LocationManager.init(()=>{
+    if(!tg.LocationManager.isLocationAvailable){$("status").textContent=t.failed;$("send").disabled=false;return;}
+    tg.LocationManager.getLocation(loc=>{
+     $("send").disabled=false;
+     if(!loc||typeof loc.latitude!=="number"||typeof loc.longitude!=="number"){$("status").textContent=t.denied;return;}
+     const lat=loc.latitude,lon=loc.longitude;
+     const maps="https://maps.google.com/?q="+lat+","+lon;
+     const yandex="https://yandex.com/maps/?pt="+lon+","+lat+"&z=17&l=map";
+     const message=(lang==="ru"?"Моя геолокация:\n":"Joylashuvim:\n")+maps+"\nYandex: "+yandex+"\n"+lat+","+lon;
+     const phone="+998"+digits;
+     $("status").textContent=t.ready;
+     const sms="sms:"+phone+"?body="+encodeURIComponent(message);
+     window.location.href=sms;
+    });
+   });
+  }catch(e){$("status").textContent=t.failed;$("send").disabled=false;}
+ });
+ render();
+})();
+</script>
+</body>
+</html>
