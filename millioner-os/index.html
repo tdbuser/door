@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="uz">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10251c">
-<meta name="description" content="MILLIONER OS — единая цифровая экосистема для жизни, работы и бизнеса.">
+<meta name="description" content="MILLIONER OS — hayot, ish va biznes uchun yagona raqamli ekotizim.">
 <title>MILLIONER OS — Ecosystem</title>
 <style>
 :root{color-scheme:dark;--bg:#08130f;--panel:#10231a;--panel2:#142b20;--line:#ffffff14;--text:#f4f6ef;--muted:#9eb1a4;--gold:#f2cb69;--green:#8bd3a8}
@@ -19,34 +19,43 @@ dialog{width:min(440px,calc(100% - 30px));border:1px solid #ffffff25;border-radi
 </head>
 <body>
 <main class="app">
-<header class="top"><div class="brand"><span class="logo">M</span><span>MILLIONER ECOSYSTEM</span></div><button class="lang" type="button" aria-label="Language">UZ　 RU　 EN</button></header>
+<header class="top"><div class="brand"><span class="logo">M</span><span>MILLIONER ECOSYSTEM</span></div><label class="lang" for="language" aria-label="Tilni tanlash"><select id="language" style="border:0;background:transparent;color:inherit;font:inherit;outline:none"><option value="uz" selected>O‘zbekcha</option><option value="ru">Русский</option><option value="en">English</option></select></label></header>
 <section class="hero">
-<div class="eyebrow">ONE CONNECTED DIGITAL WORLD</div>
-<h1>Всё важное.<br><span>В одной системе.</span></h1>
-<p>MILLIONER OS — единая цифровая среда, которая объединяет личную жизнь, семью, работу и бизнес на всех Ваших устройствах.</p>
-<div class="status"><span class="dot"></span> Первый этап · визуальный прототип</div>
+<div class="eyebrow" data-i18n="eyebrow">YAGONA RAQAMLI OLAM</div>
+<h1><span data-i18n="hero1">Barcha muhim narsalar.</span><br><span data-i18n="hero2">Bitta tizimda.</span></h1>
+<p data-i18n="intro">MILLIONER OS — shaxsiy hayot, oila, ish va biznesni barcha qurilmalaringizda birlashtiruvchi yagona raqamli muhit.</p>
+<div class="status"><span class="dot"></span> 1-bosqich · vizual prototip</div>
 </section>
-<div class="section-head"><h2>Ваше пространство</h2><small>Модули экосистемы</small></div>
-<section class="grid" aria-label="Модули экосистемы">
-<button class="module" data-title="MILLIONER ID" data-desc="Единый вход и профиль пользователя для всех приложений. На первом этапе проектируем безопасную модель аккаунта; подключение авторизации будет отдельной задачей."><span class="icon">◉</span><span class="arrow">↗</span><h3>MILLIONER ID</h3><p>Один аккаунт для всех сервисов</p></button>
-<button class="module" data-title="MILLIONER LIFE" data-desc="Личный центр: задачи, календарь, привычки, цели и повседневные планы. Начнём с простого локального ядра."><span class="icon">⌂</span><span class="arrow">↗</span><h3>MILLIONER LIFE</h3><p>Время, задачи и личные цели</p></button>
-<button class="module" data-title="MILLIONER FAMILY" data-desc="Семейные профили, общие события и важные семейные материалы. Доступы и приватность будут разделены по участникам."><span class="icon">♡</span><span class="arrow">↗</span><h3>MILLIONER FAMILY</h3><p>Семья и общие планы</p></button>
-<button class="module" data-title="MILLIONER BUSINESS" data-desc="Рабочие процессы, проекты, финансы и бизнес-показатели. Подключим после проверки базового ядра."><span class="icon">▦</span><span class="arrow">↗</span><h3>MILLIONER BUSINESS</h3><p>Проекты, работа и финансы</p></button>
-<button class="module" data-title="MILLIONER MEDIA" data-desc="Контент, сценарии, публикации и медиатека. Инструменты будут использоваться с учётом прав доступа и сохранности оригиналов."><span class="icon">▷</span><span class="arrow">↗</span><h3>MILLIONER MEDIA</h3><p>Видео, идеи и публикации</p></button>
-<button class="module" data-title="MILLIONER AI" data-desc="Помощник, который сможет работать с разрешёнными данными экосистемы. ИИ не будет получать доступ к приватным данным без явного разрешения."><span class="icon">✳</span><span class="arrow">↗</span><h3>MILLIONER AI</h3><p>Помощник для ежедневных дел</p></button>
+<div class="section-head"><h2 data-i18n="space">Sizning makoningiz</h2><small data-i18n="modules">Ekotizim modullari</small></div>
+<section class="grid" aria-label="Ekotizim modullari">
+<button class="module" data-title="MILLIONER ID" data-desc="Единый вход и профиль пользователя для всех приложений. На первом этапе проектируем безопасную модель аккаунта; подключение авторизации будет отдельной задачей."><span class="icon">◉</span><span class="arrow">↗</span><h3>MILLIONER ID</h3><p>Barcha xizmatlar uchun bitta hisob</p></button>
+<button class="module" data-title="MILLIONER LIFE" data-desc="Личный центр: задачи, календарь, привычки, цели и повседневные планы. Начнём с простого локального ядра."><span class="icon">⌂</span><span class="arrow">↗</span><h3>MILLIONER LIFE</h3><p>Vaqt, vazifalar va shaxsiy maqsadlar</p></button>
+<button class="module" data-title="MILLIONER FAMILY" data-desc="Семейные профили, общие события и важные семейные материалы. Доступы и приватность будут разделены по участникам."><span class="icon">♡</span><span class="arrow">↗</span><h3>MILLIONER FAMILY</h3><p>Oila va umumiy rejalar</p></button>
+<button class="module" data-title="MILLIONER BUSINESS" data-desc="Рабочие процессы, проекты, финансы и бизнес-показатели. Подключим после проверки базового ядра."><span class="icon">▦</span><span class="arrow">↗</span><h3>MILLIONER BUSINESS</h3><p>Loyihalar, ish va moliya</p></button>
+<button class="module" data-title="MILLIONER MEDIA" data-desc="Контент, сценарии, публикации и медиатека. Инструменты будут использоваться с учётом прав доступа и сохранности оригиналов."><span class="icon">▷</span><span class="arrow">↗</span><h3>MILLIONER MEDIA</h3><p>Video, g‘oyalar va nashrlar</p></button>
+<button class="module" data-title="MILLIONER AI" data-desc="Помощник, который сможет работать с разрешёнными данными экосистемы. ИИ не будет получать доступ к приватным данным без явного разрешения."><span class="icon">✳</span><span class="arrow">↗</span><h3>MILLIONER AI</h3><p>Kundalik ishlar uchun yordamchi</p></button>
 </section>
 <section class="core">
-<div class="core-card"><h3>Общее ядро</h3><p>Единые правила доступа, общие данные и синхронизация. Сначала проверим интерфейс и структуру, затем подключим реальные сервисы — без платных зависимостей по умолчанию.</p><div class="chips"><span class="chip">Local-first</span><span class="chip">Privacy-first</span><span class="chip">Модульная архитектура</span></div></div>
-<div class="core-card"><h3>Работает на Ваших устройствах</h3><p>Одна адаптивная платформа — разные экраны.</p><div class="platforms"><span class="platform">iPhone</span><span class="platform">Mac</span><span class="platform">Windows</span><span class="platform">Android</span></div></div>
+<div class="core-card"><h3 data-i18n="core">Yagona asos</h3><p data-i18n="coreDesc">Yagona kirish qoidalari, umumiy ma’lumotlar va sinxronlash. Avval interfeys va tuzilmani tekshiramiz, keyin haqiqiy xizmatlarni ulaymiz — dastlab pullik xizmatlarsiz.</p><div class="chips"><span class="chip">Local-first</span><span class="chip">Privacy-first</span><span class="chip">Модульная архитектура</span></div></div>
+<div class="core-card"><h3 data-i18n="devices">Qurilmalaringizda ishlaydi</h3><p data-i18n="devicesDesc">Bitta moslashuvchan platforma — turli ekranlar.</p><div class="platforms"><span class="platform">iPhone</span><span class="platform">Mac</span><span class="platform">Windows</span><span class="platform">Android</span></div></div>
 </section>
-<p class="foot">Пока это демонстрационный интерфейс: вход, облачная синхронизация и реальные модули ещё не подключены. Никакие личные данные здесь не собираются.</p>
+<p class="foot">Hozircha bu namoyish interfeysi: kirish, bulutli sinxronlash va haqiqiy modullar ulanmagan. Bu sahifa shaxsiy ma’lumotlarni yig‘maydi.</p>
 </main>
-<dialog id="info"><h3 id="dialog-title"></h3><p id="dialog-desc"></p><button class="close" id="close" type="button">Понятно</button></dialog>
+<dialog id="info"><h3 id="dialog-title"></h3><p id="dialog-desc"></p><button class="close" id="close" type="button">Tushunarli</button></dialog>
 <script>
 const dialog=document.getElementById('info');
 document.querySelectorAll('.module').forEach(button=>button.addEventListener('click',()=>{document.getElementById('dialog-title').textContent=button.dataset.title;document.getElementById('dialog-desc').textContent=button.dataset.desc;dialog.showModal()}));
 document.getElementById('close').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
+const translations={
+uz:{eyebrow:'YAGONA RAQAMLI OLAM',hero1:'Barcha muhim narsalar.',hero2:'Bitta tizimda.',intro:'MILLIONER OS — shaxsiy hayot, oila, ish va biznesni barcha qurilmalaringizda birlashtiruvchi yagona raqamli muhit.',space:'Sizning makoningiz',modules:'Ekotizim modullari',core:'Yagona asos',coreDesc:'Yagona kirish qoidalari, umumiy ma’lumotlar va sinxronlash. Avval interfeys va tuzilmani tekshiramiz, keyin haqiqiy xizmatlarni ulaymiz — dastlab pullik xizmatlarsiz.',devices:'Qurilmalaringizda ishlaydi',devicesDesc:'Bitta moslashuvchan platforma — turli ekranlar.'},
+ru:{eyebrow:'ЕДИНОЕ ЦИФРОВОЕ ПРОСТРАНСТВО',hero1:'Всё важное.',hero2:'В одной системе.',intro:'MILLIONER OS — единая цифровая среда, объединяющая личную жизнь, семью, работу и бизнес на всех Ваших устройствах.',space:'Ваше пространство',modules:'Модули экосистемы',core:'Общее ядро',coreDesc:'Единые правила доступа, общие данные и синхронизация. Сначала проверим интерфейс и структуру, затем подключим реальные сервисы — без платных зависимостей по умолчанию.',devices:'Работает на Ваших устройствах',devicesDesc:'Одна адаптивная платформа — разные экраны.'},
+en:{eyebrow:'ONE CONNECTED DIGITAL WORLD',hero1:'Everything important.',hero2:'In one system.',intro:'MILLIONER OS is one digital environment connecting personal life, family, work and business across your devices.',space:'Your workspace',modules:'Ecosystem modules',core:'Shared core',coreDesc:'Unified access rules, shared data and synchronization. We will validate the interface and structure first, then connect real services — without paid dependencies by default.',devices:'Works across your devices',devicesDesc:'One responsive platform — multiple screens.'}
+};
+const language=document.getElementById('language');
+function setLanguage(code){const t=translations[code]||translations.uz;document.documentElement.lang=code;document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(t[key])el.textContent=t[key]});}
+language.addEventListener('change',()=>setLanguage(language.value));
+setLanguage('uz');
 </script>
 </body>
 </html>
