@@ -44,9 +44,35 @@ dialog{width:min(440px,calc(100% - 30px));border:1px solid #ffffff25;border-radi
 <dialog id="info"><h3 id="dialog-title"></h3><p id="dialog-desc"></p><button class="close" id="close" type="button">Tushunarli</button></dialog>
 <script>
 const dialog=document.getElementById('info');
-document.querySelectorAll('.module').forEach(button=>button.addEventListener('click',()=>{document.getElementById('dialog-title').textContent=button.dataset.title;document.getElementById('dialog-desc').textContent=button.dataset.desc;dialog.showModal()}));
+document.querySelectorAll('.module').forEach(button=>button.addEventListener('click',()=>{document.getElementById('dialog-title').textContent=button.dataset.title;document.getElementById('dialog-desc').textContent=moduleDescriptions[language.value]?.[button.dataset.title]||button.dataset.desc;dialog.showModal()}));
 document.getElementById('close').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
+const moduleDescriptions={
+uz:{
+'MILLIONER ID':'Barcha ilovalar uchun yagona profil va tizimga kirish. Avval xavfsiz hisob modeli ishlab chiqiladi.',
+'MILLIONER LIFE':'Vazifalar, kalendar, odatlar, maqsadlar va kundalik rejalar uchun shaxsiy markaz.',
+'MILLIONER FAMILY':'Oila profillari, umumiy tadbirlar va oilaviy materiallar. Har bir a’zo uchun alohida ruxsatlar.',
+'MILLIONER BUSINESS':'Ish jarayonlari, loyihalar, moliya va biznes ko‘rsatkichlari.',
+'MILLIONER MEDIA':'Kontent, ssenariylar, nashrlar va media kutubxonasi.',
+'MILLIONER AI':'Ekotizimdagi ruxsat berilgan ma’lumotlar bilan ishlaydigan yordamchi. Maxfiy ma’lumotlarga ruxsatsiz kirmaydi.'
+},
+ru:{
+'MILLIONER ID':'Единый профиль и вход для всех приложений. Сначала проектируем безопасную модель аккаунта.',
+'MILLIONER LIFE':'Личный центр задач, календаря, привычек, целей и повседневных планов.',
+'MILLIONER FAMILY':'Семейные профили, общие события и материалы. Для каждого участника будут отдельные права доступа.',
+'MILLIONER BUSINESS':'Рабочие процессы, проекты, финансы и бизнес-показатели.',
+'MILLIONER MEDIA':'Контент, сценарии, публикации и медиатека.',
+'MILLIONER AI':'Помощник, работающий только с разрешёнными данными экосистемы.'
+},
+en:{
+'MILLIONER ID':'One profile and sign-in for all apps. We will design a secure account model first.',
+'MILLIONER LIFE':'A personal hub for tasks, calendar, habits, goals and daily plans.',
+'MILLIONER FAMILY':'Family profiles, shared events and materials, with separate access permissions.',
+'MILLIONER BUSINESS':'Workflows, projects, finances and business metrics.',
+'MILLIONER MEDIA':'Content, scripts, publishing and media library.',
+'MILLIONER AI':'An assistant that works only with data explicitly permitted within the ecosystem.'
+}
+};
 const translations={
 uz:{eyebrow:'YAGONA RAQAMLI OLAM',hero1:'Barcha muhim narsalar.',hero2:'Bitta tizimda.',intro:'MILLIONER OS — shaxsiy hayot, oila, ish va biznesni barcha qurilmalaringizda birlashtiruvchi yagona raqamli muhit.',space:'Sizning makoningiz',modules:'Ekotizim modullari',core:'Yagona asos',coreDesc:'Yagona kirish qoidalari, umumiy ma’lumotlar va sinxronlash. Avval interfeys va tuzilmani tekshiramiz, keyin haqiqiy xizmatlarni ulaymiz — dastlab pullik xizmatlarsiz.',devices:'Qurilmalaringizda ishlaydi',devicesDesc:'Bitta moslashuvchan platforma — turli ekranlar.'},
 ru:{eyebrow:'ЕДИНОЕ ЦИФРОВОЕ ПРОСТРАНСТВО',hero1:'Всё важное.',hero2:'В одной системе.',intro:'MILLIONER OS — единая цифровая среда, объединяющая личную жизнь, семью, работу и бизнес на всех Ваших устройствах.',space:'Ваше пространство',modules:'Модули экосистемы',core:'Общее ядро',coreDesc:'Единые правила доступа, общие данные и синхронизация. Сначала проверим интерфейс и структуру, затем подключим реальные сервисы — без платных зависимостей по умолчанию.',devices:'Работает на Ваших устройствах',devicesDesc:'Одна адаптивная платформа — разные экраны.'},
