@@ -21,6 +21,15 @@
 #context{display:none;position:absolute;z-index:100;min-width:190px;background:#fff;border:1px solid #777;box-shadow:2px 3px 7px #0007;padding:3px;font:13px Tahoma;color:#111}.ctx-item{padding:7px 22px 7px 10px;white-space:nowrap}.ctx-item:active{background:#cce2ff}.ctx-sep{height:1px;background:#bbb;margin:3px 5px}
 .window{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,94vw);height:min(430px,78vh);background:#ece9d8;border:1px solid #083c9d;border-radius:7px 7px 0 0;box-shadow:3px 5px 18px #0008;z-index:20;display:flex;flex-direction:column;overflow:hidden}.titlebar{height:30px;flex:none;padding:4px 7px;color:white;font-weight:bold;font-size:13px;background:linear-gradient(90deg,#0754bd,#3d91ed 70%,#1760bd);display:flex;justify-content:space-between;align-items:center}.win-controls{display:flex;gap:3px}.win-controls button{width:22px;height:21px;border:1px solid white;border-radius:3px;background:linear-gradient(#ffcf87,#d36b25);color:#fff;font-weight:bold}.win-content{flex:1;overflow:auto;background:#fff;border:1px solid #aaa;margin:4px;padding:12px;font-size:13px}.win-toolbar{padding:6px;background:#eee;border-bottom:1px solid #ccc;font-size:12px}.file-row{padding:7px;border-bottom:1px solid #eee}.file-row:active{background:#d9e9ff}
 @media(max-width:520px){.desk-icon{width:76px;font-size:11px}.glyph{font-size:31px}.desk-icon span:last-child{max-width:72px}#start{min-width:78px;font-size:15px}#quick{gap:1px;padding-left:3px}.quickbtn{width:25px}#tray{min-width:61px;padding:0 5px}}
+/* Touch mode changes hit areas only; the XP artwork and proportions stay compact. */
+#desktop.touch-mode .desk-icon{position:absolute}
+#desktop.touch-mode .desk-icon::after{content:"";position:absolute;inset:-4px;z-index:2;background:transparent}
+#desktop.touch-mode .quickbtn::after,#desktop.touch-mode #start::after{content:"";position:absolute;inset:-6px;background:transparent}
+#desktop.touch-mode .quickbtn,#desktop.touch-mode #start{position:relative}
+#desktop.touch-mode .win-controls button{position:relative}
+#desktop.touch-mode .win-controls button::after{content:"";position:absolute;inset:-6px;background:transparent}
+#desktop.touch-mode .titlebar{touch-action:pan-y}
+
 </style>
 </head>
 <body>
@@ -60,7 +69,16 @@ win.innerHTML='<div class="titlebar"><span>🗔 '+title+'</span><div class="win-
 win.querySelectorAll('[data-restore]').forEach(b=>b.onclick=()=>{const a=JSON.parse(localStorage.getItem('xp-trash')||'[]');const n=a.splice(Number(b.dataset.restore),1)[0];localStorage.setItem('xp-trash',JSON.stringify(a));const item=items.find(x=>x[0]===n);if(item)addDesktopIcon(item[0],item[1]);openWindow('Корзина')});
 win.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(!confirm('Удалить объект навсегда?'))return;const a=JSON.parse(localStorage.getItem('xp-trash')||'[]');a.splice(Number(b.dataset.delete),1);localStorage.setItem('xp-trash',JSON.stringify(a));openWindow('Корзина')});
 win.querySelector('[aria-label="Закрыть"]').onclick=()=>win.remove();win.querySelector('[aria-label="Свернуть"]').onclick=()=>{win.style.display='none';const b=document.createElement('button');b.className='task';b.textContent=title;b.onclick=()=>{win.style.display='flex';b.remove()};tasks.append(b)};win.querySelector('[aria-label="Развернуть"]').onclick=()=>{win.style.left='0';win.style.top='0';win.style.transform='none';win.style.width='100%';win.style.height='calc(100% - 42px)'}}
-start.onclick=()=>menu.classList.toggle('open');document.querySelectorAll('[data-open]').forEach(e=>e.onclick=()=>openWindow(e.dataset.open));document.querySelectorAll('[data-quick]').forEach(e=>e.onclick=()=>e.dataset.quick==='desktop'?document.querySelectorAll('.window').forEach(w=>w.style.display='none'):openWindow(e.dataset.quick));desktop.addEventListener('pointerdown',e=>{if(!e.target.closest('.desk-icon')&&!e.target.closest('#context')&&!e.target.closest('#startmenu')&&!e.target.closest('#taskbar')){document.querySelectorAll('.desk-icon').forEach(x=>x.classList.remove('selected'));hideCtx();menu.classList.remove('open')}});desktop.addEventListener('contextmenu',e=>{if(e.target===desktop||e.target===icons){e.preventDefault();showCtx(e.clientX,e.clientY,'Рабочий стол')}});function tick(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}tick();setInterval(tick,10000);
+start.onclick=()=>menu.classList.toggle('open');document.querySelectorAll('[data-open]').forEach(e=>e.onclick=()=>openWindow(e.dataset.open));document.querySelectorAll('[data-quick]').forEach(e=>e.onclick=()=>e.dataset.quick==='desktop'?document.querySelectorAll('.window').forEach(w=>w.style.display='none'):openWindow(e.dataset.quick));desktop.addEventListener('pointerdown',e=>{if(!e.target.closest('.desk-icon')&&!e.target.closest('#context')&&!e.target.closest('#startmenu')&&!e.target.closest('#taskbar')){document.querySelectorAll('.desk-icon').forEach(x=>x.classList.remove('selected'));hideCtx();menu.classList.remove('open')}});desktop.addEventListener('contextmenu',e=>{if(e.target===desktop||e.target===icons){e.preventDefault();showCtx(e.clientX,e.clientY,'Рабочий стол')}});
+// Automatically follow the active input method. Touch mode enlarges invisible hit areas,
+// while the visible Windows XP controls remain at their original compact size.
+const coarsePointer=window.matchMedia&&window.matchMedia('(pointer: coarse)').matches;
+if(coarsePointer||navigator.maxTouchPoints>0)desktop.classList.add('touch-mode');
+desktop.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'||e.pointerType==='pen')desktop.classList.add('touch-mode');
+ else if(e.pointerType==='mouse')desktop.classList.remove('touch-mode');
+},true);
+function tick(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}tick();setInterval(tick,10000);
 })();
 </script>
 </body></html>
