@@ -104,6 +104,30 @@ table{min-width:760px}th,td{padding:13px 12px;border-color:#efefeb}th{background
 #sourceIntake .panelhead small,#sourceIntake>.notice{display:none!important}
 #sourceIntake{padding:13px}
 #sourceIntake .panelhead{margin-bottom:8px}
+
+/* NAVTORG conversational one-pass seller intake — 2026-12-22 */
+.intake-section-label{padding:14px 0 3px;font-size:12px;font-weight:850;letter-spacing:.02em;color:#77776f;text-transform:uppercase}.realtor-intro{display:flex;flex-direction:column;gap:5px;padding:14px 16px;margin:0 0 18px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;background:#fff;font-size:13px;line-height:1.45}.realtor-intro span{color:var(--muted);font-size:12px}
+#sourceIntake{margin-bottom:14px}#sourceIntake .notice{font-size:11px}
+.wizard-panel .wizard-progress,.wizard-panel .wizard-count,.wizard-panel .back-step,.wizard-panel .step-focus,.wizard-panel .optional-controls{display:none!important}
+.wizard-panel .wizard-step,.wizard-panel .optional-step{display:block!important;animation:none!important}
+.wizard-panel .wizard-step{padding:15px 0;border-bottom:1px solid var(--line)}
+.wizard-panel .wizard-step:last-of-type{border-bottom:0}
+.wizard-panel .wizard-question{font-size:16px;letter-spacing:-.01em;margin:0 0 12px}
+.wizard-panel .quick-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wizard-panel .quick-choice span{min-height:48px;font-size:12px;border-radius:10px}
+.wizard-panel .optional-step{padding:11px 0;min-height:0;border-bottom:1px solid #efefeb}
+.wizard-panel .optional-step .field{max-width:100%}
+.wizard-panel .optional-step .field label,.wizard-panel .field-label{font-size:12px;color:var(--ink)}
+.wizard-panel .optional-step input:not([type=radio]),.wizard-panel .optional-step select,.wizard-panel .optional-step textarea{min-height:46px;font-size:14px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);width:100%;background:#fff}
+.wizard-panel .number-wheel{margin-left:0;max-width:220px}
+.wizard-panel .number-wheel:after{border-color:var(--gold);background:#fff9d6}
+.wizard-panel .wheel-item.selected{color:#111}
+.wizard-panel .wheel-manual{color:#111}
+.wizard-panel .more-details{margin-top:16px;background:#fafaf7}
+.wizard-panel .more-details summary{color:#111}
+.wizard-panel .step-next{width:100%;min-height:54px;font-size:15px;background:var(--gold);border-color:var(--gold);color:#111;font-weight:850}
+.wizard-panel .formactions{margin-top:10px}
+@media(max-width:700px){.wizard-panel .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wizard-panel .deal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.wizard-panel .deal-grid .quick-choice span{min-height:52px;font-size:11px}.realtor-intro{font-size:12px}.wizard-panel .optional-step{padding:9px 0}}
 </style>
 </head>
 <body>
@@ -158,10 +182,11 @@ table{min-width:760px}th,td{padding:13px 12px;border-color:#efefeb}th{background
   <div id="sourceQueue" class="activity" style="margin-top:12px"></div>
  </div>
 <form class="panel wizard-panel" id="propertyForm" novalidate>
- <div class="wizard-head"><div><h2>Добавление объявления</h2><small id="wizardHint">Пройдите короткие шаги. Остальное можно добавить позже.</small></div><span class="wizard-count" id="wizardCount">Шаг 1 из 4</span></div>
+ <div class="wizard-head"><div><h2>Расскажите о квартире — я оформлю объявление</h2><small id="wizardHint">Заполните всё за один проход. Можно отвечать коротко, необязательное пропустить.</small></div><span class="wizard-count" id="wizardCount">Быстрое оформление</span></div>
+ <div class="realtor-intro"><strong>Представьте, что Вы разговариваете с риелтором.</strong><span>Город, квартира, цена, ремонт и мебель — всё на одном экране. Никаких длинных переходов.</span></div>
  <div class="wizard-progress"><span id="wizardProgress"></span></div>
  <section class="wizard-step active" id="coreType">
-  <div class="wizard-question">Что Вы добавляете?</div>
+  <div class="wizard-question">Что продаём?</div>
   <div class="quick-grid" id="quickTypes">
    <label class="quick-choice"><input type="radio" name="type" value="Квартира"><span>🏢 Квартира</span></label>
    <label class="quick-choice"><input type="radio" name="type" value="Дом / коттедж"><span>🏠 Дом</span></label>
@@ -174,7 +199,7 @@ table{min-width:760px}th,td{padding:13px 12px;border-color:#efefeb}th{background
  </section>
  <section class="wizard-step" id="coreDeal">
   <button class="back-step" type="button" data-back="coreType">← Назад</button>
-  <div class="wizard-question">Что Вы хотите сделать?</div>
+  <div class="wizard-question">Какое объявление размещаем?</div>
   <div class="quick-grid deal-grid">
    <label class="quick-choice"><input type="radio" name="deal" value="Продажа"><span>Продать</span></label>
    <label class="quick-choice"><input type="radio" name="deal" value="Долгосрочная аренда"><span>Сдать надолго</span></label>
@@ -184,7 +209,7 @@ table{min-width:760px}th,td{padding:13px 12px;border-color:#efefeb}th{background
  </section>
  <section class="wizard-step" id="corePrice">
   <button class="back-step" type="button" data-back="coreDeal">← Назад</button>
-  <div class="wizard-question">За какую цену?</div>
+  <div class="wizard-question">За сколько хотите продать?</div>
   <div class="quick-fields price-fields">
    <div class="field"><label>Валюта</label><select name="currency" id="priceCurrency"><option value="UZS">Сум (UZS)</option><option value="USD">Доллар (USD)</option></select></div>
    <div class="field"><label>Цена</label><input name="price" type="text" inputmode="numeric" placeholder="Например, 350 000 000" autocomplete="off"></div>
@@ -194,33 +219,36 @@ table{min-width:760px}th,td{padding:13px 12px;border-color:#efefeb}th{background
  </section>
  <section class="wizard-step" id="corePhone">
   <button class="back-step" type="button" data-back="corePrice">← Назад</button>
-  <div class="wizard-question">Номер для связи</div>
+  <div class="wizard-question">Как с Вами связаться?</div>
   <div class="field phone-field"><label>Телефон для связи</label><input name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="\\+998[0-9 ]{9,13}" placeholder="+998 90 123 45 67"><small>Номер обязателен: без него покупатель не сможет связаться с Вами.</small></div>
   <div id="validation" class="notice" style="display:none;margin-top:14px"></div>
-  <button class="btn primary step-next" type="submit">Сохранить объявление</button>
  </section>
  <details class="more-details" id="moreDetails">
-  <summary>＋ Дополнить объявление (необязательно)</summary>
-  <p class="muted details-hint">Здесь сведения открываются по одному. Любой шаг можно пропустить.</p>
-  <div id="optionalWizard"><div class="optional-step" data-opt="region"><div class="field"><label>Область / регион</label><select name="region"><option value="">Выберите регион</option><option>г. Ташкент</option><option>Ташкентская область</option><option>Навоийская область</option><option>Самаркандская область</option><option>Бухарская область</option><option>Андижанская область</option><option>Ферганская область</option><option>Наманганская область</option><option>Кашкадарьинская область</option><option>Сурхандарьинская область</option><option>Джизакская область</option><option>Сырдарьинская область</option><option>Хорезмская область</option><option>Республика Каракалпакстан</option><option>Другая территория</option></select></div></div>
+  <summary>＋ Дополнительные сведения и удобства рядом (необязательно)</summary>
+  <p class="muted details-hint">Эти сведения не задерживают публикацию. Заполните только то, что знаете.</p>
+  <div id="optionalWizard"><div class="intake-section-label">Местоположение</div><div class="optional-step" data-opt="region"><div class="field"><label>Область / регион</label><select name="region"><option value="">Выберите регион</option><option>г. Ташкент</option><option>Ташкентская область</option><option>Навоийская область</option><option>Самаркандская область</option><option>Бухарская область</option><option>Андижанская область</option><option>Ферганская область</option><option>Наманганская область</option><option>Кашкадарьинская область</option><option>Сурхандарьинская область</option><option>Джизакская область</option><option>Сырдарьинская область</option><option>Хорезмская область</option><option>Республика Каракалпакстан</option><option>Другая территория</option></select></div></div>
 <div class="optional-step" data-opt="city"><div class="field"><label>Город или район</label><input name="city" list="cityOptions" placeholder="Начните вводить название"><datalist id="cityOptions"></datalist></div></div>
 <div class="optional-step" data-opt="address"><div class="field"><label>Адрес, махалля или ориентир</label><input name="address" placeholder="Улица, дом, ориентир"></div></div>
 <div class="optional-step" data-opt="landmark"><div class="field"><label>Дополнительный ориентир / махалля</label><input name="landmark" placeholder="Название махалли, ориентир"></div></div>
-<div class="optional-step" data-opt="rooms"><label class="field-label">Количество комнат</label><div class="number-wheel" data-name="rooms" data-values="1,2,3,4,5,6,7,8,9,10"></div><input type="hidden" name="rooms"></div>
+<div class="intake-section-label">Характеристики квартиры</div><div class="optional-step" data-opt="rooms"><label class="field-label">Количество комнат</label><div class="number-wheel" data-name="rooms" data-values="1,2,3,4,5,6,7,8,9,10"></div><input type="hidden" name="rooms"></div>
 <div class="optional-step" data-opt="floor"><label class="field-label">Этаж квартиры</label><div class="number-wheel" data-name="floor" data-values="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50"></div><input type="hidden" name="floor"></div>
-<div class="optional-step" data-opt="buildingFloors"><label class="field-label">Этажность всего здания</label><div class="number-wheel" data-name="buildingFloors" data-values="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50"></div><input type="hidden" name="buildingFloors"></div>
+<div class="optional-step" data-opt="buildingFloors"><label class="field-label">Сколько этажей во всём доме?</label><div class="number-wheel" data-name="buildingFloors" data-values="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50"></div><input type="hidden" name="buildingFloors"></div>
+<div class="optional-step" data-opt="buildingType"><div class="field"><label>Какой тип дома?</label><select name="buildingType"><option value="">Не указано</option><option value="Подъездный">Подъездный</option><option value="Галерейный">Галерейный</option></select></div></div>
 <div class="optional-step" data-opt="area"><div class="field"><label>Площадь, м²</label><input name="area" type="text" inputmode="decimal" placeholder="Например, 75"></div></div>
 <div class="optional-step" data-opt="lift"><div class="field"><label>Лифт</label><select name="lift"><option value="">Не указано</option><option>Есть</option><option>Нет</option></select></div></div>
-<div class="optional-step" data-opt="repair"><div class="field"><label>Состояние ремонта</label><select name="repair"><option value="">Не указано</option><option>С ремонтом</option><option>Без ремонта</option><option>Черновая отделка</option></select></div></div>
+<div class="intake-section-label">Состояние и комплектация</div><div class="optional-step" data-opt="repair"><div class="field"><label>Состояние ремонта</label><select name="repair"><option value="">Не указано</option><option>С ремонтом</option><option>Без ремонта</option><option>Черновая отделка</option></select></div></div>
 <div class="optional-step" data-opt="furniture"><div class="field"><label>Мебель</label><select name="furniture"><option value="">Не указано</option><option>С мебелью</option><option>Без мебели</option><option>Частично</option></select></div></div>
-<div class="optional-step" data-opt="priceNoFurniture"><div class="field"><label>Цена без мебели</label><input name="priceNoFurniture" type="text" inputmode="numeric" placeholder="Необязательно"></div></div>
+<div class="optional-step" data-opt="priceNoFurniture"><div class="field"><label>Цена квартиры без мебели (если отличается)</label><input name="priceNoFurniture" type="text" inputmode="numeric" placeholder="Необязательно"></div></div>
+<div class="optional-step" data-opt="furnitureExtraPrice"><div class="field"><label>Сколько стоит мебель отдельно?</label><input name="furnitureExtraPrice" type="text" inputmode="numeric" placeholder="Например, 2 000 USD"></div></div>
 <div class="optional-step" data-opt="payment"><div class="field"><label>Условия оплаты</label><select name="payment"><option value="unknown">Не указаны</option><option value="full">Полная оплата</option><option value="installment">Рассрочка</option><option value="credit">Кредит / остаток платежа</option></select></div></div>
 <div class="optional-step" data-opt="video"><div class="field"><label>Есть видео объекта?</label><select name="video"><option>Нет</option><option>Есть</option></select></div></div>
 <div class="optional-step" data-opt="notes"><div class="field"><label>Дополнительное описание</label><textarea name="notes" rows="3" placeholder="Документы, состояние, особенности…"></textarea></div></div>
+<div class="optional-step" data-opt="nearby"><div class="field"><label>Что находится рядом? (необязательно)</label><textarea name="nearby" rows="3" placeholder="Парковка, детский сад, школа, магазины, парк, поликлиника, рынок…"></textarea></div></div>
    <div class="optional-controls"><span id="optionalCounter">Дополнение 1 из 13</span><div><button class="btn" type="button" id="optionalSkip">Пропустить</button> <button class="btn primary" type="button" id="optionalNext">Далее</button></div></div>
    <div id="optionalDone" class="notice success" hidden>Дополнительные сведения заполнены. Их можно изменить перед сохранением.</div>
   </div>
  </details>
+ <button class="btn primary step-next" type="submit">Сохранить объявление</button>
  <div class="formactions"><button class="btn" type="button" id="clearWizard">Очистить форму</button></div>
  <p class="muted" style="font-size:11px;margin-top:10px">Основные данные можно сохранить сразу. Остальные сведения — по желанию.</p>
 </form>
@@ -319,10 +347,12 @@ document.getElementById('propertyForm').addEventListener('submit',e=>{
  const validation=document.getElementById('validation'),normalizedPhone=formatUzPhone(x.phone),pd=digitsOnly(normalizedPhone);
  const local=pd.startsWith('998')?pd.slice(3):pd,price=readAmount(x.price);
  if(!x.type||!x.deal){validation.style.display='block';validation.className='notice error';validation.textContent='Выберите тип недвижимости и тип сделки.';return}
+ if(x.type==='Квартира'&&(!x.city||!x.rooms||!x.floor||!x.buildingFloors)){validation.style.display='block';validation.className='notice error';validation.textContent='Для квартиры укажите город, комнаты, этаж квартиры и этажность дома. Район или ориентир можно добавить ниже.';return}
  if(local.length!==9){validation.style.display='block';validation.className='notice error';validation.textContent='Введите полный номер Узбекистана: +998 и 9 цифр.';phoneInput.focus();return}
  if(!price){validation.style.display='block';validation.className='notice error';validation.textContent='Введите цену больше нуля.';document.querySelector('[name="price"]').focus();return}
- x.phone='+998'+local;x.price=price;x.priceNoFurniture=readAmount(x.priceNoFurniture);
+ x.phone='+998'+local;x.price=price;x.priceNoFurniture=readAmount(x.priceNoFurniture);x.furnitureExtraPrice=readAmount(x.furnitureExtraPrice);
  if(x.floor&&x.buildingFloors&&Number(x.floor)>Number(x.buildingFloors)){validation.style.display='block';validation.className='notice error';validation.textContent='Этаж квартиры не может быть выше этажности здания.';return}
+ if(x.type==='Квартира'&&Number(x.buildingFloors)<=3){validation.style.display='block';validation.className='notice error';validation.textContent='Дом общей этажностью до 3 этажей не подходит под правила NAVTORG.';return}
  if(editingId){
   const index=db.items.findIndex(item=>item.id===editingId);
   if(index>=0){x.id=editingId;x.created=db.items[index].created;x.status=statusOf(x);db.items[index]={...db.items[index],...x};log('Обновлено объявление: '+x.type+', '+x.deal)}
