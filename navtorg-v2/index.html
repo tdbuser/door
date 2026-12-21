@@ -187,10 +187,10 @@ table{min-width:760px}th,td{padding:13px 12px;border-color:#efefeb}th{background
   <div class="wizard-question">За какую цену?</div>
   <div class="quick-fields price-fields">
    <div class="field"><label>Валюта</label><select name="currency" id="priceCurrency"><option value="UZS">Сум (UZS)</option><option value="USD">Доллар (USD)</option></select></div>
-   <div class="field"><label>Цена</label><input name="price" type="text" inputmode="numeric" pattern="[0-9 ]+" placeholder="Например, 350 000 000" autocomplete="off"></div>
+   <div class="field"><label>Цена</label><input name="price" type="text" inputmode="numeric" placeholder="Например, 350 000 000" autocomplete="off"></div>
   </div>
-  <p class="step-focus">Откроется цифровая клавиатура. Букв здесь не будет.</p>
-  <button class="btn primary step-next" id="priceNext" type="button" disabled>Продолжить</button>
+  
+  
  </section>
  <section class="wizard-step" id="corePhone">
   <button class="back-step" type="button" data-back="corePrice">← Назад</button>
@@ -222,7 +222,7 @@ table{min-width:760px}th,td{padding:13px 12px;border-color:#efefeb}th{background
   </div>
  </details>
  <div class="formactions"><button class="btn" type="button" id="clearWizard">Очистить форму</button></div>
- <p class="muted" style="font-size:11px;margin-top:10px">Основное объявление сохраняется после четырёх коротких шагов. Дополнительные данные не обязательны.</p>
+ <p class="muted" style="font-size:11px;margin-top:10px">Основные данные можно сохранить сразу. Остальные сведения — по желанию.</p>
 </form>
 </section>
 <section class="page" id="map">
@@ -260,7 +260,7 @@ function renderSourceQueue(){const box=document.getElementById('sourceQueue');if
 function removeSourceLink(id){db.sourceLinks=db.sourceLinks.filter(x=>x.id!==id);save()}
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const labels={dashboard:'Обзор',properties:'База объектов',add:'Добавить объект',map:'Карта',leads:'Клиенты',rules:'Правила отбора',settings:'Настройки и данные'};document.getElementById('crumb').textContent=labels[id]||id;window.scrollTo({top:0,behavior:'smooth'});if(id==='properties')renderRows();if(id==='map')renderRegions()}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
-function money(v,c){if(!v)return '—';return new Intl.NumberFormat('ru-RU').format(Number(v))+' '+(c==='USD'?'$':'сум')}
+function money(v,c){if(!v)return '—';const amount=new Intl.NumberFormat('ru-RU').format(BigInt(digitsOnly(v)));return c==='USD'?'$ '+amount:amount+' сум'}
 function statusOf(x){if(x.payment==='installment'||x.payment==='credit'||(x.buildingFloors&&Number(x.buildingFloors)<=3))return'rejected';if(x.payment==='unknown'||!x.buildingFloors)return'draft';return'active'}
 function statusLabel(s){return s==='active'?'Допущено':s==='draft'?'На проверке':'Отклонено'}
 function log(message){db.activity.unshift({message,at:new Date().toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})});db.activity=db.activity.slice(0,12)}
@@ -281,36 +281,60 @@ const regionCities={
 'Республика Каракалпакстан':['Нукус','Турткуль','Берuni','Ходжейли','Чимбай','Кунград','Муйнак','Кегейли','Тахиаташ','Амударья']
 };
 function updateCityOptions(){const region=document.querySelector('[name="region"]').value;const list=document.getElementById('cityOptions');list.innerHTML=(regionCities[region]||[]).map(x=>'<option value="'+esc(x)+'">').join('')}
-document.querySelector('[name="region"]').addEventListener('change',updateCityOptions);updateCityOptions();
-document.querySelector('[name="phone"]').addEventListener('input',e=>{let d=e.target.value.replace(/\D/g,'');if(d.startsWith('998'))d=d.slice(3);else if(d.startsWith('8'))d=d.slice(1);d=d.slice(0,9);let out='+998';if(d.length)out+=' '+d.slice(0,2);if(d.length>2)out+=' '+d.slice(2,5);if(d.length>5)out+=' '+d.slice(5,7);if(d.length>7)out+=' '+d.slice(7,9);e.target.value=out});
-document.querySelector('[name="price"]').addEventListener('input',e=>{const digits=e.target.value.replace(/\D/g,'');e.target.value=digits?new Intl.NumberFormat('ru-RU').format(Number(digits)).replace(/ /g,' '):''});
-
-// Progressive one-question-at-a-time flow
-const coreSteps=['coreType','coreDeal','corePrice','corePhone'];
-let currentCore=0;
-function showCoreStep(index){currentCore=Math.max(0,Math.min(coreSteps.length-1,index));document.querySelectorAll('.wizard-step').forEach((el,i)=>el.classList.toggle('active',i===currentCore));document.getElementById('wizardCount').textContent='Шаг '+(currentCore+1)+' из 4';document.getElementById('wizardProgress').style.width=((currentCore+1)*25)+'%';document.getElementById('wizardHint').textContent=['Сначала выберите тип недвижимости.','Теперь укажите, продаёте или сдаёте.','Выберите валюту и введите цену.','Оставьте номер телефона для связи.'][currentCore];}
+document.querySelector('[name="region"]').addEventListener('change',updateCityOptions);
+updateCityOptions();
+function digitsOnly(value){return String(value??'').replace(/[^0-9]/g,'')}
+function formatAmount(value){const d=digitsOnly(value);return d?new Intl.NumberFormat('ru-RU').format(BigInt(d)):''}
+function readAmount(value){const d=digitsOnly(value);return d&&BigInt(d)>0n?BigInt(d).toString():''}
+function formatUzPhone(value){
+ let d=digitsOnly(value);
+ if(d.startsWith('00998'))d=d.slice(5);else if(d.startsWith('998'))d=d.slice(3);else if(d.length===10&&d.startsWith('0'))d=d.slice(1);
+ d=d.slice(0,9);if(!d)return '';
+ let out='+998';if(d.length)out+=' '+d.slice(0,2);if(d.length>2)out+=' '+d.slice(2,5);if(d.length>5)out+=' '+d.slice(5,7);if(d.length>7)out+=' '+d.slice(7,9);return out;
+}
+document.querySelectorAll('input[name="price"],input[name="priceNoFurniture"]').forEach(input=>{
+ input.inputMode='numeric';input.addEventListener('input',()=>{input.value=formatAmount(input.value)});
+});
+const phoneInput=document.querySelector('[name="phone"]');
+phoneInput.type='tel';phoneInput.inputMode='numeric';phoneInput.autocomplete='tel';phoneInput.removeAttribute('pattern');
+phoneInput.addEventListener('input',()=>{phoneInput.value=formatUzPhone(phoneInput.value)});
+const coreSteps=['coreType','coreDeal','corePrice','corePhone'];let currentCore=0;
+function showCoreStep(index){currentCore=Math.max(0,Math.min(coreSteps.length-1,index));document.querySelectorAll('.wizard-step').forEach((el,i)=>el.classList.toggle('active',i===currentCore))}
 document.querySelectorAll('input[name="type"]').forEach(el=>el.addEventListener('change',()=>showCoreStep(1)));
 document.querySelectorAll('input[name="deal"]').forEach(el=>el.addEventListener('change',()=>showCoreStep(2)));
 document.querySelectorAll('[data-back]').forEach(el=>el.addEventListener('click',()=>showCoreStep(coreSteps.indexOf(el.dataset.back))));
-const priceInput=document.querySelector('[name="price"]');
-const priceNext=document.getElementById('priceNext');
-priceInput.addEventListener('input',()=>{const digits=priceInput.value.replace(/\\D/g,'');priceInput.value=digits?new Intl.NumberFormat('ru-RU').format(Number(digits)).replace(/ /g,' '):'';priceNext.disabled=!digits||Number(digits)<=0});
-priceNext.addEventListener('click',()=>{if(!priceInput.value.replace(/\\D/g,''))return;showCoreStep(3);document.querySelector('[name="phone"]').focus()});
-document.querySelector('[name="phone"]').addEventListener('input',e=>{let d=e.target.value.replace(/\\D/g,'');if(d.startsWith('998'))d=d.slice(3);else if(d.startsWith('8'))d=d.slice(1);d=d.slice(0,9);let out='+998';if(d.length)out+=' '+d.slice(0,2);if(d.length>2)out+=' '+d.slice(2,5);if(d.length>5)out+=' '+d.slice(5,7);if(d.length>7)out+=' '+d.slice(7,9);e.target.value=out});
 function initWheel(wheel){const name=wheel.dataset.name;const values=wheel.dataset.values.split(',');const hidden=document.querySelector('[name="'+name+'"]');const manual=document.createElement('input');manual.className='wheel-manual-input';manual.type='text';manual.inputMode='numeric';manual.placeholder='Введите число';manual.hidden=true;const toggle=document.createElement('button');toggle.type='button';toggle.className='wheel-manual';toggle.textContent='Ввести число вручную';toggle.addEventListener('click',()=>{manual.hidden=!manual.hidden;if(!manual.hidden)manual.focus()});wheel.after(toggle,manual);const pad=document.createElement('div');pad.style.height='66px';wheel.appendChild(pad);values.forEach(value=>{const item=document.createElement('div');item.className='wheel-item';item.textContent=name==='rooms'&&value==='10'?'10+':value;item.dataset.value=value;wheel.appendChild(item)});const tail=document.createElement('div');tail.style.height='66px';wheel.appendChild(tail);let last=-1;function update(){const index=Math.max(0,Math.min(values.length-1,Math.round((wheel.scrollTop-66)/42)));const value=values[index];hidden.value=name==='rooms'&&value==='10'?'10+':value;wheel.querySelectorAll('.wheel-item').forEach((el,i)=>{const delta=i-index;el.classList.toggle('selected',i===index);el.style.transform='rotateX('+(delta*17)+'deg) scale('+Math.max(.72,1-Math.abs(delta)*.075)+')';el.style.opacity=String(Math.max(.18,1-Math.abs(delta)*.24))});if(index!==last){last=index;try{if(window.AudioContext){const ctx=initWheel.audio||(initWheel.audio=new AudioContext());if(ctx.state==='suspended')ctx.resume();const osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=820;gain.gain.value=.014;osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.016)}}catch(e){}}}wheel.addEventListener('scroll',update,{passive:true});wheel._selectValue=value=>{const index=values.indexOf(String(value).replace('+',''));if(index>=0)wheel.scrollTo({top:66+42*index,behavior:'auto'});};const middle=Math.floor(values.length/2);wheel.scrollTop=66+42*middle;requestAnimationFrame(()=>{wheel.scrollTop=66+42*middle;update()});manual.addEventListener('input',()=>{const n=Number(manual.value);const index=values.indexOf(String(n));if(index>=0){hidden.value=name==='rooms'&&n===10?'10+':String(n);wheel.scrollTo({top:66+42*index,behavior:'smooth'})}else if(manual.value===''){hidden.value=''}})}
 document.querySelectorAll('.number-wheel').forEach(initWheel);
 const optionalStepsEls=[...document.querySelectorAll('.optional-step')];let optionalIndex=0;
 function showOptional(i){optionalIndex=Math.max(0,Math.min(optionalStepsEls.length-1,i));optionalStepsEls.forEach((el,n)=>el.classList.toggle('active',n===optionalIndex));document.getElementById('optionalCounter').textContent='Дополнение '+(optionalIndex+1)+' из '+optionalStepsEls.length;document.getElementById('optionalDone').hidden=true;document.getElementById('optionalNext').textContent=optionalIndex===optionalStepsEls.length-1?'Готово':'Далее';}
 function nextOptional(){if(optionalIndex<optionalStepsEls.length-1)showOptional(optionalIndex+1);else{document.getElementById('optionalDone').hidden=false;document.getElementById('optionalNext').disabled=true;document.getElementById('optionalSkip').disabled=true}}
 document.getElementById('optionalNext').addEventListener('click',nextOptional);document.getElementById('optionalSkip').addEventListener('click',nextOptional);
-document.querySelector('[name="region"]').addEventListener('change',updateCityOptions);
-document.getElementById('clearWizard').addEventListener('click',()=>{if(!confirm('Очистить введённые данные?'))return;document.getElementById('propertyForm').reset();editingId=null;showCoreStep(0);showOptional(0);document.getElementById('moreDetails').open=false;priceNext.disabled=true});
+
+document.getElementById('clearWizard').addEventListener('click',()=>{if(!confirm('Очистить введённые данные?'))return;document.getElementById('propertyForm').reset();editingId=null;showCoreStep(0);showOptional(0);document.getElementById('moreDetails').open=false});
 showCoreStep(0);showOptional(0);
 
-document.getElementById('propertyForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),x=Object.fromEntries(f.entries());x.price=String(x.price||'').replace(/\D/g,'');x.type=x.type||'Квартира';x.deal=x.deal||'Продажа';const validation=document.getElementById('validation');const reasons=[];if(!/^\+998[0-9]{9}$/.test(String(x.phone||'').replace(/[ ()-]/g,''))){validation.style.display='block';validation.className='notice error';validation.textContent='Проверьте номер телефона. Нужен полный номер Узбекистана: +998 и 9 цифр.';return}if(!x.price||Number(x.price)<=0){validation.style.display='block';validation.className='notice error';validation.textContent='Укажите цену объявления.';return}if(x.floor&&x.buildingFloors&&Number(x.floor)>Number(x.buildingFloors)){validation.style.display='block';validation.className='notice error';validation.textContent='Этаж квартиры не может быть выше этажности здания.';return}if(editingId){const index=db.items.findIndex(item=>item.id===editingId);if(index>=0){x.id=editingId;x.created=db.items[index].created;x.status=statusOf(x);db.items[index]={...db.items[index],...x};log('Обновлено объявление: '+x.type+', '+x.deal)}editingId=null}else{x.id=Date.now().toString();x.status=statusOf(x);x.created=new Date().toISOString();db.items.unshift(x);log('Быстро добавлено объявление: '+x.type+', '+x.deal)}save();validation.style.display='block';validation.className='notice success';validation.textContent='Объявление сохранено. Можно сразу добавить ещё одно или дополнить сведения в карточке позже.';e.target.reset();document.querySelector('[name="type"][value="Квартира"]').checked=false;document.querySelector('[name="deal"][value="Продажа"]').checked=false;document.getElementById('moreDetails').open=false;document.querySelector('[name="phone"]').value='';document.querySelector('#propertyForm .panelhead h2').textContent='Добавление объявления';document.querySelector('[name="price"]').value='';showCoreStep(0);showOptional(0);priceNext.disabled=true;});
+document.getElementById('propertyForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const form=e.currentTarget,x=Object.fromEntries(new FormData(form).entries());
+ const validation=document.getElementById('validation'),normalizedPhone=formatUzPhone(x.phone),pd=digitsOnly(normalizedPhone);
+ const local=pd.startsWith('998')?pd.slice(3):pd,price=readAmount(x.price);
+ if(!x.type||!x.deal){validation.style.display='block';validation.className='notice error';validation.textContent='Выберите тип недвижимости и тип сделки.';return}
+ if(local.length!==9){validation.style.display='block';validation.className='notice error';validation.textContent='Введите полный номер Узбекистана: +998 и 9 цифр.';phoneInput.focus();return}
+ if(!price){validation.style.display='block';validation.className='notice error';validation.textContent='Введите цену больше нуля.';document.querySelector('[name="price"]').focus();return}
+ x.phone='+998'+local;x.price=price;x.priceNoFurniture=readAmount(x.priceNoFurniture);
+ if(x.floor&&x.buildingFloors&&Number(x.floor)>Number(x.buildingFloors)){validation.style.display='block';validation.className='notice error';validation.textContent='Этаж квартиры не может быть выше этажности здания.';return}
+ if(editingId){
+  const index=db.items.findIndex(item=>item.id===editingId);
+  if(index>=0){x.id=editingId;x.created=db.items[index].created;x.status=statusOf(x);db.items[index]={...db.items[index],...x};log('Обновлено объявление: '+x.type+', '+x.deal)}
+  editingId=null;
+ }else{x.id=Date.now().toString();x.status=statusOf(x);x.created=new Date().toISOString();db.items.unshift(x);log('Добавлено объявление: '+x.type+', '+x.deal)}
+ save();validation.style.display='block';validation.className='notice success';validation.textContent='Объявление сохранено.';
+ form.reset();document.querySelector('[name="type"][value="Квартира"]').checked=false;document.querySelector('[name="deal"][value="Продажа"]').checked=false;document.getElementById('moreDetails').open=false;document.querySelector('#propertyForm .panelhead h2').textContent='Добавление объявления';showCoreStep(0);showOptional(0);
+});
+
 function renderRows(){const q=(document.getElementById('propertySearch').value||'').toLowerCase();const s=document.getElementById('filterStatus').value;const d=document.getElementById('filterDeal').value;const items=db.items.filter(x=>(!s||x.status===s)&&(!d||x.deal===d)&&JSON.stringify(x).toLowerCase().includes(q));const body=document.getElementById('rows');body.innerHTML=items.map(x=>'<tr><td><span class="propname">'+esc(x.type)+'</span><span class="subline">'+esc(x.address||'')+'</span></td><td>'+esc(x.city||'')+'<span class="subline">'+esc(x.region||'')+'</span></td><td>'+esc(x.deal||'')+'</td><td>'+(x.floor||'—')+' / '+(x.buildingFloors||'—')+'</td><td>'+money(x.price,x.currency)+'</td><td><span class="status '+x.status+'">'+statusLabel(x.status)+'</span></td><td><button class="btn" onclick="editItem(\''+x.id+'\')">Дополнить</button> <button class="btn danger" onclick="removeItem(\''+x.id+'\')">Удалить</button></td></tr>').join('');document.getElementById('emptyRows').style.display=items.length?'none':'block'}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function editItem(id){const x=db.items.find(item=>item.id===id);if(!x)return;editingId=id;const form=document.getElementById('propertyForm');form.reset();const type=form.querySelector('[name="type"][value="'+CSS.escape(x.type||'Квартира')+'"]');if(type)type.checked=true;const deal=form.querySelector('[name="deal"][value="'+CSS.escape(x.deal||'Продажа')+'"]');if(deal)deal.checked=true;for(const [key,value] of Object.entries(x)){const field=form.elements.namedItem(key);if(field&&field.type!=='radio')field.value=value??''}if(x.region){document.getElementById('moreDetails').open=true;updateCityOptions()}document.querySelectorAll('.number-wheel').forEach(w=>{const v=form.elements.namedItem(w.dataset.name);if(v&&v.value&&w._selectValue)w._selectValue(v.value)});showOptional(0);showCoreStep(3);document.querySelector('#propertyForm .panelhead h2').textContent='Дополнить объявление';document.getElementById('validation').style.display='none';showPage('add');window.scrollTo({top:0,behavior:'smooth'})}
+function editItem(id){const x=db.items.find(item=>item.id===id);if(!x)return;editingId=id;const form=document.getElementById('propertyForm');form.reset();const type=form.querySelector('[name="type"][value="'+CSS.escape(x.type||'Квартира')+'"]');if(type)type.checked=true;const deal=form.querySelector('[name="deal"][value="'+CSS.escape(x.deal||'Продажа')+'"]');if(deal)deal.checked=true;for(const [key,value] of Object.entries(x)){const field=form.elements.namedItem(key);if(field&&field.type!=='radio')field.value=value??''}form.elements.namedItem('price').value=formatAmount(x.price);form.elements.namedItem('priceNoFurniture').value=formatAmount(x.priceNoFurniture);phoneInput.value=formatUzPhone(x.phone);if(x.region){document.getElementById('moreDetails').open=true;updateCityOptions()}document.querySelectorAll('.number-wheel').forEach(w=>{const v=form.elements.namedItem(w.dataset.name);if(v&&v.value&&w._selectValue)w._selectValue(v.value)});showOptional(0);showCoreStep(3);document.querySelector('#propertyForm .panelhead h2').textContent='Дополнить объявление';document.getElementById('validation').style.display='none';showPage('add');window.scrollTo({top:0,behavior:'smooth'})}
 function removeItem(id){if(!confirm('Удалить этот объект из базы V2?'))return;db.items=db.items.filter(x=>x.id!==id);log('Удалён объект из базы');save()}
 function clearFilters(){document.getElementById('propertySearch').value='';document.getElementById('filterStatus').value='';document.getElementById('filterDeal').value='';renderRows()}
 function renderAll(){const n=db.items.length,a=db.items.filter(x=>x.status==='active').length,d=db.items.filter(x=>x.status==='draft').length,r=db.items.filter(x=>x.status==='rejected').length;document.getElementById('statAll').textContent=n;document.getElementById('statActive').textContent=a;document.getElementById('statDraft').textContent=d;document.getElementById('statRejected').textContent=r;const acts=document.getElementById('activity');acts.innerHTML=db.activity.length?db.activity.map(x=>'<div class="activityrow"><span class="dot"></span><div><b>'+esc(x.message)+'</b><small>Локальная история</small></div><time>'+esc(x.at)+'</time></div>').join(''):'<div class="empty">Пока нет действий. Добавьте первый объект.</div>';renderRows()}
