@@ -94,6 +94,16 @@ table{min-width:760px}th,td{padding:13px 12px;border-color:#efefeb}th{background
  .tablewrap{overflow-x:auto}.toolbar input{min-width:100%}.toolbar select{flex:1}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Final decluttering pass */
+.wizard-head{display:none!important}
+#priceNext{display:none!important}
+.phone-field label{display:none!important}
+#dashboard>.panel{display:none!important}
+#add>.pagehead p{display:none}
+#sourceIntake .panelhead small,#sourceIntake>.notice{display:none!important}
+#sourceIntake{padding:13px}
+#sourceIntake .panelhead{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -116,7 +126,7 @@ table{min-width:760px}th,td{padding:13px 12px;border-color:#efefeb}th{background
 <header class="topbar"><div class="crumb">Рабочее пространство <span class="muted">/</span> <b id="crumb">Обзор</b></div><div class="topright"><input class="searchtop" id="globalSearch" placeholder="Поиск объектов…" aria-label="Поиск объектов"><div class="avatar">N</div></div></header>
 <main class="content">
 <section class="page active" id="dashboard">
- <div class="pagehead"><div><h1>NAVTORG — недвижимость без лишнего</h1><p>Всё необходимое для работы с объявлениями.</p></div><button class="btn primary" onclick="showPage('add')">＋ Добавить объект</button></div>
+ <div class="pagehead"><div><h1>NAVTORG — недвижимость без лишнего</h1><p>Объявления в одном месте.</p></div><button class="btn primary" onclick="showPage('add')">＋ Добавить объект</button></div>
  <div class="stats">
   <div class="stat"><div class="stathead">Всего объектов <span class="staticon">⌂</span></div><strong id="statAll">0</strong><span class="trend">В вашей локальной базе</span></div>
   <div class="stat"><div class="stathead">Активные <span class="staticon">✓</span></div><strong id="statActive">0</strong><span class="trend">Прошли правила отбора</span></div>
@@ -176,15 +186,15 @@ table{min-width:760px}th,td{padding:13px 12px;border-color:#efefeb}th{background
   <button class="back-step" type="button" data-back="coreDeal">← Назад</button>
   <div class="wizard-question">За какую цену?</div>
   <div class="quick-fields price-fields">
-   <div class="field"><label>Сначала выберите валюту</label><select name="currency" id="priceCurrency"><option value="UZS">Сум (UZS)</option><option value="USD">Доллар (USD)</option></select></div>
-   <div class="field"><label>Введите сумму</label><input name="price" type="text" inputmode="numeric" pattern="[0-9 ]+" placeholder="Например, 350 000 000" autocomplete="off"></div>
+   <div class="field"><label>Валюта</label><select name="currency" id="priceCurrency"><option value="UZS">Сум (UZS)</option><option value="USD">Доллар (USD)</option></select></div>
+   <div class="field"><label>Цена</label><input name="price" type="text" inputmode="numeric" pattern="[0-9 ]+" placeholder="Например, 350 000 000" autocomplete="off"></div>
   </div>
   <p class="step-focus">Откроется цифровая клавиатура. Букв здесь не будет.</p>
   <button class="btn primary step-next" id="priceNext" type="button" disabled>Продолжить</button>
  </section>
  <section class="wizard-step" id="corePhone">
   <button class="back-step" type="button" data-back="corePrice">← Назад</button>
-  <div class="wizard-question">По какому номеру Вам звонить?</div>
+  <div class="wizard-question">Номер для связи</div>
   <div class="field phone-field"><label>Телефон для связи</label><input name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="\\+998[0-9 ]{9,13}" placeholder="+998 90 123 45 67"><small>Номер обязателен: без него покупатель не сможет связаться с Вами.</small></div>
   <div id="validation" class="notice" style="display:none;margin-top:14px"></div>
   <button class="btn primary step-next" type="submit">Сохранить объявление</button>
