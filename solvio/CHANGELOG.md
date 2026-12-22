@@ -65,3 +65,9 @@
 - Reduced converter tile grid and favorite tiles substantially while preserving square proportions and core interactions.
 - Kept drag sorting, favorites, and local preference storage unchanged.
 - Backup: `backup/solvio-before-heart-size-refine-2026-12-22`.
+
+
+## 2026-12-22 — Restore vivid format icons
+- Added distinct colored fills and matching line accents to document icons by target format.
+- Applied matching color treatment to document icons in favorites.
+- Kept compact dimensions, SVG hearts, grouping, drag-and-drop and local storage unchanged.
