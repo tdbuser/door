@@ -57,3 +57,12 @@ PDF → DOC/JPG/EXCEL; EXCEL → PDF/JPG/DOC; JPG → PDF/DOC/EXCEL; DOC → PDF
 - Выбор направления и upload/drop сценарий сохранены.
 - Резервная ветка до изменений: `backup/solvio-before-color-grouping-2026-12-22`.
 - Следующий шаг: проверить опубликованную страницу и при необходимости уточнить порядок групп/цвета по замечаниям владельца. Backend конвертации всё ещё отсутствует.
+
+
+## Обновление 2026-12-22 — порядок по востребованности
+- Порядок групп: PDF → Word → JPG → Excel → PowerPoint → Other image formats (Image/PNG/HEIC) → RTF.
+- Приоритетные операции внутри групп: PDF→DOC/JPG/XLS/PPT/TXT; Word→PDF/JPG; JPG→PDF/DOC; Excel→PDF/DOC/JPG; PPT→PDF/JPG.
+- Остальные изображения и RTF размещены ниже основных групп.
+- Порядок основан на экспертной оценке, а не на накопленной статистике кликов.
+- Резервная ветка: `backup/solvio-before-priority-order-2026-12-22`.
+- Проверить визуальный порядок на опубликованной GitHub Pages после завершения workflow.
