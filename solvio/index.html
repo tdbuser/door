@@ -66,25 +66,29 @@ main{width:min(1210px,92%);margin:0 auto;padding:38px 0 66px}.intro{margin:0 aut
 .tool-group.drop-before{border-top:3px solid #777;padding-top:8px}
 @media(max-width:760px){.favorite-section{padding:13px}.favorite-list{gap:7px}.favorite-item{font-size:10px}}
  
-/* Square colorful converter tiles and heart-based favorites */
-.tool-card{aspect-ratio:1/1;min-height:0;padding:18px;justify-content:space-between;border-radius:15px}
-.tool-card .doc-icon{width:48px;height:58px;transform:scale(1.02);transform-origin:top left}
-.tool-card .doc-tag{font-size:9px;padding:3px 5px}
-.tool-card strong{font-size:15px;max-width:100%;padding-right:2px}
-.favorite-heart{position:absolute;right:12px;top:11px;width:31px;height:31px;border:1px solid #e7e7eb;border-radius:50%;background:#fff;color:#b9b9c1;display:grid;place-items:center;font:700 20px/1 Arial;cursor:pointer;z-index:3;transition:transform .15s,color .15s,background .15s}
-.favorite-heart:hover{transform:scale(1.08);border-color:#efb8bd}
-.favorite-heart.active{color:#e52336;background:#fff1f2;border-color:#f1c3c8}
-.favorite-item{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;width:116px;height:116px;min-width:116px;padding:13px;border:1px solid #e8e8ee;border-radius:13px;background:#fff;color:#24242a;text-align:left;cursor:grab;box-shadow:0 3px 12px #17171708}
+/* Refined compact square tiles and clean SVG hearts */
+.tool-grid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:12px}
+.tool-card{aspect-ratio:1/1;min-height:0;padding:11px;gap:7px;justify-content:space-between;border-radius:11px}
+.tool-card .doc-icon{width:34px;height:41px;transform:none;transform-origin:top left}
+.tool-card .doc-icon:after{left:5px;top:15px;width:16px}
+.tool-card .doc-tag{font-size:7px;padding:2px 4px;right:-7px}
+.tool-card strong{font-size:11px;line-height:1.15;max-width:100%;padding:0;overflow-wrap:anywhere}
+.tool-card{padding-right:30px}
+.favorite-heart{position:absolute;right:6px;top:6px;width:19px;height:19px;padding:0;border:0;border-radius:0;background:transparent;color:#a8a8b1;display:grid;place-items:center;cursor:pointer;z-index:3;transition:transform .15s,color .15s}
+.favorite-heart:hover{transform:scale(1.12);border:0;background:transparent}
+.favorite-heart.active{color:#e52336;background:transparent}
+.favorite-heart svg,.favorite-remove svg{width:100%;height:100%;display:block;overflow:visible}
+.favorite-item{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;width:72px;height:72px;min-width:72px;padding:8px;border:1px solid #e8e8ee;border-radius:9px;background:#fff;color:#24242a;text-align:left;cursor:grab;box-shadow:0 2px 7px #17171708}
 .favorite-item:hover{border-color:#c9c9d1;transform:translateY(-1px)}
-.favorite-item .favorite-icon{width:43px;height:51px;position:relative;border:1.5px solid #d2d3da;border-radius:4px 8px 4px 4px;background:#fff}
-.favorite-item .favorite-icon:before{content:"";position:absolute;right:-1px;top:-1px;width:12px;height:12px;background:#f5f5f8;border-left:1.5px solid #d2d3da;border-bottom:1.5px solid #d2d3da;clip-path:polygon(0 0,100% 100%,0 100%)}
-.favorite-item .favorite-icon:after{content:"";position:absolute;left:7px;top:20px;width:21px;height:1px;background:#d7d7dc;box-shadow:0 6px 0 #d7d7dc,0 12px 0 #d7d7dc}
-.favorite-item .favorite-icon b{position:absolute;right:-8px;bottom:3px;padding:3px 5px;border:1px solid;border-radius:4px;font:800 9px Manrope}
-.favorite-item .favorite-label{font:800 11px/1.2 Manrope;padding-right:20px;overflow-wrap:anywhere}
-.favorite-item .favorite-remove{position:absolute;right:8px;top:7px;border:0;background:transparent;color:#e52336;font:700 18px/1 Arial;cursor:pointer;padding:3px}
+.favorite-item .favorite-icon{width:27px;height:32px;position:relative;border:1px solid #d2d3da;border-radius:3px 5px 3px 3px;background:#fff}
+.favorite-item .favorite-icon:before{content:"";position:absolute;right:-1px;top:-1px;width:8px;height:8px;background:#f5f5f8;border-left:1px solid #d2d3da;border-bottom:1px solid #d2d3da;clip-path:polygon(0 0,100% 100%,0 100%)}
+.favorite-item .favorite-icon:after{content:"";position:absolute;left:4px;top:13px;width:14px;height:1px;background:#d7d7dc;box-shadow:0 4px 0 #d7d7dc,0 8px 0 #d7d7dc}
+.favorite-item .favorite-icon b{position:absolute;right:-6px;bottom:2px;padding:2px 3px;border:1px solid;border-radius:3px;font:800 6px Manrope}
+.favorite-item .favorite-label{font:800 8px/1.1 Manrope;padding-right:12px;overflow-wrap:anywhere}
+.favorite-item .favorite-remove{position:absolute;right:5px;top:5px;width:13px;height:13px;padding:0;border:0;background:transparent;color:#e52336;cursor:pointer}
 .favorite-empty{width:100%;padding:12px 0}
-.favorite-list{align-items:flex-start}
-@media(max-width:760px){.tool-card{aspect-ratio:1/1;min-height:0;padding:14px}.tool-card strong{font-size:13px}.favorite-item{width:105px;height:105px;min-width:105px}}
+.favorite-list{align-items:flex-start;gap:7px}
+@media(max-width:760px){.tool-grid{grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px}.tool-card{aspect-ratio:1/1;min-height:0;padding:9px}.tool-card strong{font-size:10px}.favorite-item{width:68px;height:68px;min-width:68px}}
 </style>
 </head>
 <body>
@@ -95,7 +99,7 @@ main{width:min(1210px,92%);margin:0 auto;padding:38px 0 66px}.intro{margin:0 aut
 <main>
 <section class="intro"><div class="eyebrow">SOLVIO · WEB TOOLS</div><h1>Инструменты для документов</h1><p>Выберите нужное преобразование — загрузка файла появится после выбора.</p></section>
 <section id="tools">
-<div class="toolbar"><h2>Конвертеры файлов</h2><div style="display:flex;align-items:center;gap:10px"><span class="tool-count" id="toolCount">23 инструмента</span><button class="sort-reset" id="resetOrder" type="button">Сбросить порядок</button></div></div><section class="favorite-section" id="favoriteSection"><div class="favorite-head"><div><h3>★ Избранное</h3><p>Добавляйте звёздочкой и перетаскивайте в нужном порядке</p></div><span class="tool-count" id="favoriteCount">0</span></div><div class="favorite-list" id="favoriteList"><div class="favorite-empty">Нажмите ★ на карточке, чтобы добавить сюда.</div></div><p class="drag-hint">Перетаскивайте карточки внутри группы, заголовки групп и элементы избранного. Порядок сохраняется в этом браузере.</p></section>
+<div class="toolbar"><h2>Конвертеры файлов</h2><div style="display:flex;align-items:center;gap:10px"><span class="tool-count" id="toolCount">23 инструмента</span><button class="sort-reset" id="resetOrder" type="button">Сбросить порядок</button></div></div><section class="favorite-section" id="favoriteSection"><div class="favorite-head"><div><h3>Избранное</h3><p>Добавляйте сердечком и перетаскивайте в нужном порядке</p></div><span class="tool-count" id="favoriteCount">0</span></div><div class="favorite-list" id="favoriteList"><div class="favorite-empty">Нажмите сердечко на карточке, чтобы добавить её сюда.</div></div><p class="drag-hint">Перетаскивайте карточки внутри группы, заголовки групп и элементы избранного. Порядок сохраняется в этом браузере.</p></section>
 <section class="tool-group" data-group="PDF"><div class="group-heading"><div><h3>PDF documents</h3><p>Самые востребованные операции с PDF</p></div><span>5 инструмента</span></div><div class="tool-grid"><button class="tool-card" data-from="PDF" data-to="DOC" data-ext=".pdf"><span class="doc-icon"><span class="doc-tag tag-doc">DOC</span></span><strong>PDF to DOC</strong></button>
 <button class="tool-card" data-from="PDF" data-to="JPG" data-ext=".pdf"><span class="doc-icon"><span class="doc-tag tag-jpg">JPG</span></span><strong>PDF to JPG</strong></button>
 <button class="tool-card" data-from="PDF" data-to="XLS" data-ext=".pdf"><span class="doc-icon"><span class="doc-tag tag-xls">XLS</span></span><strong>PDF to XLS</strong></button>
@@ -147,7 +151,7 @@ function createFavoriteItem(id){
  const icon=document.createElement('span');icon.className='favorite-icon';
  const tag=document.createElement('b');const target=card.dataset.to;tag.textContent=target;tag.className=badgeColors[target]||'';icon.appendChild(tag);
  const label=document.createElement('span');label.className='favorite-label';label.textContent=card.querySelector('strong').textContent;
- const remove=document.createElement('button');remove.type='button';remove.className='favorite-remove';remove.textContent='♥';remove.title='Убрать из избранного';remove.setAttribute('aria-label','Убрать '+label.textContent+' из избранного');
+ const remove=document.createElement('button');remove.type='button';remove.className='favorite-remove';remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.2-10.2-10.1C.2 6.4 2.8 2.8 6.5 2.8c2.2 0 4.1 1.2 5.5 3.1 1.4-1.9 3.3-3.1 5.5-3.1 3.7 0 6.3 3.6 4.7 8.1C20.5 15.8 12 21 12 21z" fill="currentColor"/></svg>';remove.title='Убрать из избранного';remove.setAttribute('aria-label','Убрать '+label.textContent+' из избранного');
  remove.addEventListener('click',e=>{e.stopPropagation();item.remove();renderFavorites();updateHearts();savePrefs()});
  item.append(icon,label,remove);
  item.addEventListener('click',()=>{chooseTool(card);card.scrollIntoView({behavior:'smooth',block:'center'})});
@@ -157,12 +161,12 @@ function createFavoriteItem(id){
  return item;
 }
 function renderFavorites(){favoriteList.innerHTML='';const ids=favoriteIds();document.getElementById('favoriteCount').textContent=ids.length;if(!ids.length){favoriteList.innerHTML='<div class="favorite-empty">Нажмите сердечко на карточке, чтобы добавить её сюда.</div>';return}ids.forEach(id=>{const item=createFavoriteItem(id);if(item)favoriteList.appendChild(item)})}
-function updateHearts(){cards.forEach(card=>{const heart=card.querySelector('.favorite-heart');if(!heart)return;const active=favoriteIds().includes(toolId(card));heart.classList.toggle('active',active);heart.textContent=active?'♥':'♡';heart.setAttribute('aria-label',active?'Убрать из избранного':'Добавить в избранное')})}
+function updateHearts(){cards.forEach(card=>{const heart=card.querySelector('.favorite-heart');if(!heart)return;const active=favoriteIds().includes(toolId(card));heart.classList.toggle('active',active);heart.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.2-10.2-10.1C.2 6.4 2.8 2.8 6.5 2.8c2.2 0 4.1 1.2 5.5 3.1 1.4-1.9 3.3-3.1 5.5-3.1 3.7 0 6.3 3.6 4.7 8.1C20.5 15.8 12 21 12 21z" fill="'+(active?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';heart.setAttribute('aria-label',active?'Убрать из избранного':'Добавить в избранное')})}
 function toggleFavorite(card){const id=toolId(card),ids=favoriteIds(),index=ids.indexOf(id);if(index>=0)ids.splice(index,1);else ids.push(id);favoriteList.innerHTML='';ids.forEach(x=>{const item=createFavoriteItem(x);if(item)favoriteList.appendChild(item)});renderFavorites();updateHearts();savePrefs()}
 function restorePrefs(){const p=readPrefs();if(Array.isArray(p.groups)){const parent=document.querySelector('#tools');p.groups.forEach(id=>{const g=groups.find(x=>x.dataset.group===id);if(g)parent.insertBefore(g,document.getElementById('selectedPanel'))})}if(p.cards&&typeof p.cards==='object'){Object.entries(p.cards).forEach(([id,order])=>{const g=groups.find(x=>x.dataset.group===id);if(!g||!Array.isArray(order))return;const grid=g.querySelector('.tool-grid');order.forEach(tid=>{const c=findCard(tid);if(c&&c.closest('.tool-group')===g)grid.appendChild(c)})})}if(Array.isArray(p.favorites)){favoriteList.innerHTML='';p.favorites.forEach(id=>{const item=createFavoriteItem(id);if(item)favoriteList.appendChild(item)})}renderFavorites();updateHearts()}
 cards.forEach(card=>{
  card.addEventListener('click',()=>chooseTool(card));card.draggable=true;
- const heart=document.createElement('span');heart.className='favorite-heart';heart.setAttribute('role','button');heart.setAttribute('tabindex','0');heart.textContent='♡';heart.title='Добавить в избранное';
+ const heart=document.createElement('span');heart.className='favorite-heart';heart.setAttribute('role','button');heart.setAttribute('tabindex','0');heart.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.2-10.2-10.1C.2 6.4 2.8 2.8 6.5 2.8c2.2 0 4.1 1.2 5.5 3.1 1.4-1.9 3.3-3.1 5.5-3.1 3.7 0 6.3 3.6 4.7 8.1C20.5 15.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';heart.title='Добавить в избранное';
  heart.addEventListener('click',e=>{e.stopPropagation();toggleFavorite(card)});
  heart.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();toggleFavorite(card)}});
  card.appendChild(heart);
