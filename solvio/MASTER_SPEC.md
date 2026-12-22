@@ -83,3 +83,14 @@
 - Не окрашивать всю карточку ярким цветом: белая карточка остаётся белой, цвет применяется к компактному бейджу целевого формата.
 - Сгруппировать карточки по исходному типу: Word, Excel, PowerPoint, Images (Image/PNG/JPG/HEIC), PDF, RTF.
 - Добавить Excel → DOC. Общее количество направлений — 23.
+
+
+## Дополнение — 2026-12-22: приоритет групп и операций
+- Порядок секций на главной: PDF → Word → JPG → Excel → PowerPoint → Other image formats (Image/PNG/HEIC) → RTF.
+- В PDF сначала PDF→DOC, PDF→JPG, PDF→XLS, PDF→PPT, PDF→TXT.
+- В Word сначала Word→PDF, затем Word→JPG.
+- В JPG сначала JPG→PDF, затем JPG→DOC.
+- В Excel сначала Excel→PDF, затем Excel→DOC, затем Excel→JPG.
+- PowerPoint: PPT→PDF, затем PPT→JPG.
+- В остальных изображениях сначала универсальные Image→PDF/DOC/TXT, затем PNG и HEIC.
+- Порядок отражает начальную оценку частоты и полезности, а не подтверждённую аналитику использования.
