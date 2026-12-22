@@ -57,3 +57,11 @@
 - В избранном показываются иконка документа, цветной форматный бейдж и название операции.
 - Звёздочки заменены контурными/красными сердечками.
 - Добавлено удаление из избранного красным сердцем непосредственно на плитке.
+
+
+## 2026-12-22 — Refined hearts and compact tiles
+- Replaced typographic heart glyphs with crisp inline SVG heart icons.
+- Removed circular border/background around favorite controls.
+- Reduced converter tile grid and favorite tiles substantially while preserving square proportions and core interactions.
+- Kept drag sorting, favorites, and local preference storage unchanged.
+- Backup: `backup/solvio-before-heart-size-refine-2026-12-22`.
