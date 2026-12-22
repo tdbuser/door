@@ -1,34 +1,142 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#12382b"><meta name="description" content="SOLVIO — бесплатные цифровые инструменты для повседневных задач"><title>SOLVIO — решайте задачи проще</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="SOLVIO — конвертер документов и изображений">
+<title>SOLVIO — Конвертер файлов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--g:#12382b;--g2:#1b4b39;--gold:#d9ad43;--ink:#18241e;--muted:#748078;--paper:#f5f6f1;--line:#e5e9e2}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:1024px;background:var(--paper);color:var(--ink);font:14px "DM Sans",Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:var(--g);color:#eef5ef;padding:27px 18px 20px;display:flex;flex-direction:column;z-index:5}.brand{display:flex;align-items:center;gap:11px;padding:0 10px 34px}.mark{width:39px;height:39px;border-radius:13px;background:linear-gradient(145deg,#f4d77f,#c9952e);display:grid;place-items:center;color:#173327;font-size:22px;font-weight:900}.brandname{font:800 21px Manrope;letter-spacing:.06em}.brandsub{font-size:9px;color:#a8c0b2;letter-spacing:.18em;margin-top:2px}.navlabel{font-size:10px;font-weight:800;letter-spacing:.15em;color:#8eaa9a;padding:0 12px 10px;text-transform:uppercase}.nav{display:grid;gap:5px}.nav a{display:flex;align-items:center;gap:13px;padding:12px;border-radius:11px;color:#c8d8ce;text-decoration:none;font-weight:600}.nav a:hover,.nav a.active{background:#ffffff14;color:#fff}.nav a.active{box-shadow:inset 3px 0 var(--gold)}.ni{width:22px;text-align:center;font-size:17px}.sidebottom{margin-top:auto}.freecard{border:1px solid #ffffff20;background:#ffffff0d;border-radius:15px;padding:15px;margin:15px 2px}.freecard strong{display:block;color:#f4d77f;font-size:13px;margin-bottom:6px}.freecard p{font-size:11px;line-height:1.55;color:#b8ccbf;margin:0 0 12px}.freecard button{width:100%;border:0;border-radius:9px;background:#e8c15f;color:#173327;font-weight:800;padding:10px}.profile{display:flex;align-items:center;gap:10px;padding:16px 9px 0;border-top:1px solid #ffffff20}.avatar{width:34px;height:34px;border-radius:50%;background:#315c47;display:grid;place-items:center;color:#f2d27b;font-weight:800}.profile small{display:block;color:#9db6a7;font-size:10px;margin-top:2px}.main{margin-left:250px;min-height:100vh}.topbar{height:76px;background:#ffffffdf;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 46px;position:sticky;top:0;z-index:4}.crumb{color:var(--muted);font-size:12px}.crumb b{color:var(--ink)}.topactions{display:flex;align-items:center;gap:13px}.topactions a{color:#59675e;text-decoration:none;font-weight:600}.lang{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;color:#425047;font-weight:700}.content{max-width:1450px;margin:auto;padding:34px 46px 60px}.welcome{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;color:#8b987f}.welcome h1{font:800 27px Manrope;margin:7px 0 4px;letter-spacing:-.04em}.welcome p{margin:0;color:var(--muted);font-size:13px}.datechip{background:#fff;border:1px solid var(--line);padding:10px 14px;border-radius:10px;color:#657168;font-size:12px}.hero{position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(112deg,#12382b,#1a4b38 60%,#286348);padding:37px 40px 32px;color:#fff;box-shadow:0 18px 38px #163d2b20}.hero:before{content:"";position:absolute;width:390px;height:390px;border:1px solid #ffffff18;border-radius:50%;right:-95px;top:-215px;box-shadow:0 0 0 38px #ffffff08,0 0 0 78px #ffffff05}.hero:after{content:"✳";position:absolute;right:105px;top:28px;font-size:115px;color:#f3d47720}.heroin{position:relative;z-index:1;max-width:740px}.herotag{color:#f2d783;font-size:10px;font-weight:800;letter-spacing:.14em}.hero h2{font:800 34px/1.2 Manrope;letter-spacing:-.04em;margin:13px 0 9px}.hero p{color:#c7d9cd;font-size:13px;margin:0 0 22px}.searchbox{height:58px;max-width:730px;background:#fff;border-radius:12px;display:flex;align-items:center;padding:6px 7px 6px 17px;box-shadow:0 8px 25px #071b1240}.searchbox .glass{font-size:20px;color:#839087;margin-right:11px}.searchbox input{flex:1;min-width:0;border:0;outline:0;color:#24342b;font-size:13px}.searchbox input::placeholder{color:#9aa59d}.searchbox button{border:0;border-radius:9px;background:var(--gold);color:#183427;font-weight:800;padding:13px 21px}.hints{display:flex;gap:8px;align-items:center;margin-top:13px;color:#a8c3b2;font-size:10px}.hint{border:1px solid #ffffff25;border-radius:20px;padding:5px 9px;color:#dce8df;background:#ffffff0a}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0 30px}.stat{display:flex;align-items:center;gap:13px;padding:15px 17px;background:#fff;border:1px solid var(--line);border-radius:13px}.staticon{width:38px;height:38px;border-radius:11px;background:#f4f0e3;display:grid;place-items:center;color:#9a7628;font-size:18px}.stat strong{display:block;font-size:13px}.stat span{display:block;color:var(--muted);font-size:10px;margin-top:3px}.sectionhead{display:flex;align-items:end;justify-content:space-between;margin:0 0 14px}.sectionhead h3{font:800 18px Manrope;margin:0;letter-spacing:-.025em}.sectionhead p{color:var(--muted);font-size:11px;margin:5px 0 0}.viewall{border:0;background:none;color:#52745d;font-size:11px;font-weight:800;padding:8px}.catgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:30px}.category{display:flex;align-items:center;gap:13px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:16px 15px;min-height:82px;transition:.18s}.category:hover,.category.selected{border-color:#b8c9b9;box-shadow:0 8px 20px #183a2810;transform:translateY(-2px)}.category.selected{background:#f1f6ef}.caticon{width:43px;height:43px;flex:0 0 43px;border-radius:12px;background:#edf3ed;display:grid;place-items:center;font-size:19px}.category:nth-child(2) .caticon{background:#f7f0df}.category:nth-child(3) .caticon{background:#edf0f8}.category:nth-child(4) .caticon{background:#f7ece8}.category:nth-child(5) .caticon{background:#edf3f5}.category:nth-child(6) .caticon{background:#f4eef8}.category:nth-child(7) .caticon{background:#f7f2e8}.category:nth-child(8) .caticon{background:#edf4ee}.category strong{display:block;font-size:12px}.category small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.toolsgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.tool{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;min-height:155px;transition:.18s;cursor:pointer}.tool:hover{transform:translateY(-3px);box-shadow:0 16px 45px #1a302414;border-color:#d3ded3}.tooltop{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.toolicon{width:37px;height:37px;border-radius:11px;background:#edf3ed;display:grid;place-items:center;font-size:17px}.tag{font-size:9px;color:#63806a;background:#edf5ec;padding:5px 7px;border-radius:20px;font-weight:800}.tool h4{margin:0 0 5px;font-size:13px}.tool p{margin:0;color:var(--muted);font-size:10px;line-height:1.5}.arrow{position:absolute;right:16px;bottom:15px;color:#a0aca3}.tool[hidden]{display:none!important}.bottomgrid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-top:30px}.daily{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px}.dailylabel{color:#9a792f;font-size:10px;font-weight:800;letter-spacing:.13em}.daily h3{font:800 17px Manrope;margin:7px 0 5px}.daily p{margin:0;color:var(--muted);font-size:11px}.daily button{margin-top:13px;background:var(--g);color:#fff;border:0;border-radius:8px;padding:9px 13px;font-size:10px;font-weight:800}.dailyart{width:92px;height:92px;flex:0 0 92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f8e9bd,#e6cb7e 58%,#d7ae4e);display:grid;place-items:center;font-size:39px;color:#3a4b30}.support{border-radius:16px;padding:20px 22px;background:#f0ead9;border:1px solid #e7ddc3;display:flex;flex-direction:column;justify-content:center}.supporttop{color:#8a6a2b;font-size:10px;font-weight:800;letter-spacing:.1em}.support h3{font:800 17px Manrope;margin:9px 0 6px;color:#2a342b}.support p{margin:0;color:#72776b;font-size:11px;line-height:1.55}.support button{align-self:flex-start;margin-top:13px;border:1px solid #cbb77e;background:#fff9e9;color:#6c5522;border-radius:8px;padding:9px 13px;font-size:10px;font-weight:800}.footer{border-top:1px solid var(--line);margin-top:34px;padding-top:18px;display:flex;justify-content:space-between;color:#89948c;font-size:10px}.toast{position:fixed;bottom:25px;right:28px;background:#173d2d;color:#fff;padding:13px 18px;border-radius:11px;box-shadow:0 12px 35px #0003;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:10}.toast.show{opacity:1;transform:translateY(0)}
-</style></head><body>
-<aside class="sidebar"><div class="brand"><div class="mark">S</div><div><div class="brandname">SOLVIO</div><div class="brandsub">EVERYDAY DIGITAL</div></div></div>
-<div class="navlabel">Рабочее пространство</div><nav class="nav"><a class="active" href="#home"><span class="ni">⌂</span>Главная</a><a href="#categories"><span class="ni">▦</span>Все инструменты</a><a href="#popular"><span class="ni">✦</span>Популярное</a><a href="#daily"><span class="ni">◷</span>Инструмент дня</a></nav>
-<div class="navlabel" style="margin-top:27px">Направления</div><nav class="nav"><a href="#categories" data-filter="ai"><span class="ni">✧</span>AI-помощник</a><a href="#categories" data-filter="study"><span class="ni">▤</span>Учёба</a><a href="#categories" data-filter="work"><span class="ni">▣</span>Работа и документы</a><a href="#categories" data-filter="money"><span class="ni">◈</span>Финансы</a><a href="#categories" data-filter="life"><span class="ni">♡</span>Повседневная жизнь</a><a href="#categories" data-filter="media"><span class="ni">▧</span>Фото и медиа</a></nav>
-<div class="sidebottom"><div class="freecard"><strong>Доступно каждому</strong><p>Полезные инструменты без обязательной оплаты и регистрации.</p><button id="supportSide">Поддержать проект</button></div><div class="profile"><div class="avatar">G</div><div><b>Гостевой режим</b><small>Регистрация не нужна</small></div></div></div></aside>
-<main class="main" id="home"><header class="topbar"><div class="crumb">SOLVIO <span style="color:#b4bdb6">/</span> <b>Главная</b></div><div class="topactions"><a href="#about">Как это работает</a><select class="lang" id="language"><option value="ru">RU · Русский</option><option value="uz">UZ · O‘zbekcha</option><option value="en">EN · English</option></select></div></header>
-<div class="content"><div class="welcome"><div><div class="eyebrow">ВАШЕ ЦИФРОВОЕ ПРОСТРАНСТВО</div><h1>Добро пожаловать в SOLVIO</h1><p>Всё необходимое, чтобы решать повседневные задачи проще.</p></div><div class="datechip">✦ &nbsp; Бесплатно для каждого</div></div>
-<section class="hero"><div class="heroin"><div class="herotag">✦ YOUR EVERYDAY DIGITAL HELPER</div><h2>Какую задачу Вы хотите решить?</h2><p>Опишите, что Вам нужно. Мы поможем найти подходящий инструмент.</p><div class="searchbox"><span class="glass">⌕</span><input id="search" type="search" placeholder="Например: сжать PDF, рассчитать кредит, перевести текст..." autocomplete="off"><button id="searchBtn">Найти решение</button></div><div class="hints"><span>Попробуйте:</span><button class="hint" data-query="PDF">PDF</button><button class="hint" data-query="калькулятор">Калькулятор</button><button class="hint" data-query="перевод">Перевод</button><button class="hint" data-query="QR">QR-код</button></div></div></section>
-<section class="stats"><div class="stat"><div class="staticon">◎</div><div><strong>Просто и понятно</strong><span>Без сложных настроек</span></div></div><div class="stat"><div class="staticon">♧</div><div><strong>Бесплатный доступ</strong><span>Без обязательной подписки</span></div></div><div class="stat"><div class="staticon">↗</div><div><strong>Для всех устройств</strong><span>Компьютер, планшет и телефон</span></div></div></section>
-<section id="categories"><div class="sectionhead"><div><h3>Выберите направление</h3><p>Инструменты для разных ситуаций и задач</p></div><button class="viewall" id="showAll">Показать все →</button></div><div class="catgrid">
-<button class="category" data-category="ai"><span class="caticon">✧</span><span><strong>AI-помощник</strong><small>Тексты, идеи, ответы</small></span></button><button class="category" data-category="study"><span class="caticon">▤</span><span><strong>Учёба и знания</strong><small>Задачи, тесты, языки</small></span></button><button class="category" data-category="work"><span class="caticon">▣</span><span><strong>Работа и документы</strong><small>PDF, резюме, файлы</small></span></button><button class="category" data-category="money"><span class="caticon">◈</span><span><strong>Финансы</strong><small>Расчёты и бюджет</small></span></button><button class="category" data-category="life"><span class="caticon">♡</span><span><strong>Повседневная жизнь</strong><small>Планы и полезные мелочи</small></span></button><button class="category" data-category="media"><span class="caticon">▧</span><span><strong>Фото и медиа</strong><small>Изображения и видео</small></span></button><button class="category" data-category="local"><span class="caticon">⌖</span><span><strong>Сервисы страны</strong><small>Валюта, погода, справка</small></span></button><button class="category" data-category="dev"><span class="caticon">⌘</span><span><strong>Для разработчиков</strong><small>Код и веб-инструменты</small></span></button></div></section>
-<section id="popular"><div class="sectionhead"><div><h3>Популярные инструменты</h3><p id="resultsLabel">Быстрый доступ к полезным решениям</p></div><button class="viewall" id="clearFilter">Сбросить фильтр ×</button></div><div class="toolsgrid" id="tools">
-<article class="tool" data-cat="work" data-words="pdf сжать уменьшить размер документ файл"><div class="tooltop"><span class="toolicon">▤</span><span class="tag">ФАЙЛЫ</span></div><h4>Сжать PDF</h4><p>Уменьшите размер документа для отправки и хранения.</p><span class="arrow">↗</span></article>
-<article class="tool" data-cat="money" data-words="калькулятор проценты расчет числа"><div class="tooltop"><span class="toolicon">＋</span><span class="tag">РАСЧЁТЫ</span></div><h4>Универсальный калькулятор</h4><p>Быстрые вычисления и проценты без лишних действий.</p><span class="arrow">↗</span></article>
-<article class="tool" data-cat="life" data-words="qr код создать генератор ссылка"><div class="tooltop"><span class="toolicon">▦</span><span class="tag">ГЕНЕРАТОР</span></div><h4>Создать QR-код</h4><p>Превратите ссылку или текст в QR-код.</p><span class="arrow">↗</span></article>
-<article class="tool" data-cat="study" data-words="переводчик перевод языки текст"><div class="tooltop"><span class="toolicon">文</span><span class="tag">ЯЗЫКИ</span></div><h4>Переводчик текста</h4><p>Переводите фразы и документы между языками.</p><span class="arrow">↗</span></article>
-<article class="tool" data-cat="work" data-words="резюме cv работа создать"><div class="tooltop"><span class="toolicon">▣</span><span class="tag">КАРЬЕРА</span></div><h4>Конструктор резюме</h4><p>Подготовьте аккуратное резюме для работодателя.</p><span class="arrow">↗</span></article>
-<article class="tool" data-cat="money" data-words="валюта курс конвертер сум доллар евро"><div class="tooltop"><span class="toolicon">◈</span><span class="tag">ФИНАНСЫ</span></div><h4>Конвертер валют</h4><p>Пересчёт сумов, долларов, евро и других валют.</p><span class="arrow">↗</span></article>
-<article class="tool" data-cat="media" data-words="изображение фото сжать картинка"><div class="tooltop"><span class="toolicon">▧</span><span class="tag">ИЗОБРАЖЕНИЯ</span></div><h4>Сжать изображение</h4><p>Подготовьте фото для сайта, письма или публикации.</p><span class="arrow">↗</span></article>
-<article class="tool" data-cat="ai" data-words="ai помощник написать текст объяснить идея"><div class="tooltop"><span class="toolicon">✧</span><span class="tag">AI</span></div><h4>AI-помощник</h4><p>Помощь с идеями, объяснениями и текстами.</p><span class="arrow">↗</span></article></div></section>
-<section class="bottomgrid"><div class="daily" id="daily"><div><div class="dailylabel">✦ ИНСТРУМЕНТ ДНЯ</div><h3>Меньше рутины — больше времени</h3><p>Собирайте ежедневные задачи в одном удобном месте.</p><button id="dailyBtn">Посмотреть возможности</button></div><div class="dailyart">✧</div></div><div class="support" id="about"><div class="supporttop">♡ ДОБРОВОЛЬНАЯ ПОДДЕРЖКА</div><h3>Помогите SOLVIO расти</h3><p>Все основные инструменты задуманы бесплатными. Поддержка помогает оплачивать инфраструктуру и развивать новые возможности.</p><button id="supportMain">Узнать о поддержке →</button></div></section>
-<footer class="footer"><span>© 2026 SOLVIO · Концепция цифровой платформы</span><span>Бесплатно. Просто. Для каждого.</span></footer></div></main><div class="toast" id="toast" role="status" aria-live="polite"></div>
+:root{--bg:#f7f7f7;--surface:#fff;--ink:#171717;--muted:#737373;--line:#dedede;--soft:#f0f0f0;--dark:#191919;--radius:13px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px "DM Sans",Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.topbar{height:74px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,40px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brandmark{width:34px;height:34px;border:1.5px solid #222;border-radius:9px;display:grid;place-items:center;font:800 17px Manrope}
+.brandname{font:800 19px Manrope;letter-spacing:.07em}
+.brandnote{font-size:9px;letter-spacing:.13em;color:#888;margin-top:2px}
+.toplinks{display:flex;align-items:center;gap:26px}
+.toplinks a{color:#555;text-decoration:none;font-size:12px;font-weight:600}
+.toplinks a:hover{color:#000}
+.topbutton{border:1px solid #222;background:#fff;color:#111;padding:9px 15px;border-radius:8px;font-size:12px;font-weight:700}
+main{width:min(1180px,90%);margin:0 auto;padding:55px 0 70px}
+.intro{text-align:center;margin:0 auto 34px}
+.eyebrow{font-size:10px;letter-spacing:.2em;font-weight:800;color:#777;text-transform:uppercase}
+h1{font:800 38px/1.15 Manrope,sans-serif;letter-spacing:-.045em;margin:12px 0 10px}
+.intro p{margin:0;color:#777;font-size:14px}
+.converter{background:#fff;border:1px solid var(--line);border-radius:16px;padding:27px 30px 25px;box-shadow:0 8px 28px #00000005}
+.converter-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.converter-head h2{font:700 16px Manrope;margin:0}
+.counter{font-size:11px;color:#777}
+.dropzone{border:1.5px dashed #bdbdbd;border-radius:12px;background:#fafafa;min-height:154px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;transition:.15s}
+.dropzone.drag{background:#f0f0f0;border-color:#222}
+.upload-icon{width:39px;height:39px;border:1px solid #cfcfcf;border-radius:11px;display:grid;place-items:center;font-size:20px;color:#333;margin-bottom:10px}
+.dropzone strong{font-size:13px}
+.dropzone p{font-size:11px;color:#888;margin:6px 0 12px}
+.upload-btn{border:0;background:#191919;color:#fff;border-radius:8px;padding:10px 17px;font-size:11px;font-weight:700}
+.fileline{display:none;margin-top:13px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:11px;color:#555;max-width:100%;overflow-wrap:anywhere}
+.fileline.visible{display:block}
+.section-title{display:flex;align-items:end;justify-content:space-between;margin:36px 0 14px}
+.section-title h2{font:700 19px Manrope;margin:0}
+.section-title p{font-size:11px;color:#888;margin:5px 0 0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.format-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.format-top{display:flex;align-items:center;gap:11px;padding-bottom:15px;border-bottom:1px solid #ededed;margin-bottom:13px}
+.format-icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid #d7d7d7;border-radius:10px;font:800 11px Manrope;letter-spacing:.02em;background:#fafafa}
+.format-name{font:800 14px Manrope}
+.format-desc{font-size:10px;color:#888;margin-top:3px}
+.convert-label{font-size:9px;letter-spacing:.12em;color:#999;font-weight:800;margin:0 0 8px}
+.convert-list{display:grid;gap:7px}
+.convert-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid #e2e2e2;border-radius:8px;padding:10px 11px;color:#292929;text-align:left;font-size:11px;font-weight:600;transition:.15s}
+.convert-btn:hover,.convert-btn.selected{border-color:#222;background:#f4f4f4}
+.convert-btn .arrow{color:#888;font-size:14px}
+.convert-btn.selected .arrow{color:#111}
+.selection{display:none;margin-top:24px;background:#f4f4f4;border:1px solid #dedede;border-radius:12px;padding:17px 19px;align-items:center;justify-content:space-between;gap:15px}
+.selection.visible{display:flex}
+.selection small{display:block;color:#777;font-size:10px;margin-bottom:4px}
+.selection strong{font:700 14px Manrope}
+.selection-actions{display:flex;align-items:center;gap:9px}
+.secondary{background:#fff;border:1px solid #ccc;color:#333;border-radius:8px;padding:10px 14px;font-size:11px;font-weight:700}
+.primary{background:#191919;border:1px solid #191919;color:#fff;border-radius:8px;padding:10px 16px;font-size:11px;font-weight:700}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px}
+.info-item{background:#fff;border:1px solid var(--line);border-radius:11px;padding:15px 16px;display:flex;align-items:center;gap:11px}
+.info-icon{width:31px;height:31px;border:1px solid #ddd;border-radius:9px;display:grid;place-items:center;font-size:14px}
+.info-item strong{font-size:11px;display:block}
+.info-item span{font-size:10px;color:#888;display:block;margin-top:3px}
+.footer{border-top:1px solid var(--line);margin-top:45px;padding-top:18px;display:flex;justify-content:space-between;color:#999;font-size:10px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,12px);background:#1a1a1a;color:#fff;border-radius:8px;padding:12px 17px;font-size:11px;opacity:0;pointer-events:none;transition:.2s;z-index:10;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1050px){main{width:94%}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{padding:0 3%}}
+@media(max-width:650px){.toplinks a{display:none}main{padding-top:35px}.intro h1{font-size:30px}.converter{padding:18px}.grid{grid-template-columns:1fr}.info{grid-template-columns:1fr}.selection{align-items:flex-start;flex-direction:column}.selection-actions{width:100%}.selection-actions button{flex:1}.footer{gap:12px;flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="#" aria-label="SOLVIO главная"><span class="brandmark">S</span><span><span class="brandname">SOLVIO</span><span class="brandnote">FILE TOOLS</span></span></a>
+<nav class="toplinks"><a href="#formats">Конвертеры</a><a href="#how">Как это работает</a><button class="topbutton" id="clearTop">Сбросить</button></nav>
+</header>
+<main>
+<section class="intro"><div class="eyebrow">БЕСПЛАТНЫЕ ИНСТРУМЕНТЫ ДЛЯ ФАЙЛОВ</div><h1>Конвертер файлов</h1><p>Преобразуйте документы и изображения в нужный формат.</p></section>
+<section class="converter">
+<div class="converter-head"><h2>Загрузите файл</h2><span class="counter">PDF · EXCEL · JPG · DOC</span></div>
+<div class="dropzone" id="dropzone">
+<div class="upload-icon">↑</div><strong>Перетащите файл сюда</strong><p>или выберите файл на компьютере</p>
+<button class="upload-btn" id="chooseFile" type="button">Выбрать файл</button>
+<input id="fileInput" type="file" hidden accept=".pdf,.xls,.xlsx,.jpg,.jpeg,.png,.doc,.docx">
+</div>
+<div class="fileline" id="fileline"></div>
+<div class="selection" id="selection"><div><small>ВЫБРАННОЕ ПРЕОБРАЗОВАНИЕ</small><strong id="selectedText">PDF → DOC</strong></div><div class="selection-actions"><button class="secondary" id="cancelSelect">Отменить</button><button class="primary" id="convertBtn">Продолжить</button></div></div>
+</section>
+<section id="formats">
+<div class="section-title"><div><h2>Выберите формат конвертации</h2><p>12 направлений преобразования файлов</p></div></div>
+<div class="grid">
+<article class="format-card"><div class="format-top"><div class="format-icon">PDF</div><div><div class="format-name">Из PDF</div><div class="format-desc">Документ PDF в другой формат</div></div></div><div class="convert-label">PDF КОНВЕРТИРОВАТЬ В</div><div class="convert-list">
+<button class="convert-btn" data-from="PDF" data-to="DOC">PDF → DOC <span class="arrow">→</span></button>
+<button class="convert-btn" data-from="PDF" data-to="JPG">PDF → JPG <span class="arrow">→</span></button>
+<button class="convert-btn" data-from="PDF" data-to="EXCEL">PDF → EXCEL <span class="arrow">→</span></button>
+</div></article>
+<article class="format-card"><div class="format-top"><div class="format-icon">XLS</div><div><div class="format-name">Из Excel</div><div class="format-desc">Таблицы и электронные книги</div></div></div><div class="convert-label">EXCEL КОНВЕРТИРОВАТЬ В</div><div class="convert-list">
+<button class="convert-btn" data-from="EXCEL" data-to="PDF">EXCEL → PDF <span class="arrow">→</span></button>
+<button class="convert-btn" data-from="EXCEL" data-to="JPG">EXCEL → JPG <span class="arrow">→</span></button>
+<button class="convert-btn" data-from="EXCEL" data-to="DOC">EXCEL → DOC <span class="arrow">→</span></button>
+</div></article>
+<article class="format-card"><div class="format-top"><div class="format-icon">JPG</div><div><div class="format-name">Из JPG</div><div class="format-desc">Изображения и фотографии</div></div></div><div class="convert-label">JPG КОНВЕРТИРОВАТЬ В</div><div class="convert-list">
+<button class="convert-btn" data-from="JPG" data-to="PDF">JPG → PDF <span class="arrow">→</span></button>
+<button class="convert-btn" data-from="JPG" data-to="DOC">JPG → DOC <span class="arrow">→</span></button>
+<button class="convert-btn" data-from="JPG" data-to="EXCEL">JPG → EXCEL <span class="arrow">→</span></button>
+</div></article>
+<article class="format-card"><div class="format-top"><div class="format-icon">DOC</div><div><div class="format-name">Из DOC</div><div class="format-desc">Текстовые документы Word</div></div></div><div class="convert-label">DOC КОНВЕРТИРОВАТЬ В</div><div class="convert-list">
+<button class="convert-btn" data-from="DOC" data-to="PDF">DOC → PDF <span class="arrow">→</span></button>
+<button class="convert-btn" data-from="DOC" data-to="JPG">DOC → JPG <span class="arrow">→</span></button>
+<button class="convert-btn" data-from="DOC" data-to="EXCEL">DOC → EXCEL <span class="arrow">→</span></button>
+</div></article>
+</div>
+</section>
+<section class="info" id="how"><div class="info-item"><div class="info-icon">01</div><div><strong>Выберите формат</strong><span>Укажите, во что преобразовать файл</span></div></div><div class="info-item"><div class="info-icon">02</div><div><strong>Загрузите документ</strong><span>Выберите файл на компьютере</span></div></div><div class="info-item"><div class="info-icon">03</div><div><strong>Получите результат</strong><span>Скачайте готовый файл после конвертации</span></div></div></section>
+<footer class="footer"><span>© 2026 SOLVIO · Конвертер файлов</span><span>Просто. Чётко. Без лишнего.</span></footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-const search=document.getElementById('search'),tools=[...document.querySelectorAll('.tool')],cats=[...document.querySelectorAll('.category')],label=document.getElementById('resultsLabel'),toast=document.getElementById('toast');let active='all',timer;
-function notify(s){toast.textContent=s;toast.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('show'),2600)}
-function filter(){const q=search.value.trim().toLocaleLowerCase('ru');let n=0;tools.forEach(c=>{const t=(c.innerText+' '+c.dataset.words).toLocaleLowerCase('ru');const ok=(!q||t.includes(q))&&(active==='all'||c.dataset.cat===active);c.hidden=!ok;if(ok)n++});label.textContent=(q||active!=='all')?'Найдено карточек: '+n:'Быстрый доступ к полезным решениям'}
-function setCat(v){active=v;cats.forEach(c=>c.classList.toggle('selected',c.dataset.category===v));filter();document.getElementById('popular').scrollIntoView({behavior:'smooth',block:'start'})}
-document.getElementById('searchBtn').onclick=()=>{active='all';cats.forEach(c=>c.classList.remove('selected'));filter();document.getElementById('popular').scrollIntoView({behavior:'smooth',block:'start'})};search.addEventListener('input',filter);search.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('searchBtn').click()});document.querySelectorAll('.hint').forEach(b=>b.onclick=()=>{search.value=b.dataset.query;document.getElementById('searchBtn').click()});cats.forEach(c=>c.onclick=()=>setCat(active===c.dataset.category?'all':c.dataset.category));document.querySelectorAll('[data-filter]').forEach(a=>a.onclick=()=>setCat(a.dataset.filter));document.getElementById('showAll').onclick=()=>{active='all';search.value='';cats.forEach(c=>c.classList.remove('selected'));filter();notify('Показаны все карточки макета')};document.getElementById('clearFilter').onclick=()=>{active='all';search.value='';cats.forEach(c=>c.classList.remove('selected'));filter()};tools.forEach(c=>c.onclick=()=>notify('Демонстрационная карточка: сам инструмент будет реализован отдельно.'));['supportSide','supportMain'].forEach(id=>document.getElementById(id).onclick=()=>notify('Платёжные методы подключим после выбора провайдера.'));document.getElementById('dailyBtn').onclick=()=>notify('Раздел ежедневных инструментов появится в следующей версии.');document.getElementById('language').onchange=e=>notify('Переключатель языка показан в макете; переводы добавим позже.');filter();
-</script></body></html>
+const fileInput=document.getElementById('fileInput'),dropzone=document.getElementById('dropzone'),fileline=document.getElementById('fileline'),selection=document.getElementById('selection'),selectedText=document.getElementById('selectedText'),toast=document.getElementById('toast');
+let chosen=null,selected=null,toastTimer;
+function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2800)}
+function setFile(file){if(!file)return;chosen=file;fileline.textContent='Выбран файл: '+file.name+' · '+Math.max(1,Math.round(file.size/1024))+' КБ';fileline.classList.add('visible')}
+function reset(){selected=null;document.querySelectorAll('.convert-btn').forEach(b=>b.classList.remove('selected'));selection.classList.remove('visible')}
+document.getElementById('chooseFile').addEventListener('click',()=>fileInput.click());
+fileInput.addEventListener('change',()=>setFile(fileInput.files[0]));
+dropzone.addEventListener('dragover',e=>{e.preventDefault();dropzone.classList.add('drag')});
+dropzone.addEventListener('dragleave',()=>dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop',e=>{e.preventDefault();dropzone.classList.remove('drag');setFile(e.dataTransfer.files[0])});
+document.querySelectorAll('.convert-btn').forEach(btn=>btn.addEventListener('click',()=>{reset();selected={from:btn.dataset.from,to:btn.dataset.to};btn.classList.add('selected');selectedText.textContent=selected.from+' → '+selected.to;selection.classList.add('visible');selection.scrollIntoView({behavior:'smooth',block:'nearest'})}));
+document.getElementById('cancelSelect').addEventListener('click',reset);
+document.getElementById('convertBtn').addEventListener('click',()=>{if(!chosen){notify('Сначала выберите файл на компьютере.');document.getElementById('chooseFile').focus();return}if(!selected){notify('Выберите направление конвертации.');return}notify('Макет интерфейса: модуль реальной конвертации ещё не подключён.')});
+document.getElementById('clearTop').addEventListener('click',()=>{fileInput.value='';chosen=null;fileline.textContent='';fileline.classList.remove('visible');reset();notify('Выбор очищен.')});
+</script>
+</body>
+</html>
