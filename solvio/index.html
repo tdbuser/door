@@ -89,6 +89,31 @@ main{width:min(1210px,92%);margin:0 auto;padding:38px 0 66px}.intro{margin:0 aut
 .favorite-empty{width:100%;padding:12px 0}
 .favorite-list{align-items:flex-start;gap:7px}
 @media(max-width:760px){.tool-grid{grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px}.tool-card{aspect-ratio:1/1;min-height:0;padding:9px}.tool-card strong{font-size:10px}.favorite-item{width:68px;height:68px;min-width:68px}}
+
+/* Restore vivid format colors inside the document icons without changing layout */
+.tool-card:has(.tag-pdf) .doc-icon,.favorite-item:has(.tag-pdf) .favorite-icon{background:linear-gradient(145deg,#fff0f0,#ffdada);border-color:#e85b5b}
+.tool-card:has(.tag-jpg) .doc-icon,.favorite-item:has(.tag-jpg) .favorite-icon{background:linear-gradient(145deg,#eef3ff,#cbd9ff);border-color:#6488e8}
+.tool-card:has(.tag-doc) .doc-icon,.favorite-item:has(.tag-doc) .favorite-icon{background:linear-gradient(145deg,#e8fbff,#b9edf4);border-color:#35a9bd}
+.tool-card:has(.tag-xls) .doc-icon,.favorite-item:has(.tag-xls) .favorite-icon{background:linear-gradient(145deg,#eaffef,#c2f0ce);border-color:#48a967}
+.tool-card:has(.tag-ppt) .doc-icon,.favorite-item:has(.tag-ppt) .favorite-icon{background:linear-gradient(145deg,#fff3e9,#ffd8bd);border-color:#df8750}
+.tool-card:has(.tag-txt) .doc-icon,.favorite-item:has(.tag-txt) .favorite-icon{background:linear-gradient(145deg,#f4f4f6,#dedee5);border-color:#92939d}
+.tool-card:has(.tag-png) .doc-icon,.favorite-item:has(.tag-png) .favorite-icon{background:linear-gradient(145deg,#f6efff,#dfccff);border-color:#9a75d4}
+.tool-card .doc-icon:before,.favorite-item .favorite-icon:before{background:rgba(255,255,255,.88);border-left-color:currentColor;border-bottom-color:currentColor}
+.tool-card:has(.tag-pdf) .doc-icon:after,.favorite-item:has(.tag-pdf) .favorite-icon:after{background:#d75b5b;box-shadow:0 5px 0 #d75b5b,0 10px 0 #d75b5b}
+.tool-card:has(.tag-jpg) .doc-icon:after,.favorite-item:has(.tag-jpg) .favorite-icon:after{background:#6488d8;box-shadow:0 5px 0 #6488d8,0 10px 0 #6488d8}
+.tool-card:has(.tag-doc) .doc-icon:after,.favorite-item:has(.tag-doc) .favorite-icon:after{background:#2999aa;box-shadow:0 5px 0 #2999aa,0 10px 0 #2999aa}
+.tool-card:has(.tag-xls) .doc-icon:after,.favorite-item:has(.tag-xls) .favorite-icon:after{background:#39945a;box-shadow:0 5px 0 #39945a,0 10px 0 #39945a}
+.tool-card:has(.tag-ppt) .doc-icon:after,.favorite-item:has(.tag-ppt) .favorite-icon:after{background:#c97642;box-shadow:0 5px 0 #c97642,0 10px 0 #c97642}
+.tool-card:has(.tag-txt) .doc-icon:after,.favorite-item:has(.tag-txt) .favorite-icon:after{background:#777984;box-shadow:0 5px 0 #777984,0 10px 0 #777984}
+.tool-card:has(.tag-png) .doc-icon:after,.favorite-item:has(.tag-png) .favorite-icon:after{background:#8662bd;box-shadow:0 5px 0 #8662bd,0 10px 0 #8662bd}
+.tool-card{border-color:#e7e7ed}
+.tool-card:has(.tag-pdf):hover{border-color:#e99a9a}
+.tool-card:has(.tag-jpg):hover{border-color:#9db3f0}
+.tool-card:has(.tag-doc):hover{border-color:#8bd4df}
+.tool-card:has(.tag-xls):hover{border-color:#9bd5aa}
+.tool-card:has(.tag-ppt):hover{border-color:#e8b18e}
+.tool-card:has(.tag-png):hover{border-color:#c4a9ec}
+
 </style>
 </head>
 <body>
