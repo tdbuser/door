@@ -15,6 +15,20 @@
 main{width:min(1210px,92%);margin:0 auto;padding:38px 0 66px}.intro{margin:0 auto 27px;text-align:center}.eyebrow{font-size:10px;letter-spacing:.19em;font-weight:800;color:#85858d;text-transform:uppercase}.intro h1{font:800 32px/1.15 Manrope;margin:10px 0 8px;letter-spacing:-.035em}.intro p{font-size:13px;color:#777985;margin:0}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 17px}.toolbar h2{font:800 17px Manrope;margin:0}.tool-count{font-size:11px;color:#85858d}
 .tool-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}
+.tool-group{margin:0 0 28px}
+.group-heading{display:flex;align-items:center;justify-content:space-between;margin:0 2px 12px;padding-bottom:9px;border-bottom:1px solid #e7e7ed}
+.group-heading h3{font:800 15px Manrope;margin:0;color:#27272d}
+.group-heading p{font-size:10px;color:#85858d;margin:4px 0 0}
+.group-heading>span{font-size:10px;color:#888;background:#fff;border:1px solid #e9e9ef;border-radius:20px;padding:5px 9px}
+.doc-icon{border-color:#d5d6dc;background:#fff}
+.doc-tag{border-width:1px;border-style:solid}
+.tag-pdf{background:#fbe7e7;border-color:#edb8b8;color:#bd3333}
+.tag-jpg{background:#e8ecfb;border-color:#c5cdef;color:#354c91}
+.tag-doc{background:#e2f5f8;border-color:#a9dfe7;color:#16889a}
+.tag-xls{background:#e6f3e9;border-color:#b8d9c1;color:#2d8650}
+.tag-ppt{background:#f9ece5;border-color:#edc6b0;color:#b45d35}
+.tag-txt{background:#eeeeef;border-color:#d4d4d7;color:#606068}
+.tag-png{background:#f0ebfa;border-color:#d4c7ee;color:#7655a6}
 .tool-card{min-height:134px;background:var(--paper);border:1px solid #f0f0f3;border-radius:15px;padding:17px 18px 15px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;box-shadow:0 3px 16px #17171705;transition:transform .15s,border-color .15s,box-shadow .15s;color:var(--ink)}
 .tool-card:hover{transform:translateY(-2px);border-color:#d2d2d8;box-shadow:0 7px 20px #1717170b}.tool-card.selected{border:1.5px solid #242424;background:#fff}
 .doc-icon{width:35px;height:43px;position:relative;border:1.5px solid #cfd0d5;border-radius:4px 7px 4px 4px;background:linear-gradient(135deg,#fff 0%,#fafafa 100%);display:block}
@@ -43,31 +57,30 @@ main{width:min(1210px,92%);margin:0 auto;padding:38px 0 66px}.intro{margin:0 aut
 <main>
 <section class="intro"><div class="eyebrow">SOLVIO · WEB TOOLS</div><h1>Инструменты для документов</h1><p>Выберите нужное преобразование — загрузка файла появится после выбора.</p></section>
 <section id="tools">
-<div class="toolbar"><h2>Конвертеры файлов</h2><span class="tool-count" id="toolCount">21 инструмент</span></div>
-<div class="tool-grid" id="toolGrid">
-<button class="tool-card" data-from="Word" data-to="PDF" data-ext=".doc,.docx"><span class="doc-icon"><span class="doc-tag">PDF</span></span><strong>Word to PDF</strong></button>
-<button class="tool-card" data-from="Word" data-to="JPG" data-ext=".doc,.docx"><span class="doc-icon"><span class="doc-tag">JPG</span></span><strong>Word to JPG</strong></button>
-<button class="tool-card" data-from="Excel" data-to="PDF" data-ext=".xls,.xlsx"><span class="doc-icon"><span class="doc-tag">PDF</span></span><strong>Excel to PDF</strong></button>
-<button class="tool-card" data-from="Excel" data-to="JPG" data-ext=".xls,.xlsx"><span class="doc-icon"><span class="doc-tag">JPG</span></span><strong>Excel to JPG</strong></button>
-<button class="tool-card" data-from="PPT" data-to="PDF" data-ext=".ppt,.pptx"><span class="doc-icon"><span class="doc-tag">PDF</span></span><strong>PPT to PDF</strong></button>
-<button class="tool-card" data-from="PPT" data-to="JPG" data-ext=".ppt,.pptx"><span class="doc-icon"><span class="doc-tag">JPG</span></span><strong>PPT to JPG</strong></button>
-<button class="tool-card" data-from="Image" data-to="PDF" data-ext="image/*"><span class="doc-icon"><span class="doc-tag">PDF</span></span><strong>Image to PDF</strong></button>
-<button class="tool-card" data-from="PNG" data-to="PDF" data-ext=".png"><span class="doc-icon"><span class="doc-tag">PDF</span></span><strong>PNG to PDF</strong></button>
-<button class="tool-card" data-from="JPG" data-to="PDF" data-ext=".jpg,.jpeg"><span class="doc-icon"><span class="doc-tag">PDF</span></span><strong>JPG to PDF</strong></button>
-<button class="tool-card" data-from="Image" data-to="DOC" data-ext="image/*"><span class="doc-icon"><span class="doc-tag">DOC</span></span><strong>Image to DOC</strong></button>
-<button class="tool-card" data-from="PNG" data-to="DOC" data-ext=".png"><span class="doc-icon"><span class="doc-tag">DOC</span></span><strong>PNG to DOC</strong></button>
-<button class="tool-card" data-from="JPG" data-to="DOC" data-ext=".jpg,.jpeg"><span class="doc-icon"><span class="doc-tag">DOC</span></span><strong>JPG to DOC</strong></button>
-<button class="tool-card" data-from="Image" data-to="TXT" data-ext="image/*"><span class="doc-icon"><span class="doc-tag">TXT</span></span><strong>Image to TXT</strong></button>
-<button class="tool-card" data-from="PDF" data-to="TXT" data-ext=".pdf"><span class="doc-icon"><span class="doc-tag">TXT</span></span><strong>PDF to TXT</strong></button>
-<button class="tool-card" data-from="PDF" data-to="DOC" data-ext=".pdf"><span class="doc-icon"><span class="doc-tag">DOC</span></span><strong>PDF to DOC</strong></button>
-<button class="tool-card" data-from="PDF" data-to="XLS" data-ext=".pdf"><span class="doc-icon"><span class="doc-tag">XLS</span></span><strong>PDF to XLS</strong></button>
-<button class="tool-card" data-from="PDF" data-to="PPT" data-ext=".pdf"><span class="doc-icon"><span class="doc-tag">PPT</span></span><strong>PDF to PPT</strong></button>
-<button class="tool-card" data-from="PDF" data-to="JPG" data-ext=".pdf"><span class="doc-icon"><span class="doc-tag">JPG</span></span><strong>PDF to JPG</strong></button>
-<button class="tool-card" data-from="HEIC" data-to="JPG" data-ext=".heic,.heif"><span class="doc-icon"><span class="doc-tag">JPG</span></span><strong>HEIC to JPG</strong></button>
-<button class="tool-card" data-from="HEIC" data-to="PDF" data-ext=".heic,.heif"><span class="doc-icon"><span class="doc-tag">PDF</span></span><strong>HEIC to PDF</strong></button>
-<button class="tool-card" data-from="HEIC" data-to="PNG" data-ext=".heic,.heif"><span class="doc-icon"><span class="doc-tag">PNG</span></span><strong>HEIC to PNG</strong></button>
-<button class="tool-card" data-from="RTF" data-to="PDF" data-ext=".rtf"><span class="doc-icon"><span class="doc-tag">PDF</span></span><strong>RTF to PDF</strong></button>
-</div>
+<div class="toolbar"><h2>Конвертеры файлов</h2><span class="tool-count" id="toolCount">23 инструмента</span></div>
+<section class="tool-group" data-group="Word"><div class="group-heading"><div><h3>Word documents</h3><p>Документы Word</p></div><span>2 инструмент(а)</span></div><div class="tool-grid"><button class="tool-card" data-from="Word" data-to="PDF" data-ext=".doc,.docx"><span class="doc-icon"><span class="doc-tag tag-pdf">PDF</span></span><strong>Word to PDF</strong></button>
+<button class="tool-card" data-from="Word" data-to="JPG" data-ext=".doc,.docx"><span class="doc-icon"><span class="doc-tag tag-jpg">JPG</span></span><strong>Word to JPG</strong></button></div></section>
+<section class="tool-group" data-group="Excel"><div class="group-heading"><div><h3>Excel spreadsheets</h3><p>Таблицы Excel</p></div><span>3 инструмент(а)</span></div><div class="tool-grid"><button class="tool-card" data-from="Excel" data-to="PDF" data-ext=".xls,.xlsx"><span class="doc-icon"><span class="doc-tag tag-pdf">PDF</span></span><strong>Excel to PDF</strong></button>
+<button class="tool-card" data-from="Excel" data-to="JPG" data-ext=".xls,.xlsx"><span class="doc-icon"><span class="doc-tag tag-jpg">JPG</span></span><strong>Excel to JPG</strong></button>
+<button class="tool-card" data-from="Excel" data-to="DOC" data-ext=".xls,.xlsx"><span class="doc-icon"><span class="doc-tag tag-doc">DOC</span></span><strong>Excel to DOC</strong></button></div></section>
+<section class="tool-group" data-group="PPT"><div class="group-heading"><div><h3>PowerPoint</h3><p>Презентации</p></div><span>2 инструмент(а)</span></div><div class="tool-grid"><button class="tool-card" data-from="PPT" data-to="PDF" data-ext=".ppt,.pptx"><span class="doc-icon"><span class="doc-tag tag-pdf">PDF</span></span><strong>PPT to PDF</strong></button>
+<button class="tool-card" data-from="PPT" data-to="JPG" data-ext=".ppt,.pptx"><span class="doc-icon"><span class="doc-tag tag-jpg">JPG</span></span><strong>PPT to JPG</strong></button></div></section>
+<section class="tool-group" data-group="Images"><div class="group-heading"><div><h3>Image converters</h3><p>Изображения PNG, JPG и HEIC</p></div><span>10 инструмент(а)</span></div><div class="tool-grid"><button class="tool-card" data-from="Image" data-to="PDF" data-ext="image/*"><span class="doc-icon"><span class="doc-tag tag-pdf">PDF</span></span><strong>Image to PDF</strong></button>
+<button class="tool-card" data-from="PNG" data-to="PDF" data-ext=".png"><span class="doc-icon"><span class="doc-tag tag-pdf">PDF</span></span><strong>PNG to PDF</strong></button>
+<button class="tool-card" data-from="JPG" data-to="PDF" data-ext=".jpg,.jpeg"><span class="doc-icon"><span class="doc-tag tag-pdf">PDF</span></span><strong>JPG to PDF</strong></button>
+<button class="tool-card" data-from="Image" data-to="DOC" data-ext="image/*"><span class="doc-icon"><span class="doc-tag tag-doc">DOC</span></span><strong>Image to DOC</strong></button>
+<button class="tool-card" data-from="PNG" data-to="DOC" data-ext=".png"><span class="doc-icon"><span class="doc-tag tag-doc">DOC</span></span><strong>PNG to DOC</strong></button>
+<button class="tool-card" data-from="JPG" data-to="DOC" data-ext=".jpg,.jpeg"><span class="doc-icon"><span class="doc-tag tag-doc">DOC</span></span><strong>JPG to DOC</strong></button>
+<button class="tool-card" data-from="Image" data-to="TXT" data-ext="image/*"><span class="doc-icon"><span class="doc-tag tag-txt">TXT</span></span><strong>Image to TXT</strong></button>
+<button class="tool-card" data-from="HEIC" data-to="JPG" data-ext=".heic,.heif"><span class="doc-icon"><span class="doc-tag tag-jpg">JPG</span></span><strong>HEIC to JPG</strong></button>
+<button class="tool-card" data-from="HEIC" data-to="PDF" data-ext=".heic,.heif"><span class="doc-icon"><span class="doc-tag tag-pdf">PDF</span></span><strong>HEIC to PDF</strong></button>
+<button class="tool-card" data-from="HEIC" data-to="PNG" data-ext=".heic,.heif"><span class="doc-icon"><span class="doc-tag tag-png">PNG</span></span><strong>HEIC to PNG</strong></button></div></section>
+<section class="tool-group" data-group="PDF"><div class="group-heading"><div><h3>PDF documents</h3><p>Документы PDF</p></div><span>5 инструмент(а)</span></div><div class="tool-grid"><button class="tool-card" data-from="PDF" data-to="TXT" data-ext=".pdf"><span class="doc-icon"><span class="doc-tag tag-txt">TXT</span></span><strong>PDF to TXT</strong></button>
+<button class="tool-card" data-from="PDF" data-to="DOC" data-ext=".pdf"><span class="doc-icon"><span class="doc-tag tag-doc">DOC</span></span><strong>PDF to DOC</strong></button>
+<button class="tool-card" data-from="PDF" data-to="XLS" data-ext=".pdf"><span class="doc-icon"><span class="doc-tag tag-xls">XLS</span></span><strong>PDF to XLS</strong></button>
+<button class="tool-card" data-from="PDF" data-to="PPT" data-ext=".pdf"><span class="doc-icon"><span class="doc-tag tag-ppt">PPT</span></span><strong>PDF to PPT</strong></button>
+<button class="tool-card" data-from="PDF" data-to="JPG" data-ext=".pdf"><span class="doc-icon"><span class="doc-tag tag-jpg">JPG</span></span><strong>PDF to JPG</strong></button></div></section>
+<section class="tool-group" data-group="RTF"><div class="group-heading"><div><h3>RTF documents</h3><p>Документы RTF</p></div><span>1 инструмент(а)</span></div><div class="tool-grid"><button class="tool-card" data-from="RTF" data-to="PDF" data-ext=".rtf"><span class="doc-icon"><span class="doc-tag tag-pdf">PDF</span></span><strong>RTF to PDF</strong></button></div></section>
 <div class="selected-panel" id="selectedPanel"><div class="selected-info"><small>ВЫБРАННЫЙ ИНСТРУМЕНТ</small><strong id="selectedName">PDF to DOC</strong><p id="selectedHint">Загрузите исходный файл для продолжения.</p></div><div class="actions"><button class="btn secondary" id="cancelSelect" type="button">Отмена</button><button class="btn" id="chooseFile" type="button">Выбрать файл</button></div></div>
 <div class="upload-panel" id="uploadPanel"><div class="upload-head"><strong>Загрузите исходный файл</strong><span id="acceptedTypes">Поддерживаемый формат</span></div><div class="dropzone" id="dropzone"><strong>Перетащите файл сюда</strong><p>или выберите его на устройстве</p><button class="file-btn" id="browseFile" type="button">Открыть файлы</button><input id="fileInput" type="file" hidden></div><div class="fileline" id="fileline"></div><div class="actions" style="justify-content:flex-end;margin-top:12px"><button class="btn secondary" id="clearFile" type="button">Убрать файл</button><button class="btn" id="continueBtn" type="button">Продолжить</button></div></div>
 </section>
