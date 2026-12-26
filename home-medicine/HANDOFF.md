@@ -1,6 +1,6 @@
 # HANDOFF — HOME MEDICINE INVENTORY
 
-Read this file and linked project documents before continuing.
+**New chat: read only NEXT_CHAT.md.** Read this file and linked project documents before continuing.
 
 ## 1. What we are building
 A family-wide home medicine and medical-supplies inventory. The owner wants to record what exists at home, including photos, package data, barcodes, manufacturers, quantities, production/expiry dates and instructions. This is not a self-prescribing or dosing app.
