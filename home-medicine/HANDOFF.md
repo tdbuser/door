@@ -237,3 +237,9 @@ Open the published URL, test a new record, upload original product photos, reloa
 ## 2026-12-26 — v20 (Claude): main facts on the cards, linked products
 - Volume, strength and pack size ("2 мл · 125 мг/мл · №5") are shown under the name in every view, in details, in the doctor's list, and are searchable. New optional field `packSize` (pieces in one full pack).
 - `simple.pairs`: examples of products used together. `m` = words to look for in the owner's stock (`@Shpritslar` = whole subcategory, `min` = smallest volume in ml). Found products become buttons that open their details; the link is shown on both sides and appears by itself when a product is added.
+
+## 2026-12-26 — v21 (Claude): series of one product, together or apart
+- Every series (LOT) of a product stays a separate record with its own quantity, dates and photos. Records with the same name, volume, manufacturer and unit are joined in the catalogue (`lotKey`, `joined`): total quantity, earliest expiry of the series still in stock, a small mark with the number of series. Switch: "View" menu or the "Series" block in details (`hm-view.lots` = `join`/`split`). Stored data is not changed.
+- Filters by expiry look at each series; "low stock" looks at the whole product when joined.
+- `simple.pairs[].no` = 1: products that do not go well together, shown under a warning, on both products.
+- The owner now wants each product added right after its photos, without waiting for the whole batch.

@@ -23,9 +23,10 @@ const sig=ph=>ph.length?ph[0].length+ph[0].slice(-32):'';
 const isCut=s=>/^data:image\/(webp|png)/.test(s||'');
 async function thumbOf(src){try{const cut=isCut(src);const im=new Image();im.src=src;await im.decode();const k=Math.min(1,(cut?320:480)/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const x=c.getContext('2d');if(!cut){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(im,0,0,c.width,c.height);return cut?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.78)}catch{return src}}
 async function lighten(p,old){const ph=fullPhotos(p),{photos,thumb,thumbFor,...l}=p;l._n=ph.length;l._s=sig(ph);l._c=isCut(ph[0]);l._t=!ph.length?'':thumb&&thumbFor===l._s?thumb:old&&old._s===l._s?old._t:await thumbOf(ph[0]);return l}
-function place1(l){const i=products.findIndex(x=>x.id===l.id);i<0?products.push(l):products[i]=l}
+let LM=null;
+function place1(l){LM=null;const i=products.findIndex(x=>x.id===l.id);i<0?products.push(l):products[i]=l}
 async function put(p){dirty([...store.get('dirty',[]),p.id]);await write(s=>s.put(p));const l=await lighten(p,find(p.id));await cwrite(s=>s.put(l));place1(l);dirty(store.get('dirty',[]).filter(x=>x!==p.id))}
-async function remove(id){await write(s=>s.delete(id));await cwrite(s=>s.delete(id));products=products.filter(p=>p.id!==id)}
+async function remove(id){await write(s=>s.delete(id));await cwrite(s=>s.delete(id));products=products.filter(p=>p.id!==id);LM=null}
 // Reads the cache and rebuilds only records that are missing in it or were interrupted while saving
 async function load(){const ids=new Set(await ask1(db.transaction(STORE).objectStore(STORE).getAllKeys())),bad=new Set(store.get('dirty',[]));let c=[];try{if(cdb)c=await ask1(cdb.transaction('light').objectStore('light').getAll())}catch{}
  const extra=c.filter(l=>!ids.has(l.id));if(extra.length)await cwrite(s=>extra.forEach(l=>s.delete(l.id)));products=c.filter(l=>ids.has(l.id)&&!bad.has(l.id));const have=new Set(products.map(p=>p.id)),todo=[...ids].filter(i=>!have.has(i));await rebuild(todo);dirty([])}
@@ -86,6 +87,18 @@ const ymText=v=>!v?'':/^\d{4}-\d{2}$/.test(v)?v.slice(5)+'.'+v.slice(0,4):v;
 const fullPhotos=p=>Array.isArray(p?.photos)?p.photos:[];
 const find=id=>products.find(p=>p.id===id);
 
+/* ---------- series: one product with different expiry dates is stored as separate records and shown together or apart ---------- */
+const lotKeys=new WeakMap(),lotKey=p=>{let k=lotKeys.get(p);if(!k)lotKeys.set(p,k=[norm(p.name),norm(p.volume),norm(makerOf(p)),unitKey(p.unit)].join('|'));return k};
+const joinOn=()=>S.lots!=='split';
+const byExp=(a,b)=>(a.expiry||'9')<(b.expiry||'9')?-1:(a.expiry||'9')>(b.expiry||'9')?1:0;
+const lotMap=()=>{if(LM)return LM;LM=new Map();for(const p of products){const k=lotKey(p);LM.has(k)?LM.get(k).push(p):LM.set(k,[p])}for(const l of LM.values())l.sort(byExp);return LM};
+const lotsOf=p=>lotMap().get(lotKey(p))||[p];
+// The joined row shows the whole quantity and the earliest date among the series that are still in stock
+function joined(list){if(!joinOn())return list;const m=new Map();for(const p of list){const k=lotKey(p);m.has(k)?m.get(k).push(p):m.set(k,[p])}
+ return [...m.values()].map(l=>{if(l.length<2)return l[0];l=[...l].sort(byExp);const f=l.find(p=>stockOf(p)!=='none')||l[0],q=l.filter(hasQty),mins=l.map(p=>p.minQty).filter(x=>x!=null&&x!=='').map(Number);return {...f,quantity:q.length?q.reduce((a,p)=>a+Number(p.quantity),0):null,minQty:mins.length?Math.max(...mins):null,created:Math.max(...l.map(p=>p.created||0)),_lots:l.length}})}
+const lotsWord=n=>lang!=='ru'?t('lots'):n%10===1&&n%100!==11?'серия':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'серии':'серий';
+const lotTag=p=>p._lots?`<span class="lt" title="${p._lots} ${lotsWord(p._lots)}">${ico('layers')}${p._lots}<span class="sr"> ${lotsWord(p._lots)}</span></span> `:'';
+
 /* ---------- catalogue ---------- */
 const F0={cat:'',sub:'',types:[],exp:[],stock:[],vol:[],maker:[],brand:[]};
 const typeKey=p=>catOf(p)+'\t'+subOf(p),brandOf=p=>p.brand||'—',makerOf=p=>String(p.manufacturer||'').replace(/\s*\([^)]*\)/g,'').trim()||'—';
@@ -101,7 +114,7 @@ const volKey=p=>volOf(p).k,volLabel=k=>k==='—'?t('noVol'):k.replace(/^(\d+)(?:
 const loc=x=>lang==='ru'?String(x).replace(/(^|[\d\s/])(ml|mkg|mg|kg|mm|sm|g|l)(?=$|[\s/;,.)])/gi,(_,a,u)=>a+(VRU[u.toLowerCase()]||u)):String(x);
 const spec=p=>{const v=String(p.volume||'').split(';').map(x=>loc(x.trim())).filter(Boolean);if(!v.length&&volKey(p)!=='—')v.push(volLabel(volKey(p)));if(p.packSize)v.push('№'+num(p.packSize));return v.join(' · ')};
 const volRank=k=>{const p=products.find(x=>volKey(x)===k);return p?volOf(p).r??1e12:1e12};
-let F={...F0},S={sort:'added',dir:1,group:'none',view:'tile',closed:[],...store.get('view',{})};
+let F={...F0},S={sort:'added',dir:1,group:'none',view:'tile',closed:[],lots:'join',...store.get('view',{})};
 const SORTS={added:['num',p=>p.created||p.updated||0,1],name:['text',p=>p.name,0],qty:['num',p=>hasQty(p)?Number(p.quantity):null,1],expiry:['expiry',p=>p.expiry||null,0],category:['text',p=>label(catOf(p)),0],sub:['text',p=>label(subOf(p)),0],brand:['text',p=>p.brand||null,0],maker:['text',p=>makerOf(p)==='—'?null:makerOf(p),0],volume:['num',p=>volOf(p).r,0]};
 if(!SORTS[S.sort])S.sort='added';
 const GROUPS={none:null,category:catOf,sub:subOf,volume:volKey,maker:makerOf,expiry:expState,brand:brandOf};
@@ -112,9 +125,11 @@ const hay=p=>{let h=hays.get(p);if(!h)hays.set(p,h=hay0(p));return h};
 const hay0=p=>norm([p.name,p.brand,p.manufacturer,p.barcode,catOf(p),label(catOf(p)),subOf(p),label(subOf(p)),p.volume,volLabel(volKey(p)),spec(p),spec(p).replace(/ · /g,' '),p.needle,p.batch,p.purpose,p.notes,p.simple?.ru?.helps,p.simple?.uz?.helps].join(' '));
 function pass(p,skip,words){if(skip!=='types'&&(F.cat&&catOf(p)!==F.cat||F.sub&&subOf(p)!==F.sub||F.types.length&&!F.types.includes(typeKey(p))))return false;
  if(skip!=='exp'&&F.exp.length&&!F.exp.some(e=>expMatch(p,e)))return false;for(const [k,f] of KEYS)if(k!==skip&&F[k].length&&!F[k].includes(f(p)))return false;if(!words.length)return true;const h=hay(p);return words.every(w=>h.includes(w))}
-const KEYS=[['stock',p=>stockOf(p)],['vol',p=>volKey(p)],['maker',makerOf],['brand',brandOf]],query=()=>norm($('search').value).split(' ').filter(Boolean);
+// A small last series is not a shortage while other series of the same product are in stock
+const stockAll=p=>{if(!joinOn())return stockOf(p);const l=lotsOf(p);return l.length<2?stockOf(p):stockOf(joined(l)[0])};
+const KEYS=[['stock',p=>stockAll(p)],['vol',p=>volKey(p)],['maker',makerOf],['brand',brandOf]],query=()=>norm($('search').value).split(' ').filter(Boolean);
 function visible(){const words=query();
- const a=products.filter(p=>pass(p,'',words));
+ const a=joined(products.filter(p=>pass(p,'',words)));
  const [,val]=SORTS[S.sort],k=S.dir?-1:1;
  return a.map((p,i)=>[p,val(p),i]).sort((x,y)=>{const a=x[1],b=y[1];if(a==null||a===''||b==null||b==='')return (a==null||a==='')-(b==null||b==='')||x[2]-y[2];const c=typeof a==='number'?a-b:String(a).localeCompare(String(b),lang,{numeric:true});return c*k||x[2]-y[2]}).map(x=>x[0])}
 const dirWord=(k,d)=>T()['d_'+(k==='added'?'added':SORTS[k][0])][d?1:0],dirText=()=>dirWord(S.sort,S.dir);
@@ -127,19 +142,19 @@ const volShort=p=>String(p.volume||'').split(';')[0].trim();
 function shot(p){return p._n?`<button class="shot" type="button" ${zoomAttr(p)}>${thumb(p)}${p._n<2?'':`<span class="count">${ico('images')}${p._n}</span>`}</button>`
  :`<button class="shot nophoto" type="button" data-act="addphoto" data-id="${esc(p.id)}" aria-label="${t('addPhoto')}: ${esc(p.name)}" title="${t('addPhoto')}">${med(iconOf(p))}<span class="count">${ico('camera')}</span></button>`}
 function card(p){const s=expState(p),st=stockOf(p),tint=`style="--tint:${tintOf(p)}"`;
- if(S.view==='dense')return `<article class="line slim x-${s}" ${tint}><button class="main" type="button" ${infoAttr(p)}>${med(iconOf(p))}<span class="nm">${esc(p.name)}</span><small class="sp">${esc(spec(p))}</small>${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span><span class="ex is-${s}">${s==='ok'?'':ico(EXP_ICON[s])}<span class="sr">${t(s)}</span>${esc(expText(p)||'—')}</span></button></article>`;
- if(S.view==='list'){const mk=makerOf(p);return `<article class="line x-${s}" ${tint}><button class="pic" type="button" ${p._n?zoomAttr(p):infoAttr(p)+' tabindex="-1"'}>${p._n?thumb(p):med(iconOf(p))}</button><button class="main" type="button" ${infoAttr(p)}><span class="tx"><span class="nm">${esc(p.name)}</span><span class="l2"><span class="v">${esc(spec(p))}</span><span class="mk">${mk==='—'?'':esc(mk)}</span></span></span>${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span><span class="ex is-${s}">${s==='ok'?'':ico(EXP_ICON[s])}<span class="sr">${t(s)}</span>${esc(expText(p)||'—')}</span></button></article>`}
- if(S.view==='small')return `<article class="mini x-${s}" ${tint}><button class="pic ${p._n?'':'nophoto'}" type="button" ${p._n?zoomAttr(p):infoAttr(p)+' tabindex="-1"'}>${p._n?thumb(p):med(iconOf(p))}</button>${s==='ok'?'':`<span class="flag is-${s}" title="${t(s)}">${ico(EXP_ICON[s])}</span>`}<button class="main" type="button" ${infoAttr(p)}><span class="q">${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span></span><span class="nm">${esc(p.name)}</span><span class="spec">${esc(spec(p))}</span></button></article>`;
+ if(S.view==='dense')return `<article class="line slim x-${s}" ${tint}><button class="main" type="button" ${infoAttr(p)}>${med(iconOf(p))}<span class="nm">${esc(p.name)}</span><small class="sp">${lotTag(p)}${esc(spec(p))}</small>${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span><span class="ex is-${s}">${s==='ok'?'':ico(EXP_ICON[s])}<span class="sr">${t(s)}</span>${esc(expText(p)||'—')}</span></button></article>`;
+ if(S.view==='list'){const mk=makerOf(p);return `<article class="line x-${s}" ${tint}><button class="pic" type="button" ${p._n?zoomAttr(p):infoAttr(p)+' tabindex="-1"'}>${p._n?thumb(p):med(iconOf(p))}</button><button class="main" type="button" ${infoAttr(p)}><span class="tx"><span class="nm">${esc(p.name)}</span><span class="l2"><span class="v">${lotTag(p)}${esc(spec(p))}</span><span class="mk">${mk==='—'?'':esc(mk)}</span></span></span>${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span><span class="ex is-${s}">${s==='ok'?'':ico(EXP_ICON[s])}<span class="sr">${t(s)}</span>${esc(expText(p)||'—')}</span></button></article>`}
+ if(S.view==='small')return `<article class="mini x-${s}" ${tint}><button class="pic ${p._n?'':'nophoto'}" type="button" ${p._n?zoomAttr(p):infoAttr(p)+' tabindex="-1"'}>${p._n?thumb(p):med(iconOf(p))}</button>${s==='ok'?'':`<span class="flag is-${s}" title="${t(s)}">${ico(EXP_ICON[s])}</span>`}<button class="main" type="button" ${infoAttr(p)}><span class="q">${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span></span><span class="nm">${esc(p.name)}</span><span class="spec">${lotTag(p)}${esc(spec(p))}</span></button></article>`;
  return `<article class="card x-${s}" ${tint}><div style="position:relative">${shot(p)}${expBadge(p,s)}</div>
 <button class="more" type="button" ${infoAttr(p)} title="${t('info')}"><span>${ico('info')}</span></button>
-<div class="body"><h3>${esc(p.name)}</h3><p class="spec">${esc(spec(p))}</p><div class="row">${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span><span class="vol" title="${esc(label(catOf(p)))}">${p._n?med(iconOf(p)):''}<span>${esc(p.brand&&!norm(p.name).includes(norm(p.brand))?p.brand:'')}</span></span></div></div></article>`}
+<div class="body"><h3>${esc(p.name)}</h3><p class="spec">${lotTag(p)}${esc(spec(p))}</p><div class="row">${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span><span class="vol" title="${esc(label(catOf(p)))}">${p._n?med(iconOf(p)):''}<span>${esc(p.brand&&!norm(p.name).includes(norm(p.brand))?p.brand:'')}</span></span></div></div></article>`}
 // Long catalogues are drawn in portions while scrolling
 const PAGE={big:16,dense:160,tile:40,small:100,list:120};let parts=[],shown=0;
 function paint(root){root.querySelectorAll('img[data-id]:not([src])').forEach(im=>{im.src=find2.get(im.dataset.id)?._t||''})}
 let find2=new Map();
 function fill(){const l=$('list');l.querySelector('.tail')?.remove();const n=Math.min(parts.length,Math.max(shown,l.childElementCount));const from=l.childElementCount;if(n>from){l.insertAdjacentHTML('beforeend',parts.slice(from,n).join(''));paint(l)}if(n<parts.length){l.insertAdjacentHTML('beforeend','<div class="tail"></div>');tailIO.observe(l.lastElementChild)}}
 const tailIO=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){tailIO.disconnect();shown+=PAGE[S.view];fill()}},{rootMargin:'1200px'});
-function counts(list=products){const c={},s={};list.forEach(p=>{const k=catOf(p),b=subOf(p);c[k]=(c[k]||0)+1;(s[k]??={})[b]=(s[k][b]||0)+1});return {c,s}}
+function counts(list=joined(products)){const c={},s={};list.forEach(p=>{const k=catOf(p),b=subOf(p);c[k]=(c[k]||0)+1;(s[k]??={})[b]=(s[k][b]||0)+1});return {c,s}}
 const byCount=(list,n)=>[...list].sort((a,b)=>(n[b]||0)-(n[a]||0));
 const subsOf=(c,n)=>byCount(uniq([...(subcategoryMap[c]||[]),...Object.keys(n.s[c]||{})]),n.s[c]||{});
 const typesWord=n=>lang!=='ru'?t('types'):n%10===1&&n%100!==11?'вид':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'вида':'видов';
@@ -148,11 +163,11 @@ function strip(){const n=counts(),b=(act,v,icon,name,k,on)=>`<button class="cat"
  else h=b('cat','',ico('left'),t('all'),0)+`<span style="--tint:${TINT[F.cat]||'#9db0a8'}">${b('sub1','',med(catIcon(F.cat)),label(F.cat),n.c[F.cat],!F.sub)}</span>`+subsOf(F.cat,n).map(s=>`<span style="--tint:${TINT[F.cat]||'#9db0a8'}">${b('sub1',s,med(subIcon(s,F.cat)),label(s),(n.s[F.cat]||{})[s],F.sub===s)}</span>`).join('');
  $('cats').innerHTML=h}
 let stripKey='';
-function render(){document.body.dataset.view=isList()?'list':S.view;find2=new Map(products.map(p=>[p.id,p]));const a=visible(),words=$('search').value.trim(),extra=['types','exp','stock','vol','maker','brand'].filter(k=>F[k].length),nf=Object.values(F).filter(v=>v.length).length;
+function render(){LM=null;document.body.dataset.view=isList()?'list':S.view;find2=new Map(products.map(p=>[p.id,p]));const a=visible(),words=$('search').value.trim(),extra=['types','exp','stock','vol','maker','brand'].filter(k=>F[k].length),nf=Object.values(F).filter(v=>v.length).length;
  strip();const key=F.cat+'|'+S.view;if(key!==stripKey){stripKey=key;$('cats').scrollLeft=0}
- const ec={};products.forEach(p=>{const s=expState(p);ec[s]=(ec[s]||0)+1});ec.soon=(ec.soon||0)+(ec.soon30||0);
+ const all=joined(products),ec={};['expired','soon30','soon','unknown'].forEach(k=>ec[k]=joined(products.filter(p=>expMatch(p,k))).length);
  const chip=k=>{const n=ec[k]||0;return `<button class="chip ${n?'':'nil'}" type="button" data-act="exp" data-v="${k}" aria-pressed="${F.exp.includes(k)}"><span class="${F.exp.includes(k)||!n?'':'is-'+k}">${ico(EXP_ICON[k])}</span><b>${n}</b>${t(k)}</button>`};
- $('summary').innerHTML=`<span class="chip stat"><b>${products.length}</b>${typesWord(products.length)}</span>`+Object.entries(unitTotals(products)).map(([u,n])=>`<span class="chip stat"><b>${num(n)}</b>${esc(unitLabel(u))}</span>`).join('')+'<span class="sep"></span>'+['expired','soon30','soon','unknown'].map(chip).join('');
+ $('summary').innerHTML=`<span class="chip stat"><b>${all.length}</b>${typesWord(all.length)}</span>`+Object.entries(unitTotals(products)).map(([u,n])=>`<span class="chip stat"><b>${num(n)}</b>${esc(unitLabel(u))}</span>`).join('')+'<span class="sep"></span>'+['expired','soon30','soon','unknown'].map(chip).join('');
  $('filterBtn').innerHTML=ico('sliders-horizontal')+(nf?`<b>${nf}</b>`:'');
  $('sortRow').innerHTML=`<button type="button" data-act="menu" data-v="sort" aria-haspopup="menu" aria-label="${t('sort')}: ${t('s_'+S.sort)}, ${dirText()}">${ico(S.dir?'arrow-down':'arrow-up')}${t('s_'+S.sort)}</button><button type="button" data-act="menu" data-v="group" aria-haspopup="menu" aria-label="${t('group')}: ${t('g_'+S.group)}">${ico('layers')}<span class="gl">${t('g_'+S.group)}</span></button><button type="button" class="vbtn" data-act="menu" data-v="views" aria-haspopup="menu" aria-label="${t('view')}: ${t('v_'+S.view)}">${ico('v-'+S.view)}${t('view')}${ico('down')}</button>`;
  const tag=(k,name)=>F[k].length>3?`<button class="chip" type="button" data-act="unfilter" data-k="${k}">${t('f_'+k)}: ${F[k].length}${ico('x')}</button>`:F[k].map(v=>`<button class="chip" type="button" data-act="unfilter" data-k="${k}" data-v="${esc(v)}" aria-label="${t('reset')}: ${esc(name(v))}">${esc(name(v))}${ico('x')}</button>`).join('');
@@ -194,19 +209,19 @@ const curTypes=()=>F.types.length?F.types:F.cat?uniq(products.filter(p=>catOf(p)
 let M=null;
 const mi=(act,d,text,{on,icon='',sub='',cls=''}={})=>`<button class="mi ${cls}" type="button" data-act="${act}" ${d} ${on===undefined?'':`aria-pressed="${!!on}"`}>${icon}<span>${esc(text)}</span>${sub?`<small>${esc(sub)}</small>`:''}</button>`;
 const box=on=>`<i class="box ${on===2?'part':on?'on':''}">${on===2?ico('minus'):on?ico('check'):''}</i>`;
-function checks(key){const words=query(),base=products.filter(p=>pass(p,key,words));const row=(v,name,n,icon='')=>{const on=F[key].includes(v);return mi('tick',`data-k="${key}" data-v="${esc(v)}"`,name,{on,icon:box(on)+icon,sub:String(n)})},cnt=f=>{const m={};base.forEach(p=>{const k=f(p);m[k]=(m[k]||0)+1});return m};
+function checks(key){const words=query(),raw=products.filter(p=>pass(p,key,words)),base=joined(raw);const row=(v,name,n,icon='')=>{const on=F[key].includes(v);return mi('tick',`data-k="${key}" data-v="${esc(v)}"`,name,{on,icon:box(on)+icon,sub:String(n)})},cnt=f=>{const m={};base.forEach(p=>{const k=f(p);m[k]=(m[k]||0)+1});return m};
  const none=key==='types'?!curTypes().length:!F[key].length,all=mi('tickall',`data-k="${key}"`,t('all'),{on:none,icon:box(none)});
  if(key==='types'){const n=counts(base),cur=curTypes();return all+byCount(Object.keys(n.c),n.c).map(c=>{const ks=Object.keys(n.s[c]).map(b=>c+'\t'+b),k=ks.filter(x=>cur.includes(x)).length,st=k===ks.length?1:k?2:0;
    return mi('tick',`data-k="types" data-v="${esc(c)}"`,label(c),{on:st===1,icon:box(st)+med(catIcon(c)),sub:String(n.c[c]),cls:'b'})+(ks.length>1||ks[0]!==c+'\tBoshqa'?byCount(ks.map(x=>x.split('\t')[1]),n.s[c]).map(b=>{const v=c+'\t'+b,on=cur.includes(v);return mi('tick',`data-k="types" data-v="${esc(v)}"`,label(b),{on,icon:box(on)+med(subIcon(b,c)),sub:String(n.s[c][b]),cls:'child'})}).join(''):'')}).join('')}
- if(key==='exp'){const n=cnt(expState);return all+['expired','soon30','soon','ok','unknown'].filter(k=>n[k]||F.exp.includes(k)).map(k=>row(k,t(k),base.filter(p=>expMatch(p,k)).length,`<span class="is-${k}">${ico(EXP_ICON[k])}</span>`)).join('')}
- if(key==='stock'){const n=cnt(stockOf);return all+['has','low','none','unknown'].filter(k=>n[k]||F.stock.includes(k)).map(k=>row(k,t('st_'+k),n[k]||0)).join('')}
+ if(key==='exp'){const n={};raw.forEach(p=>n[expState(p)]=1);return all+['expired','soon30','soon','ok','unknown'].filter(k=>n[k]||F.exp.includes(k)).map(k=>row(k,t(k),joined(raw.filter(p=>expMatch(p,k))).length,`<span class="is-${k}">${ico(EXP_ICON[k])}</span>`)).join('')}
+ if(key==='stock'){const n=cnt(stockAll);return all+['has','low','none','unknown'].filter(k=>n[k]||F.stock.includes(k)).map(k=>row(k,t('st_'+k),n[k]||0)).join('')}
  const n=cnt(KEYS.find(x=>x[0]===key)[1]),ks=uniq([...Object.keys(n),...F[key]]);ks.sort((a,b)=>key==='vol'?volRank(a)-volRank(b):(a==='—')-(b==='—')||a.localeCompare(b,lang,{numeric:true}));
  return (ks.length>10?`<input class="mq" type="search" placeholder="${t('find')}" aria-label="${t('find')}" value="${esc(M?.q||'')}" autocomplete="off">`:'')+all+ks.map(k=>row(k,key==='vol'?volLabel(k):k==='—'?t('notSet'):k,n[k]||0)).join('')}
 const mfilter=()=>{const i=$('menu').querySelector('.mq');if(!i)return;const q=norm(M.q=i.value);$('menu').querySelectorAll('.mi[data-act=tick]').forEach(b=>b.hidden=!!q&&!norm(b.textContent).includes(q))};
 $('menu').addEventListener('input',mfilter);
 const sortPair=k=>[0,1].map(d=>mi('order',`data-v="${k}" data-d="${d}"`,dirWord(k,d),{on:S.sort===k&&S.dir===d,icon:ico(d?'arrow-down':'arrow-up')})).join('');
 function menuHtml(v){
- if(v==='views')return `<b class="mh">${t('view')}</b>`+VIEWS.map(k=>mi('layout',`data-v="${k}"`,t('v_'+k),{on:S.view===k,icon:ico('v-'+k),sub:S.view===k?'✓':''})).join('');
+ if(v==='views')return `<b class="mh">${t('view')}</b>`+VIEWS.map(k=>mi('layout',`data-v="${k}"`,t('v_'+k),{on:S.view===k,icon:ico('v-'+k),sub:S.view===k?'✓':''})).join('')+`<hr><b class="mh">${t('lotsHead')}</b>`+['join','split'].map(k=>mi('lots',`data-v="${k}"`,t('lots_'+k),{on:joinOn()===(k==='join'),icon:ico(k==='join'?'layers':'list'),sub:joinOn()===(k==='join')?'✓':''})).join('');
  if(v==='sort')return `<b class="mh">${t('sort')}</b>`+Object.keys(SORTS).map(k=>mi('pick',`data-k="sort" data-v="${k}"`,t('s_'+k),{on:S.sort===k,icon:S.sort===k?ico(S.dir?'arrow-down':'arrow-up'):'<i class="gap"></i>',sub:S.sort===k?dirText():''})).join('');
  if(v==='group'){const g=GROUPS[S.group];return `<b class="mh">${t('group')}</b>`+Object.keys(GROUPS).map(k=>mi('pick',`data-k="group" data-v="${k}"`,t('g_'+k),{on:S.group===k,icon:S.group===k?ico('check'):'<i class="gap"></i>'})).join('')+(g?'<hr>'+mi('foldall','data-v="1"',t('foldAll'),{icon:ico('fold')})+mi('foldall','data-v=""',t('openAll'),{icon:ico('unfold')}):'')+`<hr><b class="mh">${t('showOnly')}</b>`+checks({volume:'vol',maker:'maker',brand:'brand',expiry:'exp'}[S.group]||'types')}
  if(v==='filters')return `<b class="mh">${t('filters')}</b>`+['types','vol','maker','brand','exp','stock'].map(k=>mi('menu',`data-v="f-${k}"`,t('f_'+k),{sub:F[k].length?String(F[k].length):'',cls:'go'})+'').join('')+(Object.values(F).some(x=>x.length)?'<hr>'+mi('reset','',t('reset'),{icon:ico('x')}):'');
@@ -227,7 +242,7 @@ function panelHelp(){const d=$('panel'),l=(i,x,c='')=>`<div><span class="${c}">$
 /* ---------- details ---------- */
 let detailId=null,draftQty=null,D=null;
 async function details(id,keep){const d=$('details');if(!keep||D?.id!==id||keep==='fresh')D=await getFull(id);const p=D;if(!p)return;if(!keep)draftQty=null;const y=keep?d.querySelector('.sh-body')?.scrollTop:0,open=keep?[...d.querySelectorAll('details')].map(x=>x.open):null;detailId=id;
- const s=expState(p),ph=fullPhotos(p),q=draftQty??(hasQty(p)?Number(p.quantity):null),prec=precOf(p),st=stockOf(p);
+ const s=expState(p),ph=fullPhotos(p),q=draftQty??(hasQty(p)?Number(p.quantity):null),prec=precOf(p),st=stockAll(p);
  const sec=(title,rows,long)=>{rows=rows.filter(r=>r[1]!==''&&r[1]!=null);return rows.length?`<details class="sec"><summary>${title}${ico('down')}</summary><dl class="${long?'long':''}">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>`:''};
  const log=(p.stockLog||[]).slice(-8).reverse().map(x=>[new Date(x.t).toLocaleDateString('ru-RU'),`${x.from??'?'} → ${x.to??'?'}`]);
  d.innerHTML=head(t('info'),`<button class="ghost sq" type="button" data-act="edit" data-id="${esc(id)}" aria-label="${t('edit')}" title="${t('edit')}">${ico('pencil')}</button>`)+`<div class="sh-body"><div class="gal ${ph.length>1?'multi':''}">${ph.length?ph.map((_,i)=>`<button class="shot" type="button" data-act="zoom" data-id="${esc(id)}" data-i="${i}" aria-label="${t('zoom')}"><img alt=""></button>`).join(''):`<button class="shot nophoto" type="button" data-act="addphoto" data-id="${esc(id)}" style="--tint:${tintOf(p)}">${med(iconOf(p))}<span class="hint">${ico('camera')}${t('addPhoto')}</span></button>`}</div>
@@ -235,6 +250,7 @@ ${ph.some(isCut)?swatches():''}<h3 class="d-title">${esc(p.name)}</h3>${spec(p)?
 <div class="facts"><div class="fact"><small>${t('quantity')}</small><div class="step">${`<button type="button" data-act="step" data-v="-1" aria-label="${t('minus')}" ${q?'':'disabled'}>${ico('minus')}</button>`}<span class="big" aria-live="polite">${q==null?'?':num(q)} <em>${esc(unitLabel(p.unit))}</em></span><button type="button" data-act="step" data-v="1" aria-label="${t('plus')}">${ico('plus')}</button></div>${q==null?`<p>${t('noQty')}</p>`:st!=='has'&&draftQty==null?`<p class="${st==='none'?'is-expired':'is-soon'}">${t('st_'+st)}</p>`:''}</div>
 <div class="fact"><small>EXP</small><div class="big is-${s}">${ico(EXP_ICON[s])}${esc(expText(p)||'—')}</div><p><span class="is-${s}">${t(s)}</span>${assumed(p)?'<br>'+t('p_assumed'):prec==='year'||prec==='month'?'<br>'+t('p_'+prec):''}</p></div>
 ${draftQty!=null&&draftQty!==(hasQty(p)?Number(p.quantity):null)?`<button class="solid" type="button" data-act="saveqty">${ico('check')}${t('saveQty')}: ${hasQty(p)?num(p.quantity):'?'} → ${num(draftQty)}</button>`:''}</div>
+${lots(p)}
 ${leafUrl(p)?`<button class="ghost wide-btn" type="button" data-act="leaflet">${ico('leaf')}${t('leaflet')}</button>`:''}
 ${simple(p)}
 ${sec(t('sec_main'),[[t('brand'),p.brand],[t('manufacturer'),p.manufacturer],[t('volume'),p.volume],[t('needle'),p.needle]]).replace('<details','<details open')}
@@ -244,11 +260,13 @@ ${sec(t('sec_store'),[[t('sterile'),p.sterile],[t('storage'),p.storage]])}
 ${sec(t('sec_mark'),[[t('barcode'),p.barcode],[t('purpose'),p.purpose]])}
 ${sec(t('sec_notes'),[['',p.notes]],true)}</div><div class="sh-foot"><button class="danger sq" type="button" data-act="del" data-id="${esc(id)}" aria-label="${t('del')}" title="${t('del')}">${ico('trash')}</button><button class="solid" type="button" data-act="edit" data-id="${esc(id)}">${ico('pencil')}${t('edit')}</button></div>`;
  d.querySelectorAll('.gal img').forEach((im,i)=>{im.src=ph[i];im.classList.toggle('cut',isCut(ph[i]))});if(open)d.querySelectorAll('details').forEach((x,i)=>{if(open[i]!=null)x.open=open[i]});show(d);d.querySelector('.sh-body').scrollTop=y||0}
+function lots(p){const l=lotsOf(p);if(l.length<2)return '';const live=l.filter(x=>stockOf(x)!=='none'&&x.expiry&&expState(x)!=='expired');
+ return `<section class="lots"><b class="plw">${t('lotsHead')}: ${esc(totalsText(l))}</b>${l.map(x=>{const s=expState(x);return `<button class="lot" type="button" data-act="lot" data-id="${esc(x.id)}" aria-pressed="${x.id===p.id}"><b>${hasQty(x)?num(x.quantity):'?'}</b><span>${esc(unitLabel(x.unit))}<small>${x.batch?esc(t('batchNo')+' '+x.batch):t('noBatch')}</small></span><span class="is-${s}">${ico(EXP_ICON[s])}${esc(expText(x)||'EXP ?')}</span></button>`}).join('')}${live.length>1&&live[0].expiry!==live[1].expiry?`<p>${t('lotsFirst')} ${esc(expText(live[0]))}</p>`:''}<div class="seg" role="group" aria-label="${t('lotsHead')}">${['join','split'].map(k=>`<button type="button" data-act="lots" data-v="${k}" aria-pressed="${joinOn()===(k==='join')}">${t('lots_'+k)}</button>`).join('')}</div></section>`}
 // Quantity change made by the owner: keeps a short history and the matching "8 dona" text in step
 function withQty(p,to){const from=hasQty(p)?Number(p.quantity):null;if(from===to)return p;const n={...p,quantity:to,stockLog:[...(p.stockLog||[]),{t:Date.now(),from,to}].slice(-50)};const m=String(p.remaining||'').match(/^(\d+)(\s+(?:dona|ampula|шт\.?))$/i);if(m&&Number(m[1])===from&&to!=null)n.remaining=to+m[2];return n}
 async function saveQty(){const p=await getFull(detailId);if(!p||draftQty==null)return;if(await guarded(()=>put({...withQty(p,draftQty),updated:Date.now()}))){draftQty=null;await refresh();details(p.id,'fresh');toast(t('saved'))}}
 const gone=()=>store.get('deleted-seeds',[]);
-async function del(id){const p=await getFull(id);if(!p||!await ask(t('delQ'),t('delT',p.name),t('del'),t('cancel')))return;
+async function del(id){const p=await getFull(id);if(!p||!await ask(t('delQ'),t('delT',p.name+(lotsOf(p).length>1?' ('+[p.batch,expText(p)].filter(Boolean).join(', ')+')':'')),t('del'),t('cancel')))return;
  if(!await guarded(()=>remove(id)))return;const isSeed=seed().some(s=>s.id===id);if(isSeed)store.set('deleted-seeds',uniq([...gone(),id]));$('details').close();await refresh();
  toast(t('deleted'),async()=>{if(await guarded(()=>put(p))){store.set('deleted-seeds',gone().filter(x=>x!==id));await refresh()}})}
 
@@ -396,12 +414,12 @@ const gt=k=>G_TXT[lang][k];
 function simple(p){const g=p.simple||GUIDE[subOf(p)];if(!g||typeof g!=='object'){const b=pairs(p);return b?`<details class="sec plain" open><summary>${gt('title')}${ico('down')}</summary>${b}</details>`:''}const x=g[lang]||g.ru||g.uz||{},rs=(g.routes||[]).filter(r=>PIC[r]),src=/^https:\/\//.test(g.src||'')?g.src:'';
  return `<details class="sec plain" open><summary>${gt('title')}${ico('down')}</summary>${G_ROWS.filter(([k])=>x[k]).map(([k,i])=>`<div class="pl">${med(i)}<div><b>${gt(k)}</b><p>${esc(x[k])}</p></div></div>`).join('')}${pairs(p)}${rs.length?`<b class="plw">${gt('where')}</b><div class="opts">${rs.map(r=>`<button class="chip" type="button" data-act="route" data-v="${r}">${med(r==='drip'?'iv':'syringe')}${gt(r)}</button>`).join('')}</div>`:''}<p class="warnbox">${ico('triangle-alert')}<span>${gt('warn')}${src?` <a href="${esc(src)}" target="_blank" rel="noopener noreferrer">${gt('src')}</a>`:''}</span></p></details>`}
 // "Used together": every example is looked up in the owner's own stock, so buttons appear by themselves when a product is added
-function matches(x,self){return products.filter(q=>q.id!==self&&(x.m||[]).some(w=>w[0]==='@'?subOf(q)===w.slice(1)&&(!x.min||volOf(q).r==null||volOf(q).r>=x.min):norm([q.name,q.brand,q.purpose].join(' ')).includes(norm(w))))}
+function matches(x,self){const me=find(self),k=me?lotKey(me):'';return products.filter(q=>q.id!==self&&lotKey(q)!==k&&(x.m||[]).some(w=>w[0]==='@'?subOf(q)===w.slice(1)&&(!x.min||volOf(q).r==null||volOf(q).r>=x.min):norm([q.name,q.brand,q.purpose].join(' ')).includes(norm(w))))}
 function pairs(p){const list=Array.isArray(p.simple?.pairs)?p.simple.pairs:[],nm=x=>x[lang]||x.ru||'';
  const chip=q=>{const st=stockOf(q),e=expState(q);return `<button class="chip have" type="button" data-act="info" data-id="${esc(q.id)}">${med(iconOf(q))}<span>${esc(q.name)}${spec(q)&&!norm(q.name).includes(norm(spec(q)))?' <small>'+esc(spec(q))+'</small>':''}</span>${e==='expired'?`<span class="is-expired">${ico('bad')}</span>`:`<b>${st==='none'?'0':hasQty(q)?num(q.quantity):''}</b>`}${ico('right')}</button>`};
- const rows=list.map(x=>{const f=matches(x,p.id);return `<div class="pr"><p><b>${esc(nm(x.n||{}))}</b>${x.why?' '+esc(nm(x.why)):''}</p>${f.length?`<div class="opts">${f.slice(0,6).map(chip).join('')}</div>`:`<span class="nohave">${gt('nohave')}</span>`}</div>`}).join('');
- const back=products.filter(q=>q.id!==p.id&&(q.simple?.pairs||[]).some(x=>matches(x,q.id).some(z=>z.id===p.id)));
- return (rows?`<b class="plw">${gt('pairs')}</b>${rows}`:'')+(back.length?`<b class="plw">${gt('back')}</b><div class="opts">${back.map(chip).join('')}</div>`:'')}
+ const row=x=>{const f=joined(matches(x,p.id));return `<div class="pr"><p><b>${esc(nm(x.n||{}))}</b>${x.why?' '+esc(nm(x.why)):''}</p>${f.length?`<div class="opts">${f.slice(0,6).map(chip).join('')}</div>`:`<span class="nohave">${gt('nohave')}</span>`}</div>`},part=(no,k)=>{const h=list.filter(x=>!x.no===!no).map(row).join('');return h?`<b class="plw ${no?'is-soon':''}">${no?ico('triangle-alert'):''}${gt(k)}</b>${h}`:''};
+ const from=no=>joined(products.filter(q=>q.id!==p.id&&(q.simple?.pairs||[]).some(x=>!x.no===!no&&matches(x,q.id).some(z=>z.id===p.id)))),tail=(no,k)=>{const b=from(no);return b.length?`<b class="plw ${no?'is-soon':''}">${no?ico('triangle-alert'):''}${gt(k)}</b><div class="opts">${b.map(chip).join('')}</div>`:''};
+ return part(0,'pairs')+part(1,'avoid')+tail(0,'back')+tail(1,'backno')}
 function route(k){const d=$('panel');d.innerHTML=head(gt(k))+`<div class="sh-body pics">${PIC[k](G_TXT[lang])}<p>${gt(k+'_t')}</p>${k==='iv'?`<p>${gt('cap')}</p>`:''}<p class="warnbox">${ico('triangle-alert')}<span>${gt('warn')}</span></p></div>`;show(d);d.querySelector('.sh-body').scrollTop=0}
 const doctorText=()=>gt('lhead')+'\n'+[...products].filter(p=>stockOf(p)!=='none').sort((a,b)=>label(catOf(a)).localeCompare(label(catOf(b)),lang)||a.name.localeCompare(b.name,lang)).map(p=>{const v=spec(p),e=expText(p);return '• '+p.name+(v?', '+v:'')+(hasQty(p)?': '+num(p.quantity)+' '+unitLabel(p.unit):'')+(e?', '+gt('upto')+' '+e:'')+(expState(p)==='expired'?' ('+gt('exp')+')':'')}).join('\n');
 function doctor(){const d=$('panel');d.innerHTML=head(gt('list'))+`<div class="sh-body"><pre class="dlist">${esc(doctorText())}</pre></div><div class="sh-foot"><button class="solid" type="button" data-act="copylist">${ico('check')}${gt('copy')}</button></div>`;show(d)}
@@ -415,6 +433,7 @@ const A={
  menu:b=>menu(b.dataset.v,b),
  exp(b){const v=b.dataset.v;F.exp=F.exp.includes(v)?F.exp.filter(x=>x!==v):[v];fresh()},unfilter(b){const {k,v}=b.dataset;F[k]=v?F[k].filter(x=>x!==v):[];fresh()},
  cat(b){F={...F,cat:b.dataset.v,sub:'',types:[]};closeMenu();fresh()},sub1(b){F.sub=F.sub===b.dataset.v?'':b.dataset.v;fresh()},
+ lots(b){S.lots=b.dataset.v;store.set('view',S);closeMenu();fresh();if($('details').open&&detailId)details(detailId,true)},lot:b=>details(b.dataset.id),
  layout(b){S.view=b.dataset.v;store.set('view',S);closeMenu();fresh()},
  reset(b){F={...F0};if(!b.closest('#menu'))$('search').value='';closeMenu();fresh()},
  tick(b){tick(b.dataset.k,b.dataset.v);fresh();remenu()},tickall(b){F[b.dataset.k]=[];if(b.dataset.k==='types')F.cat=F.sub='';fresh();remenu()},
