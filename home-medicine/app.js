@@ -188,7 +188,7 @@ function render(){LM=null;document.body.dataset.view=isList()?'list':S.view;find
 const fresh=()=>{shown=0;render();if(isList()){if(scrollY)scrollTo(0,0);return}const y=$('bar').offsetTop;if(scrollY>y&&$('searchRow').getBoundingClientRect().top<=1)scrollTo(0,$('searchRow').offsetTop)};
 function chrome(){document.documentElement.lang=lang;document.title='HOME MEDICINE · '+t('title');$('pageTitle').textContent=t('title');$('search').placeholder=t('search');$('search').setAttribute('aria-label',t('search'));$('searchIcon').innerHTML=ico('search');
  $('langBtn').textContent=t('other');$('helpBtn').innerHTML=ico('unknown');$('helpBtn').title=t('help');$('helpBtn').setAttribute('aria-label',t('help'));$('filterBtn').title=t('filters');$('filterBtn').setAttribute('aria-label',t('filters'));$('addTop').innerHTML=ico('plus')+t('add');
- const b=!$('backupView').hidden,tab=(v,i,on)=>`<button type="button" data-act="view" data-v="${v}" ${on?'aria-current="page"':''}>${ico(i)}${t(v)}</button>`;
+ const b=!$('backupView').hidden,tab=(v,i,on)=>`<button type="button" data-act="${v==='catalog'?v:'view'}" data-v="${v}" ${v==='catalog'?'aria-haspopup="menu" ':''}${on?'aria-current="page"':''}>${ico(i)}${t(v)}</button>`;
  $('tabs').innerHTML=tab('catalog','layout-grid',!b)+tab('backup','archive',b);
  $('dock').innerHTML=tab('catalog','layout-grid',!b)+`<button class="solid" type="button" data-act="add">${ico('plus')}${t('add')}</button>`+tab('backup','archive',b)}
 let catalogY=0;
@@ -225,6 +225,7 @@ function menuHtml(v){
  if(v==='sort')return `<b class="mh">${t('sort')}</b>`+Object.keys(SORTS).map(k=>mi('pick',`data-k="sort" data-v="${k}"`,t('s_'+k),{on:S.sort===k,icon:S.sort===k?ico(S.dir?'arrow-down':'arrow-up'):'<i class="gap"></i>',sub:S.sort===k?dirText():''})).join('');
  if(v==='group'){const g=GROUPS[S.group];return `<b class="mh">${t('group')}</b>`+Object.keys(GROUPS).map(k=>mi('pick',`data-k="group" data-v="${k}"`,t('g_'+k),{on:S.group===k,icon:S.group===k?ico('check'):'<i class="gap"></i>'})).join('')+(g?'<hr>'+mi('foldall','data-v="1"',t('foldAll'),{icon:ico('fold')})+mi('foldall','data-v=""',t('openAll'),{icon:ico('unfold')}):'')+`<hr><b class="mh">${t('showOnly')}</b>`+checks({volume:'vol',maker:'maker',brand:'brand',expiry:'exp'}[S.group]||'types')}
  if(v==='filters')return `<b class="mh">${t('filters')}</b>`+['types','vol','maker','brand','exp','stock'].map(k=>mi('menu',`data-v="f-${k}"`,t('f_'+k),{sub:F[k].length?String(F[k].length):'',cls:'go'})+'').join('')+(Object.values(F).some(x=>x.length)?'<hr>'+mi('reset','',t('reset'),{icon:ico('x')}):'');
+ if(v==='catalog'){const n=counts(),all=joined(products).length,has=byCount(allCats().filter(c=>n.c[c]),n.c),none=allCats().filter(c=>!n.c[c]);return `<b class="mh">${t('catalog')}</b>`+mi('go','data-v=""',t('allItems'),{on:!F.cat,icon:ico('layout-grid'),sub:String(all),cls:'b'})+has.map(c=>mi('go',`data-v="${esc(c)}"`,label(c),{on:F.cat===c&&!F.sub,icon:med(catIcon(c)),sub:String(n.c[c]),cls:'b'})+byCount(Object.keys(n.s[c]),n.s[c]).filter(b=>b!=='Boshqa'||Object.keys(n.s[c]).length>1).map(b=>mi('go',`data-v="${esc(c+'\t'+b)}"`,label(b),{on:F.cat===c&&F.sub===b,icon:med(subIcon(b,c)),sub:String(n.s[c][b]),cls:'child'})).join('')).join('')+(none.length?'<hr>'+none.map(c=>mi('go',`data-v="${esc(c)}"`,label(c),{icon:med(catIcon(c)),sub:'0',cls:'nil'})).join(''):'')}
  if(v==='cats'){const n=counts();return `<div class="cgrid">${byCount(allCats(),n.c).map(k=>`<button class="cat" type="button" data-act="cat" data-v="${esc(k)}" style="--tint:${TINT[k]||'#9db0a8'}"><span class="ring">${med(catIcon(k))}${n.c[k]?`<b>${n.c[k]}</b>`:''}</span><span class="nm">${esc(label(k))}</span></button>`).join('')}</div>`}
  if(v.startsWith('f-'))return mi('menu','data-v="filters"',t('f_'+v.slice(2)),{icon:ico('left'),cls:'b'})+'<hr>'+checks(v.slice(2));
  const c=COLS[v.slice(4)];return sortPair(c.sort)+`<hr>${c.key==='brand'?`<b class="mh">${t('brand')}</b>`:''}`+checks(c.key)}
@@ -429,7 +430,11 @@ const A={
  route:b=>route(b.dataset.v),doctor,async copylist(){try{await navigator.clipboard.writeText(doctorText());toast(gt('copied'))}catch(e){toast(e.message)}},
  leaflet,feed:()=>feed(true),async paste(){let v='';try{v=await navigator.clipboard.readText()}catch{}if(takeKey(v.trim())){renderBackup();feed(true)}else toast(t('f_nokey'))},
  bg(b){bg=b.dataset.v;store.set('bg',bg);document.documentElement.dataset.bg=bg;document.querySelectorAll('.bgs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===bg))},
- view:b=>view(b.dataset.v),lang(){lang=lang==='uz'?'ru':'uz';store.set('lang',lang);chrome();render()},help:panelHelp,add:()=>editor(null),
+ view:b=>view(b.dataset.v),
+ home(){closeMenu();document.querySelectorAll('dialog[open]').forEach(d=>d.close());F={...F0};$('search').value='';if($('catalogView').hidden)view('catalog');shown=0;render();scrollTo(0,0)},
+ catalog(b){const box=b.closest('nav').id;if($('catalogView').hidden)view('catalog');menu('catalog',$(box).querySelector('[data-act=catalog]'))},
+ go(b){const [cat,sub='']=b.dataset.v.split('\t');if(!cat)$('search').value='';F={...F0,cat,sub};closeMenu();shown=0;render();scrollTo(0,0)},
+lang(){lang=lang==='uz'?'ru':'uz';store.set('lang',lang);chrome();render()},help:panelHelp,add:()=>editor(null),
  menu:b=>menu(b.dataset.v,b),
  exp(b){const v=b.dataset.v;F.exp=F.exp.includes(v)?F.exp.filter(x=>x!==v):[v];fresh()},unfilter(b){const {k,v}=b.dataset;F[k]=v?F[k].filter(x=>x!==v):[];fresh()},
  cat(b){F={...F,cat:b.dataset.v,sub:'',types:[]};closeMenu();fresh()},sub1(b){F.sub=F.sub===b.dataset.v?'':b.dataset.v;fresh()},

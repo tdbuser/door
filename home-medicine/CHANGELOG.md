@@ -167,3 +167,7 @@
 - Filters by expiry look at each series; "low stock" looks at the whole product when joined.
 - `simple.pairs[].no` = 1: products that do not go well together, shown under a warning, on both products.
 - The owner now wants each product added right after its photos, without waiting for the whole batch.
+
+## 2026-12-26 — v22 (Claude): logo and Catalog button
+- Logo with the name = home: closes windows, clears search and filters, shows all products from the top. The chosen view and sorting stay.
+- "Catalog" in the bottom bar (and in the top tabs on wide screens) opens a small list: all products, categories and subcategories with counts, empty categories at the end.
