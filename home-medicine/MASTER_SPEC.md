@@ -58,3 +58,11 @@ HL-005 va HL-002 boshlang‘ich yozuvlari. HL-002 ning EXP sanasi faqat hisoblan
 - Separate stock: 3 pcs.
 - Manufacture month: 2026-11; expiry month: 2031-11 (user-confirmed). Exact day remains unspecified and is not displayed as confirmed.
 - Barcode 4780016404400; needle 22G × 1¼″ (0.7 × 32 mm); sterile EO; storage +5…+40 °C.
+
+
+## 12. Navigation and usability
+- First screen is a dashboard with stock summary, expiry attention list and quick actions.
+- Primary navigation: overview, catalogue, backup.
+- Catalogue search is visible immediately; advanced filters and sorting are grouped and collapsible.
+- Mobile navigation stays available at the bottom; desktop navigation sits above the content.
+- Preserve existing CRUD, photos, IndexedDB, filters, sorting and JSON backup/restore.
