@@ -8,3 +8,5 @@
 - 2026-12-26: IndexedDB is the local-first storage for records and uploaded photos; JSON export/import is the backup route.
 - 2026-12-26: Do not imply cloud synchronization exists until a backend is implemented and tested.
 - 2026-12-26: Estimated expiry dates must be explicitly labelled as estimates until confirmed from package EXP marking.
+
+- 2026-12-26: HEALTH LINE 5 ml stock is split into 8 units with expiry year 2030 and 1 unit with expiry year 2031; month/day are unknown and must not be invented.
