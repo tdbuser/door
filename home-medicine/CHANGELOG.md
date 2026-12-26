@@ -134,3 +134,7 @@
 - Volumes are compared by value ("5мл" = "5 ml" = "5,0 ml"); an empty field is read from the name. Stored text is never changed.
 - Menus offer only values possible with the other filters, as in Excel, and have a search box when there are more than 10 values.
 - Verified in Chromium: 78 regression checks + a short run for these functions. Not verified on the iPhone.
+
+## 2026-12-26 — v16 (Claude)
+- Compact list: the manufacturer stands under the product name, next to the volume, and never goes past the name column.
+- Compact list: header, search, categories, sorting and column headers stay in place while the products scroll. In the card views only the search stays.
