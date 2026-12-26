@@ -178,3 +178,8 @@
 
 ## 2026-12-27 — v24 (Claude)
 - Record field `simple.ban` {ru,uz}: red "do not take" box at the top of details, for products with an official warning.
+
+## 2026-12-27 — v25 (Claude)
+- Every photo the owner sent is kept on the card (22 added). Rule: never drop an owner's photo; cut it out neatly.
+- New record field `tr` = {photo signature: {ru,uz}}: translation of printed text that is not Russian or Uzbek. Signature = length + last 24 characters of the data URL. Shown under the photo in the viewer (`.v-cap`) and as «Перевод надписей» in details (`trList`).
+- Future products: attach all photos and fill `tr` for foreign inscriptions.
