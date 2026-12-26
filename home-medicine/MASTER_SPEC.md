@@ -66,3 +66,12 @@ HL-005 va HL-002 boshlang‘ich yozuvlari. HL-002 ning EXP sanasi faqat hisoblan
 - Catalogue search is visible immediately; advanced filters and sorting are grouped and collapsible.
 - Mobile navigation stays available at the bottom; desktop navigation sits above the content.
 - Preserve existing CRUD, photos, IndexedDB, filters, sorting and JSON backup/restore.
+
+
+## 13. Visual catalogue interaction
+- Landing view is a compact image-led catalogue.
+- Card hierarchy: large image, product name, concise quantity/expiry indicators, one Details action.
+- Image tap opens a dedicated photo viewer; Details opens product information separately.
+- Full product metadata remains available inside expandable groups; fields are not deleted.
+- Search stays visible; sorting is compact; category and expiry filters sit behind a filter control.
+- Preserve all existing data and inventory operations.
