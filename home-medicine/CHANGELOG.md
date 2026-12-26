@@ -12,3 +12,8 @@
 - Added Kiddi 2 ml disposable syringe, quantity 3, with manufacturer, connection type, needle size and package date information.
 - Barcode left blank pending clearer photo; expiry month is marked estimated.
 - Updated seed migration so existing local catalogues receive missing starter records without overwriting user entries.
+
+## 2026-12-26 — HEALTH LINE 5 ml quantity and expiry update
+- Recorded 8 units expiring in 2030 and 1 unit expiring in 2031.
+- Added barcode 4780016400020, needle dimensions, EO sterilization and package storage range.
+- Added year-only expiry display and migration of the untouched starter record; service-worker cache version bumped to v2.
