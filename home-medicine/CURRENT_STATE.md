@@ -54,3 +54,12 @@ No further input required to open the MVP. For cloud sync, owner must later choo
 - Package: 5 ml; needle 22G × 1¼ in (0.7 × 32 mm); sterile EO; storage +5…+40 °C; stated shelf life 5 years.
 - Manufacturer/packaging line: NAVBAHOR SANOAT; barcode read as 4780016404400 (EAN-13 checksum valid).
 - Record is separate from the earlier 8 units (2030) and 1 unit (2031, month not specified).
+
+
+## 2026-12-26 — Navigation and usability redesign
+- Reorganized the first screen into a clear dashboard with four summary counters, quick actions and an attention list.
+- Added three destinations: overview, product catalogue, and backup.
+- Catalogue search is immediately visible; category, expiry and sort controls are grouped in a collapsible Filters and sorting panel.
+- Added compact persistent navigation on mobile and horizontal navigation on desktop.
+- Preserved IndexedDB, product forms, photos, CRUD, search/filter/sort and JSON backup/restore. Service-worker cache bumped to v4.
+- Deployment propagation and real-device testing are still pending.
