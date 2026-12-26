@@ -79,3 +79,12 @@ Open the published URL, test a new record, upload original product photos, reloa
 - Still required: verify deployed page and test core flows in iPhone Safari (add/edit, photos, search/filter, export/import, reload persistence).
 
 - Final polish: desktop has only the top navigation; mobile keeps the bottom navigation. Catalogue does not auto-focus search on entry, preventing an unwanted mobile keyboard pop-up. Cache v5.
+
+
+## 12. Visual catalogue redesign — 2026-12-26
+- Landing page changed to a compact image-led catalogue.
+- Product image opens a dedicated photo viewer without opening details.
+- Separate Details action opens a structured modal with all metadata grouped in expandable sections.
+- Search stays visible; sorting is compact; category/expiry filters are behind a filter icon.
+- Existing IndexedDB records, photos, CRUD, search/filter/sort and JSON backup/restore are preserved. Cache v6.
+- Must test on iPhone Safari: image zoom, multiple photos, details/edit/delete, add, search, sort/filter, backup/restore and reload persistence.
