@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## v38 — 2026-12-27 — Claude
+- Complaint sheet: one ordered plan on top (home, own kit, buy without prescription, doctor, prescription only).
+
 ## v37 — 2026-12-27 — Claude
 - Family checklist `checks.html` + `checks.js` (blinking banner on main page, data in localStorage only). `risk.html`: consequences, kidney stone, eyes, memory.
 
