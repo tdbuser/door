@@ -52,3 +52,9 @@ HL-005 va HL-002 boshlang‘ich yozuvlari. HL-002 ning EXP sanasi faqat hisoblan
 - Needle: 22G × 1¼″ (0.7 × 32 mm); sterile EO.
 - Package states 5-year shelf life and storage +5…+40 °C.
 - Exact manufacture date and EXP month/day remain unconfirmed. The interface must show only the confirmed year, not imply a confirmed month/day.
+
+
+## 11. HEALTH LINE / NAVBAHOR SANOAT 5 ml batch
+- Separate stock: 3 pcs.
+- Manufacture month: 2026-11; expiry month: 2031-11 (user-confirmed). Exact day remains unspecified and is not displayed as confirmed.
+- Barcode 4780016404400; needle 22G × 1¼″ (0.7 × 32 mm); sterile EO; storage +5…+40 °C.
