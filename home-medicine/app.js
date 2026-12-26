@@ -251,7 +251,7 @@ ${ph.some(isCut)?swatches():''}<h3 class="d-title">${esc(p.name)}</h3>${spec(p)?
 <div class="facts"><div class="fact"><small>${t('quantity')}</small><div class="step">${`<button type="button" data-act="step" data-v="-1" aria-label="${t('minus')}" ${q?'':'disabled'}>${ico('minus')}</button>`}<span class="big" aria-live="polite">${q==null?'?':num(q)} <em>${esc(unitLabel(p.unit))}</em></span><button type="button" data-act="step" data-v="1" aria-label="${t('plus')}">${ico('plus')}</button></div>${q==null?`<p>${t('noQty')}</p>`:st!=='has'&&draftQty==null?`<p class="${st==='none'?'is-expired':'is-soon'}">${t('st_'+st)}</p>`:''}</div>
 <div class="fact"><small>EXP</small><div class="big is-${s}">${ico(EXP_ICON[s])}${esc(expText(p)||'—')}</div><p><span class="is-${s}">${t(s)}</span>${assumed(p)?'<br>'+t('p_assumed'):prec==='year'||prec==='month'?'<br>'+t('p_'+prec):''}</p></div>
 ${draftQty!=null&&draftQty!==(hasQty(p)?Number(p.quantity):null)?`<button class="solid" type="button" data-act="saveqty">${ico('check')}${t('saveQty')}: ${hasQty(p)?num(p.quantity):'?'} → ${num(draftQty)}</button>`:''}</div>
-${lots(p)}
+${p.simple?.ban?`<p class="ilred">${ico('triangle-alert')}<span>${esc(p.simple.ban[lang]||p.simple.ban.ru)}</span></p>`:''}${lots(p)}
 ${leafUrl(p)?`<button class="ghost wide-btn" type="button" data-act="leaflet">${ico('leaf')}${t('leaflet')}</button>`:''}
 ${simple(p)}
 ${sec(t('sec_main'),[[t('brand'),p.brand],[t('manufacturer'),p.manufacturer],[t('volume'),p.volume],[t('needle'),p.needle]]).replace('<details','<details open')}

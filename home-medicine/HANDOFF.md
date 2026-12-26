@@ -251,3 +251,6 @@ Open the published URL, test a new record, upload original product photos, reloa
 ## 2026-12-26 — v23 (Claude): "What hurts"
 - New section (category strip, Catalog list): 23 complaints. Each page shows which doctor to see, danger signs for calling 103, matching products at home with photo/quantity/date, supplies (syringes, alcohol, cotton appear when an injection product is found), what is not at home, and a short text to copy for the doctor.
 - Data in `ills.js`: `GR` groups with search words, `ILLS` complaints. Products are matched by words in name/brand/purpose, or directly by the record field `simple.ills`. When adding a product, write its active substance into `purpose` in Russian. No doses and no advice what to take.
+
+## 2026-12-27 — v24 (Claude)
+- Record field `simple.ban` {ru,uz}: red "do not take" box at the top of details, for products with an official warning.
