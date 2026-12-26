@@ -1,4 +1,4 @@
-# NEXT_CHAT — start here (short). Written by Claude, 2026-12-27, site v29
+# NEXT_CHAT — start here (short). Written by Claude, 2026-12-27, site v30
 
 The owner writes Russian, from an iPhone, often by voice. Answer in short, simple Russian. His limits are small: few steps, few screenshots, no re-reading of long files. Details only when needed: HANDOFF.md (history), CURRENT_STATE.md, AI-ROLES.md (roles). **This file is enough for daily work.**
 
@@ -32,8 +32,8 @@ Excel-like sort/filter, small menus, OLX-like categories, dense views; product d
 He sends `semka-XXXX.zip`. Do: `python3 tools/fromzip.py zip --look /home/claude/priv/x`, look ONLY at sheet.jpg + leaflet-*.jpg (+info.json), write text.json outside the repo, then `HM_KEY=... python3 tools/fromzip.py zip text.json` (replaces steps 3-5 above), key check, commit, push.
 Not tried on a real iPhone: ask him to report bad corners or share problems.
 
-## NEXT: steps for each complaint (owner asked 2026-12-27)
-General «Лечение по шагам» is done (v28, `STEPS` in ills.js, `steps()` in app.js). He wants the same for each illness: what first, what next, when vitamins. Add to each of the 23 complaints in `ILLS` its own short steps (ru, uz), checked against NHS/WHO pages, no doses, the doctor decides; show on the complaint page with the products he has next to their step.
+## Done: steps per complaint (v30)
+`ILL_STEPS` in ills.js. Skin and eye have no checked source yet.
 
 ## Waiting for the owner (do not push)
 - Leaflets for two expired products whose notes say the leaflet is missing or from another factory.

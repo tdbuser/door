@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## v30 — 2026-12-27 — Claude
+- Own steps for each of 23 complaints (`ILL_STEPS` in ills.js, ru/uz), products under their step (not expired). 21 checked against NHS pages; skin and eye not checked.
+
 ## v29 — 2026-12-27 — Claude
 - «Съёмка» (shoot.js): photos by slot, auto corners, drag/rotate, warnings, draft saved at once, one zip for Claude. `tools/fromzip.py`. Tested in Chromium at phone width, not in Safari.
 
