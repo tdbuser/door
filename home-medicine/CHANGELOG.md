@@ -29,5 +29,7 @@
 - Added three destinations: overview, product catalogue, and backup.
 - Catalogue search is immediately visible; category, expiry and sort controls are grouped in a collapsible Filters and sorting panel.
 - Added compact persistent navigation on mobile and horizontal navigation on desktop.
-- Preserved IndexedDB, product forms, photos, CRUD, search/filter/sort and JSON backup/restore. Service-worker cache bumped to v4.
+- Preserved IndexedDB, product forms, photos, CRUD, search/filter/sort and JSON backup/restore. Service-worker cache bumped to v5.
 - Deployment propagation and real-device testing are still pending.
+
+- Final polish: removed duplicate desktop navigation and prevented automatic keyboard opening when entering the catalogue. Cache version v5.
