@@ -102,3 +102,7 @@ The first screen is a dashboard. Use the navigation to open **Umumiy** (overview
 
 ## Полное задание на редизайн для Claude
 Перед передачей проекта Claude обязательно передайте файл [`CLAUDE_REDESIGN_BRIEF.md`](./CLAUDE_REDESIGN_BRIEF.md). В нём собраны все требования владельца, текущие данные, ограничения, этапы реализации и критерии приёмки.
+
+
+## 2026-12-26 — Current version: v12 (redesign by Claude)
+Earlier interface descriptions above are historical. The app is now split into `index.html`, `styles.css`, `i18n.js`, `icons.js`, `app.js`. Full list of changes, checks and open points: last section of `HANDOFF.md`.

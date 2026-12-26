@@ -86,3 +86,28 @@
 - Missing photos show a clear category-inspired visual placeholder and photo-add action; no fake medicine package photos are used.
 - Summary chips now use large visual numbers and compact pictograms. Existing inventory data, search, filters, grouping, sorting, editing, photo storage and backups are retained.
 - JavaScript syntax parsed successfully. Real iPhone Safari rendering and GitHub Pages deployment remain unverified.
+
+## 2026-12-26 — Full redesign by Claude (v12)
+**Files:** `index.html` (markup), `styles.css` (design), `i18n.js` (UZ/RU texts and Russian labels of stored values), `icons.js` (Lucide icons, ISC), `app.js` (logic), `sw.js`, `manifest.webmanifest`, `icon-*.png`. When any file changes, raise `?v=12` in `index.html` and `sw.js` and the cache name in `sw.js` together.
+
+**What changed**
+- Photo-first catalogue: 2 columns on phones, 3 on tablets, 4–5 on desktop. Photo tap = viewer only (pinch, double tap, swipe, wheel, keys); info icon = details (bottom sheet on phones, side panel on desktop); empty photo = add photo directly.
+- Combined filters (category, subcategory, expiry, stock, brand), 8 sort modes with direction, 5 grouping modes, clickable expiry counters, totals separated by unit.
+- Details with −/+ stock change that is written only after a separate Save tap; last 50 changes kept in `stockLog`.
+- Expiry entry as year / month / day; unknown parts stay unknown.
+- Custom categories and subcategories without case/spelling duplicates. UZ/RU switch translates labels only, never stored data.
+- Import checks the file and offers: only new / merge / replace all (replace first downloads a copy of the current catalogue).
+
+**Old bugs fixed**
+- Editing any record cleared `expiryEstimated`, so a month-only date looked like an exact day.
+- The "size / model" field in the form was not saved.
+- Deleted starter records came back after reload (their IDs are now remembered in `localStorage` `hm-deleted-seeds`).
+- The service worker deleted caches of other apps on the same `tdbuser.github.io` address and served the old page first. It is now network-first with offline fallback.
+
+**Data:** `DB_NAME`, `DB_VERSION`, store, keys, `seed()` and backup `version: 1` are unchanged. New optional fields: `packs`, `minQty`, `stockLog`, `expiryAssumed`. New photos are saved as JPEG up to 2400 px; existing photos are untouched.
+
+**Verified** (automated run in Chromium, phone 390×844 with touch and desktop 1440×900): upgrade from v11 with user records and a photo leaves every record identical; add/edit/delete/undo; several photos and cover; viewer; search; combined filters; sorting; grouping; export; import in merge and replace modes; damaged file refused; reload; offline start; widths 320–1440 without overflow or overlaps; no JavaScript errors.
+
+**Not verified:** a real iPhone / Safari (including camera, HEIC photos, share sheet for backup), Android device, "only new" import mode.
+
+**Next step:** open the site on the iPhone, attach the real package photos, save a backup file.

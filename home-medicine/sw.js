@@ -1,1 +1,17 @@
-const CACHE='home-medicine-v11';const FILES=['./','./index.html','./manifest.webmanifest'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(cached=>cached||fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r}).catch(()=>caches.match('./index.html'))))});
+const PREFIX='home-medicine-',CACHE=PREFIX+'v12';
+const FILES=['./','./index.html','./styles.css?v=12','./icons.js?v=12','./i18n.js?v=12','./app.js?v=12','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  // Only this app's caches: other projects share the same tdbuser.github.io origin
+  const old=(await caches.keys()).filter(k=>k.startsWith(PREFIX)&&k!==CACHE);
+  await Promise.all(old.map(k=>caches.delete(k)));await self.clients.claim();
+  // v11 and older served the page from cache first and could not refresh themselves
+  if(old.some(k=>Number(k.slice(PREFIX.length+1))<=11))for(const c of await self.clients.matchAll({type:'window'}))c.navigate(c.url).catch(()=>{});
+})()));
+// Network first, cache when offline or slow. IndexedDB data is never touched here.
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
+  e.respondWith((async()=>{const c=await caches.open(CACHE),hit=await c.match(r)||(r.mode==='navigate'?await c.match('./index.html'):undefined);
+    const net=fetch(r.mode==='navigate'?r.url:r,{cache:'no-cache'}).then(x=>{if(x.ok)e.waitUntil(c.put(r.mode==='navigate'?'./index.html':r,x.clone()));return x});
+    if(!hit)return net;net.catch(()=>{});
+    return Promise.race([net.then(x=>x.ok?x:hit).catch(()=>hit),new Promise(ok=>setTimeout(()=>ok(hit),3500))]);
+  })());});

@@ -110,3 +110,7 @@ HL-005 va HL-002 boshlang‘ich yozuvlari. HL-002 ning EXP sanasi faqat hisoblan
 - Missing photos show a clear category-inspired visual placeholder and photo-add action; no fake medicine package photos are used.
 - Summary chips now use large visual numbers and compact pictograms. Existing inventory data, search, filters, grouping, sorting, editing, photo storage and backups are retained.
 - JavaScript syntax parsed successfully. Real iPhone Safari rendering and GitHub Pages deployment remain unverified.
+
+
+## 2026-12-26 — Current version: v12 (redesign by Claude)
+Earlier interface descriptions above are historical. The approved specification is `CLAUDE_REDESIGN_BRIEF.md`; it is implemented in v12. Full list of changes, checks and open points: last section of `HANDOFF.md`.
