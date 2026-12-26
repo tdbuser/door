@@ -22,7 +22,7 @@ const dirty=ids=>store.set('dirty',ids);
 const sig=ph=>ph.length?ph[0].length+ph[0].slice(-32):'';
 const isCut=s=>/^data:image\/(webp|png)/.test(s||'');
 async function thumbOf(src){try{const cut=isCut(src);const im=new Image();im.src=src;await im.decode();const k=Math.min(1,(cut?320:480)/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const x=c.getContext('2d');if(!cut){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(im,0,0,c.width,c.height);return cut?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.78)}catch{return src}}
-async function lighten(p,old){const ph=fullPhotos(p),{photos,thumb,thumbFor,...l}=p;l._n=ph.length;l._s=sig(ph);l._c=isCut(ph[0]);l._t=!ph.length?'':thumb&&thumbFor===l._s?thumb:old&&old._s===l._s?old._t:await thumbOf(ph[0]);return l}
+async function lighten(p,old){const ph=fullPhotos(p),{photos,thumb,thumbFor,shoot,...l}=p;l._n=ph.length;l._s=sig(ph);l._c=isCut(ph[0]);l._t=!ph.length?'':thumb&&thumbFor===l._s?thumb:old&&old._s===l._s?old._t:await thumbOf(ph[0]);return l}
 let LM=null;
 function place1(l){LM=null;const i=products.findIndex(x=>x.id===l.id);i<0?products.push(l):products[i]=l}
 async function put(p){dirty([...store.get('dirty',[]),p.id]);await write(s=>s.put(p));const l=await lighten(p,find(p.id));await cwrite(s=>s.put(l));place1(l);dirty(store.get('dirty',[]).filter(x=>x!==p.id))}
@@ -317,6 +317,7 @@ function editor(p,pre){const d=$('editor'),x=p||{category:F.cat||'Dori vositasi'
  const sec=(title,body,open)=>`<details class="sec" ${open?'open':''}><summary>${title}${ico('down')}</summary><div class="f">${body}</div></details>`;
  const units=uniq([...UNITS,unitKey(x.unit||'')]);
  d.innerHTML=head(t(p?'editItem':'newItem'))+`<form class="sh-body" id="form" novalidate><div class="f">
+${p?'':`<button class="solid sh-wide" type="button" data-act="shoot">${ico('camera')}${sh_st('btn')}</button>`}
 ${inp('name','','required')}
 <div class="fl"><span class="cap">${t('photos')}</span><div class="thumbs" id="thumbs"></div><input id="f_photos" type="file" accept="image/*" multiple hidden></div>
 ${inp('quantity','h','inputmode="decimal"')}<div class="fl h"><label for="f_unit">${t('unit')}</label><select class="in" id="f_unit">${units.map(u=>`<option value="${esc(u)}" ${u===unitKey(x.unit||'')?'selected':''}>${esc(unitLabel(u))}</option>`).join('')}</select></div>
@@ -400,7 +401,7 @@ function takeKey(text){const m=String(text).match(/(?:^|[#&]k=)([\w-]{43})(?:$|&
 if(takeKey(location.hash))history.replaceState(null,'',location.pathname+location.search);
 // Stock and the owner's own photos always stay; the rest is updated from the prepared record
 const MINE=['quantity','remaining','unit','packs','minQty','stockLog','created'];
-function mergeFeed(old,inc){if(!old)return {...inc,created:Date.now(),updated:Date.now()};const n={...old};for(const [k,v] of Object.entries(inc))if(!MINE.includes(k)&&k!=='photos'&&v!==''&&v!=null)n[k]=v;MINE.forEach(k=>{if((n[k]==null||n[k]==='')&&inc[k]!=null)n[k]=inc[k]});const before=new Set(old.feedPhotos||[]),sg=x=>x.length+x.slice(-24);n.photos=[...inc.photos,...fullPhotos(old).filter(x=>!before.has(sg(x))&&!inc.photos.includes(x))];n.feedPhotos=inc.photos.map(sg);n.updated=Date.now();return n}
+function mergeFeed(old,inc){if(!old)return {...inc,created:Date.now(),updated:Date.now()};const n={...old};delete n.shoot;for(const [k,v] of Object.entries(inc))if(!MINE.includes(k)&&k!=='photos'&&v!==''&&v!=null)n[k]=v;MINE.forEach(k=>{if((n[k]==null||n[k]==='')&&inc[k]!=null)n[k]=inc[k]});const before=new Set(old.feedPhotos||[]),sg=x=>x.length+x.slice(-24);n.photos=[...inc.photos,...fullPhotos(old).filter(x=>!before.has(sg(x))&&!inc.photos.includes(x))];n.feedPhotos=inc.photos.map(sg);n.updated=Date.now();return n}
 let feeding=false;
 async function feed(manual){const key=store.get('key','');if(!key||feeding)return;feeding=true;let n=0;try{const get=async f=>{const x=await fetch('./feed/'+f,{cache:'no-store'});if(!x.ok)throw Error('HTTP '+x.status);return x};
   const list=(await (await get('index.json')).json()).items,done=store.get('feed',{}),todo=list.filter(i=>/^[\w-]+$/.test(i.f)&&done[i.f]!==i.r);if(todo.length){const k=await crypto.subtle.importKey('raw',b64(key),'AES-GCM',false,['decrypt']);

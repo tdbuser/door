@@ -1,4 +1,4 @@
-# NEXT_CHAT — start here (short). Written by Claude, 2026-12-27, site v28
+# NEXT_CHAT — start here (short). Written by Claude, 2026-12-27, site v29
 
 The owner writes Russian, from an iPhone, often by voice. Answer in short, simple Russian. His limits are small: few steps, few screenshots, no re-reading of long files. Details only when needed: HANDOFF.md (history), CURRENT_STATE.md, AI-ROLES.md (roles). **This file is enough for daily work.**
 
@@ -28,19 +28,11 @@ App files changed: raise `?v=` in index.html, sw.js, styles.css and `CACHE` in s
 ## Decisions already made
 Excel-like sort/filter, small menus, OLX-like categories, dense views; product data visible on the card; series together or apart; photo background by one tap; "What hurts" (`ills.js`); linked and bad combinations; «Инструкция» opens his photo of the leaflet first; expired = red box.
 
-## NEXT TASK (agreed): «Съёмка» inside the site, to save limits
-Button in «Добавить». Goal: Claude looks at 1-2 pictures instead of 7-10 and cuts nothing by hand.
-1. Slots, each can be skipped or repeated: 6 box sides, blister front/back (or bottle/tube), leaflet sides, other. Camera (`<input capture>`) or several photos from the gallery.
-2. For each photo: find the 4 corners automatically (plain JS on a small canvas, no heavy library), the owner can drag corners (big handles, magnifier), rotate by 90; straighten perspective, even out shadows, sharpen a little; never redraw letters. Rounded shapes: keep a crop.
-3. Warn about a blurred or dark photo and offer to retake.
-4. Result: sheet (collage) with a number, slots labelled, box sides, readable; the leaflet as separate pages, not squeezed into the collage.
-5. Draft product is saved on the phone at once with all photos (id = the number), so nothing is lost if he closes the page.
-6. «Отправить Claude» makes ONE `.zip` (stored, no library needed): `sheet.jpg`, `leaflet-1.jpg`…, `photos/*.webp` in full quality, `info.json` {id, slots, quantity, comment}. Share sheet (`navigator.share({files})`), fallback download. A zip costs almost no limits: Claude unpacks it, looks only at the sheet and leaflet, and takes the photos for the feed by script. Feed record uses the same id, so the draft is completed, not doubled (identical photos are not repeated by `mergeFeed`).
-7. Write `tools/fromzip.py`: zip + text JSON -> record -> feed.
-8. Translation and «Простыми словами» stay with Claude; the page cannot do them well offline.
-Test on phone width with real-like photos; say honestly that Safari itself was not tested.
+## «Съёмка» is done (v29)
+He sends `semka-XXXX.zip`. Do: `python3 tools/fromzip.py zip --look /home/claude/priv/x`, look ONLY at sheet.jpg + leaflet-*.jpg (+info.json), write text.json outside the repo, then `HM_KEY=... python3 tools/fromzip.py zip text.json` (replaces steps 3-5 above), key check, commit, push.
+Not tried on a real iPhone: ask him to report bad corners or share problems.
 
-## THEN: steps for each complaint (owner asked 2026-12-27)
+## NEXT: steps for each complaint (owner asked 2026-12-27)
 General «Лечение по шагам» is done (v28, `STEPS` in ills.js, `steps()` in app.js). He wants the same for each illness: what first, what next, when vitamins. Add to each of the 23 complaints in `ILLS` its own short steps (ru, uz), checked against NHS/WHO pages, no doses, the doctor decides; show on the complaint page with the products he has next to their step.
 
 ## Waiting for the owner (do not push)

@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## v29 — 2026-12-27 — Claude
+- «Съёмка» (shoot.js): photos by slot, auto corners, drag/rotate, warnings, draft saved at once, one zip for Claude. `tools/fromzip.py`. Tested in Chromium at phone width, not in Safari.
+
 ## 2026-12-26 — MVP v0.1
 - Added dedicated HOME MEDICINE page inside tdbuser/door.
 - Added IndexedDB local persistence, inventory cards, product form, photos, search, filters, sorting and JSON backup/restore.
