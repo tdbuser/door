@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## v31 — 2026-12-27 — Claude
+- «Для ориентира» per complaint (`ILL_MORE`): home care, over-the-counter substances, prescription-only in red. No doses. Not checked item by item against a source or Uzbek prescription rules.
+
 ## v30 — 2026-12-27 — Claude
 - Own steps for each of 23 complaints (`ILL_STEPS` in ills.js, ru/uz), products under their step (not expired). 21 checked against NHS pages; skin and eye not checked.
 
