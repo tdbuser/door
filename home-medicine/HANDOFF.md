@@ -112,3 +112,18 @@ Open the published URL, test a new record, upload original product photos, reloa
 - Image tap opens viewer when photo exists. Empty image tile opens edit form to add a photo. Small info icon opens details.
 - Visible card text limited to name, brand/category, volume, quantity and compact expiry status. Search, compact sort and filter remain available.
 - Source JavaScript syntax parsed after edit. Need verify visual layout and interactions in iPhone Safari; live Pages deployment not checked.
+
+
+## 2026-12-26 — Categories, subcategories, grouping and stock totals
+- Added a subcategory field to product records; existing records are categorized at display time using safe inference (e.g. syringes -> Shpritslar, ampoules -> Ampulalar) without changing existing saved records.
+- Added grouping modes: none, category, subcategory; category and subcategory filters; sorting by name, quantity, expiry, category, volume and date added.
+- Added stock summary chips: product type count, quantity totals separated by unit label, and category counts. Quantities are never converted between units or treated as equivalent (e.g. packs are not converted into ampoules).
+- Added subcategory suggestions per category in the product form. Saving a product stores its chosen/inferred subcategory.
+- Existing IndexedDB records, photos, CRUD, search, expiry filters, sorting and JSON backup/import remain in place. No database version change required; cache bumped to v9.
+- JavaScript syntax parsed successfully. Actual Safari behaviour and published deployment still require verification.
+
+## 15. Category and stock organization — 2026-12-26
+- Catalogue now has grouping modes (none/category/subcategory), category + subcategory filters, and sorting by name, quantity, expiry, category, volume, date added.
+- Product form has a subcategory field with category-based suggestions. Existing records infer a display subcategory without destructive migration.
+- Inventory summary displays product type count, quantities grouped by unit, and product counts by category; no unit conversions are performed.
+- Syntax check passed; iPhone Safari and Pages deployment remain unverified.
