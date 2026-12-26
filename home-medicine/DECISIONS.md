@@ -18,3 +18,5 @@
 - 2026-12-26: Product catalogue is image-first. Image tap opens photo viewer; Details opens product information separately. Long fields are expandable, not deleted.
 
 - 2026-12-26: Catalogue cards use square image-first tiles (2 columns on phones); photo tap zooms, info icon opens details, empty photo tile opens editor to add a photo. Long text stays out of the catalogue grid.
+
+- 2026-12-26: Product categories and subcategories are filterable and groupable; quantity summaries remain separated by unit and are never converted between unlike units.
