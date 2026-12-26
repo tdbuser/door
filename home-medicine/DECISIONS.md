@@ -20,3 +20,5 @@
 - 2026-12-26: Catalogue cards use square image-first tiles (2 columns on phones); photo tap zooms, info icon opens details, empty photo tile opens editor to add a photo. Long text stays out of the catalogue grid.
 
 - 2026-12-26: Product categories and subcategories are filterable and groupable; quantity summaries remain separated by unit and are never converted between unlike units.
+
+- 2026-12-26: On phones the primary inventory view should be a compact OLX-style two-column photo grid; detailed fields belong in the product detail view, not in each catalogue card.
