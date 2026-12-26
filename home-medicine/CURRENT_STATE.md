@@ -28,3 +28,12 @@ Open https://tdbuser.github.io/door/home-medicine/ after Pages deployment; add o
 
 ## Owner input
 No further input required to open the MVP. For cloud sync, owner must later choose/approve a backend.
+
+
+## Inventory update — 2026-12-26
+- Added Kiddi 2 ml single-use syringe record: 3 pcs.
+- Manufacturer UZ-KOREA MEDICAL CO., LTD.; Luer-A Slip; 25G × 1 inch (0.5 × 25 mm); sterile EO.
+- Marked production 2024-02 and expiry 2029-02 as read from uploaded package photos; exact expiry day not confirmed, so stored as estimated month.
+- Barcode left blank because digits are not reliably legible.
+- Existing local users receive the new starter record on next app load if that ID is not already present.
+- Uploaded photo files are not yet embedded in the published catalogue record.
