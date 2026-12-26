@@ -138,3 +138,7 @@
 ## 2026-12-26 — v16 (Claude)
 - Compact list: the manufacturer stands under the product name, next to the volume, and never goes past the name column.
 - Compact list: header, search, categories, sorting and column headers stay in place while the products scroll. In the card views only the search stays.
+
+## 2026-12-26 — v17 (Claude): one-tap photo background
+- Product photos prepared by Claude are cut-outs (transparent WebP). The page paints the background; 8 colours, one tap in the photo viewer or in the product details changes it everywhere (`localStorage hm-bg`). Photos themselves are not changed.
+- Optional record fields `thumb` (small transparent WebP) and `thumbFor` (length + last 32 characters of the first photo) keep the catalogue light. Ordinary photos (JPEG) work as before.
