@@ -1,5 +1,5 @@
-const PREFIX='home-medicine-',CACHE=PREFIX+'v32';
-const FILES=['./','./index.html','./styles.css?v=32','./icons.js?v=32','./i18n.js?v=32','./guide.js?v=32','./ills.js?v=32','./app.js?v=32','./shoot.js?v=32','./med.webp?v=32','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+const PREFIX='home-medicine-',CACHE=PREFIX+'v33';
+const FILES=['./','./index.html','./styles.css?v=33','./icons.js?v=33','./i18n.js?v=33','./guide.js?v=33','./ills.js?v=33','./app.js?v=33','./shoot.js?v=33','./med.webp?v=33','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   // Only this app's caches: other projects share the same tdbuser.github.io origin

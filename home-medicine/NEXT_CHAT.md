@@ -1,4 +1,4 @@
-# NEXT_CHAT — start here (short). Written by Claude, 2026-12-27, site v32
+# NEXT_CHAT — start here (short). Written by Claude, 2026-12-27, site v33
 
 The owner writes Russian, from an iPhone, often by voice. Answer in short, simple Russian. His limits are small: few steps, few screenshots, no re-reading of long files. Details only when needed: HANDOFF.md (history), CURRENT_STATE.md, AI-ROLES.md (roles). **This file is enough for daily work.**
 

@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## v33 — 2026-12-27 — Claude
+- `ANALOGS` rebuilt from the Uzbek market: liki.uz analog pages (rehydration, macrogol, Lamisil from other Uzbek pharmacy sites). Combined products, injections and eye forms left out; lists trimmed by hand, not checked box by box.
+
 ## v32 — 2026-12-27 — Claude
 - Analogs (`ANALOGS`, same substance) on complaint pages (over-the-counter) and on single-substance medicine cards. Brand list from general knowledge; availability in Uzbekistan not checked.
 
