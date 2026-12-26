@@ -97,3 +97,18 @@ Open the published URL, test a new record, upload original product photos, reloa
 - Photos are not embedded yet. User can attach from device through edit record.
 - Cache v7. Startup inserts this record only when its ID is absent; it does not overwrite an existing user-edited record.
 - Still verify the published page and new entry in iPhone Safari.
+
+
+## 2026-12-26 — Product tile catalogue layout
+- Reworked catalogue cards into square image-first tiles: two columns on phones, three on medium screens and four on wide screens.
+- Removed the large Details text button from each tile. Product information is opened with a compact info icon; tapping an existing image opens the photo viewer.
+- If a product has no photo yet, tapping its image placeholder opens that product editor to add one.
+- Reduced visible metadata to product name, brand/category, size and quantity; expiry status is a small overlay. Sorting remains compact beside search and filters.
+- Preserved IndexedDB data, seed entries, photo viewer, details, edit/delete, search, filters, sort and JSON backup/restore. Cache bumped to v8.
+- JavaScript syntax parsed successfully in the source. Visual testing in iPhone Safari and live Pages deployment remain unverified.
+
+## 14. Image-first tile catalogue — 2026-12-26
+- Latest catalogue uses 2 square photo tiles per row on phones, 3 on medium screens, 4 on wide screens.
+- Image tap opens viewer when photo exists. Empty image tile opens edit form to add a photo. Small info icon opens details.
+- Visible card text limited to name, brand/category, volume, quantity and compact expiry status. Search, compact sort and filter remain available.
+- Source JavaScript syntax parsed after edit. Need verify visual layout and interactions in iPhone Safari; live Pages deployment not checked.
