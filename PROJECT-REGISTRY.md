@@ -323,3 +323,10 @@
 - Added 3 syringes of 5 ml; production 11.2026, expiry 11.2031.
 - Barcode 4780016404400; 22G × 1¼″ (0.7 × 32 mm), sterile EO.
 - Kept separate from prior 8+1 syringe stock; exact EXP day is not assumed.
+
+
+### HOME MEDICINE usability update — 2026-12-26
+- Reorganized the app into a dashboard, product catalogue and backup area.
+- Added mobile bottom navigation, desktop section navigation, quick actions and an expiry attention list.
+- Search remains visible in the catalogue; advanced filters and sorting are grouped in a collapsible control.
+- Existing IndexedDB data and product-management features are preserved. Device testing remains pending.
