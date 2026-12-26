@@ -75,3 +75,11 @@ No further input required to open the MVP. For cloud sync, owner must later choo
 - Sorting uses a compact styled selector; category and expiry filters are grouped behind a filter icon.
 - Preserved IndexedDB data, product CRUD, image uploads, search, filters, sorting and JSON backup/restore. Service-worker cache bumped to v6.
 - Actual iPhone Safari and Pages deployment still require verification.
+
+
+## 2026-12-26 — Циклоферон inventory entry
+- Added a separate medicine record for Cycloferon solution for injection: 125 mg/ml, 2 ml ampoules, quantity 3.
+- Read from package: manufacturer ООО «НТФФ Полисан» (Russia), batch 371123, barcode 4603191002202, expiry 10.2028, storage 0–25 °C protected from light, prescription-only, IM/IV routes as printed.
+- Expiry precision is month/year only; internal date 31.10.2028 is a technical placeholder, not a confirmed day. Production date and shelf-life duration were not printed/read and remain blank.
+- Photos supplied in chat are not yet attached to the local inventory record; they can be added from the device in the product editor.
+- Service-worker cache bumped to v7. Existing user records are preserved; startup inserts the record only if its ID is absent.
