@@ -44,3 +44,11 @@ HL-005 va HL-002 boshlang‘ich yozuvlari. HL-002 ning EXP sanasi faqat hisoblan
 ## 9. Aniqlashtirilmagan
 - Firebase yoki boshqa xizmat orqali xavfsiz qurilmalararo sinxronlash kerakmi.
 - Mahsulotlarning original rasmlarini katalogga yuklash va keyingi partiyalarni kiritish.
+
+
+## 10. Inventory update — HEALTH LINE 5 ml
+- Quantity split: 8 pcs with EXP year 2030; 1 pc with EXP year 2031.
+- Barcode: 4780016400020.
+- Needle: 22G × 1¼″ (0.7 × 32 mm); sterile EO.
+- Package states 5-year shelf life and storage +5…+40 °C.
+- Exact manufacture date and EXP month/day remain unconfirmed. The interface must show only the confirmed year, not imply a confirmed month/day.
