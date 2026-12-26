@@ -103,10 +103,10 @@ const SORTS={added:['num',p=>p.created||p.updated||0,1],name:['text',p=>p.name,0
 if(!SORTS[S.sort])S.sort='added';
 const GROUPS={none:null,category:catOf,sub:subOf,volume:volKey,maker:makerOf,expiry:expState,brand:brandOf};
 if(!(S.group in GROUPS))S.group='none';
-const VIEWS=['tile','small','list'];if(!VIEWS.includes(S.view))S.view='tile';
+const VIEWS=['big','tile','small','list','dense'],isList=()=>S.view==='list'||S.view==='dense';if(!VIEWS.includes(S.view))S.view='tile';
 const hays=new WeakMap();
 const hay=p=>{let h=hays.get(p);if(!h)hays.set(p,h=hay0(p));return h};
-const hay0=p=>norm([p.name,p.brand,p.manufacturer,p.barcode,catOf(p),label(catOf(p)),subOf(p),label(subOf(p)),p.volume,volLabel(volKey(p)),p.needle,p.batch,p.purpose,p.notes].join(' '));
+const hay0=p=>norm([p.name,p.brand,p.manufacturer,p.barcode,catOf(p),label(catOf(p)),subOf(p),label(subOf(p)),p.volume,volLabel(volKey(p)),p.needle,p.batch,p.purpose,p.notes,p.simple?.ru?.helps,p.simple?.uz?.helps].join(' '));
 function pass(p,skip,words){if(skip!=='types'&&(F.cat&&catOf(p)!==F.cat||F.sub&&subOf(p)!==F.sub||F.types.length&&!F.types.includes(typeKey(p))))return false;
  if(skip!=='exp'&&F.exp.length&&!F.exp.some(e=>expMatch(p,e)))return false;for(const [k,f] of KEYS)if(k!==skip&&F[k].length&&!F[k].includes(f(p)))return false;if(!words.length)return true;const h=hay(p);return words.every(w=>h.includes(w))}
 const KEYS=[['stock',p=>stockOf(p)],['vol',p=>volKey(p)],['maker',makerOf],['brand',brandOf]],query=()=>norm($('search').value).split(' ').filter(Boolean);
@@ -124,13 +124,14 @@ const volShort=p=>String(p.volume||'').split(';')[0].trim();
 function shot(p){return p._n?`<button class="shot" type="button" ${zoomAttr(p)}>${thumb(p)}${p._n<2?'':`<span class="count">${ico('images')}${p._n}</span>`}</button>`
  :`<button class="shot nophoto" type="button" data-act="addphoto" data-id="${esc(p.id)}" aria-label="${t('addPhoto')}: ${esc(p.name)}" title="${t('addPhoto')}">${med(iconOf(p))}<span class="count">${ico('camera')}</span></button>`}
 function card(p){const s=expState(p),st=stockOf(p),tint=`style="--tint:${tintOf(p)}"`;
+ if(S.view==='dense')return `<article class="line slim x-${s}" ${tint}><button class="main" type="button" ${infoAttr(p)}>${med(iconOf(p))}<span class="nm">${esc(p.name)}</span>${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span><span class="ex is-${s}">${s==='ok'?'':ico(EXP_ICON[s])}<span class="sr">${t(s)}</span>${esc(expText(p)||'—')}</span></button></article>`;
  if(S.view==='list'){const v=volKey(p),mk=makerOf(p);return `<article class="line x-${s}" ${tint}><button class="pic" type="button" ${p._n?zoomAttr(p):infoAttr(p)+' tabindex="-1"'}>${p._n?thumb(p):med(iconOf(p))}</button><button class="main" type="button" ${infoAttr(p)}><span class="tx"><span class="nm">${esc(p.name)}</span><span class="l2"><span class="v">${v==='—'?'':esc(volLabel(v))}</span><span class="mk">${mk==='—'?'':esc(mk)}</span></span></span>${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span><span class="ex is-${s}">${s==='ok'?'':ico(EXP_ICON[s])}<span class="sr">${t(s)}</span>${esc(expText(p)||'—')}</span></button></article>`}
  if(S.view==='small')return `<article class="mini x-${s}" ${tint}><button class="pic ${p._n?'':'nophoto'}" type="button" ${p._n?zoomAttr(p):infoAttr(p)+' tabindex="-1"'}>${p._n?thumb(p):med(iconOf(p))}</button>${s==='ok'?'':`<span class="flag is-${s}" title="${t(s)}">${ico(EXP_ICON[s])}</span>`}<button class="main" type="button" ${infoAttr(p)}><span class="q">${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span></span><span class="nm">${esc(p.name)}</span></button></article>`;
  return `<article class="card x-${s}" ${tint}><div style="position:relative">${shot(p)}${expBadge(p,s)}</div>
 <button class="more" type="button" ${infoAttr(p)} title="${t('info')}"><span>${ico('info')}</span></button>
 <div class="body"><h3>${esc(p.name)}</h3><div class="row">${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span><span class="vol" title="${esc(label(catOf(p)))}">${p._n?med(iconOf(p)):''}<span>${esc(volShort(p))}</span></span></div></div></article>`}
 // Long catalogues are drawn in portions while scrolling
-const PAGE={tile:40,small:100,list:120};let parts=[],shown=0;
+const PAGE={big:16,dense:160,tile:40,small:100,list:120};let parts=[],shown=0;
 function paint(root){root.querySelectorAll('img[data-id]:not([src])').forEach(im=>{im.src=find2.get(im.dataset.id)?._t||''})}
 let find2=new Map();
 function fill(){const l=$('list');l.querySelector('.tail')?.remove();const n=Math.min(parts.length,Math.max(shown,l.childElementCount));const from=l.childElementCount;if(n>from){l.insertAdjacentHTML('beforeend',parts.slice(from,n).join(''));paint(l)}if(n<parts.length){l.insertAdjacentHTML('beforeend','<div class="tail"></div>');tailIO.observe(l.lastElementChild)}}
@@ -144,17 +145,17 @@ function strip(){const n=counts(),b=(act,v,icon,name,k,on)=>`<button class="cat"
  else h=b('cat','',ico('left'),t('all'),0)+`<span style="--tint:${TINT[F.cat]||'#9db0a8'}">${b('sub1','',med(catIcon(F.cat)),label(F.cat),n.c[F.cat],!F.sub)}</span>`+subsOf(F.cat,n).map(s=>`<span style="--tint:${TINT[F.cat]||'#9db0a8'}">${b('sub1',s,med(subIcon(s,F.cat)),label(s),(n.s[F.cat]||{})[s],F.sub===s)}</span>`).join('');
  $('cats').innerHTML=h}
 let stripKey='';
-function render(){document.body.dataset.view=S.view;find2=new Map(products.map(p=>[p.id,p]));const a=visible(),words=$('search').value.trim(),extra=['types','exp','stock','vol','maker','brand'].filter(k=>F[k].length),nf=Object.values(F).filter(v=>v.length).length;
+function render(){document.body.dataset.view=isList()?'list':S.view;find2=new Map(products.map(p=>[p.id,p]));const a=visible(),words=$('search').value.trim(),extra=['types','exp','stock','vol','maker','brand'].filter(k=>F[k].length),nf=Object.values(F).filter(v=>v.length).length;
  strip();const key=F.cat+'|'+S.view;if(key!==stripKey){stripKey=key;$('cats').scrollLeft=0}
  const ec={};products.forEach(p=>{const s=expState(p);ec[s]=(ec[s]||0)+1});ec.soon=(ec.soon||0)+(ec.soon30||0);
  const chip=k=>{const n=ec[k]||0;return `<button class="chip ${n?'':'nil'}" type="button" data-act="exp" data-v="${k}" aria-pressed="${F.exp.includes(k)}"><span class="${F.exp.includes(k)||!n?'':'is-'+k}">${ico(EXP_ICON[k])}</span><b>${n}</b>${t(k)}</button>`};
  $('summary').innerHTML=`<span class="chip stat"><b>${products.length}</b>${typesWord(products.length)}</span>`+Object.entries(unitTotals(products)).map(([u,n])=>`<span class="chip stat"><b>${num(n)}</b>${esc(unitLabel(u))}</span>`).join('')+'<span class="sep"></span>'+['expired','soon30','soon','unknown'].map(chip).join('');
  $('filterBtn').innerHTML=ico('sliders-horizontal')+(nf?`<b>${nf}</b>`:'');
- $('sortRow').innerHTML=`<button type="button" data-act="menu" data-v="sort" aria-haspopup="menu" aria-label="${t('sort')}: ${t('s_'+S.sort)}, ${dirText()}">${ico(S.dir?'arrow-down':'arrow-up')}${t('s_'+S.sort)}</button><button type="button" data-act="menu" data-v="group" aria-haspopup="menu" aria-label="${t('group')}: ${t('g_'+S.group)}">${ico('layers')}<span class="gl">${t('g_'+S.group)}</span></button><span class="views" role="group" aria-label="${t('view')}">${VIEWS.map(v=>`<button type="button" data-act="layout" data-v="${v}" aria-pressed="${S.view===v}" aria-label="${t('v_'+v)}" title="${t('v_'+v)}">${ico('v-'+v)}</button>`).join('')}</span>`;
+ $('sortRow').innerHTML=`<button type="button" data-act="menu" data-v="sort" aria-haspopup="menu" aria-label="${t('sort')}: ${t('s_'+S.sort)}, ${dirText()}">${ico(S.dir?'arrow-down':'arrow-up')}${t('s_'+S.sort)}</button><button type="button" data-act="menu" data-v="group" aria-haspopup="menu" aria-label="${t('group')}: ${t('g_'+S.group)}">${ico('layers')}<span class="gl">${t('g_'+S.group)}</span></button><button type="button" class="vbtn" data-act="menu" data-v="views" aria-haspopup="menu" aria-label="${t('view')}: ${t('v_'+S.view)}">${ico('v-'+S.view)}${t('view')}${ico('down')}</button>`;
  const tag=(k,name)=>F[k].length>3?`<button class="chip" type="button" data-act="unfilter" data-k="${k}">${t('f_'+k)}: ${F[k].length}${ico('x')}</button>`:F[k].map(v=>`<button class="chip" type="button" data-act="unfilter" data-k="${k}" data-v="${esc(v)}" aria-label="${t('reset')}: ${esc(name(v))}">${esc(name(v))}${ico('x')}</button>`).join('');
  $('active').innerHTML=extra.length||words||F.cat?`<span class="chip stat">${esc(t('found',a.length))}${F.cat&&totalsText(a)?' · '+esc(totalsText(a)):''}</span>`+tag('types',v=>typeName(v))+tag('exp',t)+tag('stock',v=>t('st_'+v))+tag('vol',volLabel)+tag('maker',v=>v)+tag('brand',v=>v)+(nf>1||extra.some(k=>F[k].length>1)?`<button class="chip" type="button" data-act="reset">${t('reset')}</button>`:''):'';
  // Column headers of the compact list: sorting and filtering in one small menu, as in a spreadsheet
- $('cols').innerHTML=S.view!=='list'?'':Object.entries(COLS).map(([k,c])=>{const on=c.key==='types'?F.types.length||F.cat:F[c.key].length;return `<button type="button" class="c-${k}${on?' on':''}" data-act="menu" data-v="col-${k}" aria-haspopup="menu">${t('c_'+k)}${S.sort===c.sort?ico(S.dir?'arrow-down':'arrow-up'):on?ico('funnel'):ico('down')}</button>`}).join('');
+ $('cols').innerHTML=!isList()?'':Object.entries(COLS).map(([k,c])=>{const on=c.key==='types'?F.types.length||F.cat:F[c.key].length;return `<button type="button" class="c-${k}${on?' on':''}" data-act="menu" data-v="col-${k}" aria-haspopup="menu">${t('c_'+k)}${S.sort===c.sort?ico(S.dir?'arrow-down':'arrow-up'):on?ico('funnel'):ico('down')}</button>`}).join('');
  const g=GROUPS[S.group];parts=[];
  if(!g)parts=a.map(card);else{const m=new Map();a.forEach(p=>{const k=g(p);m.has(k)?m.get(k).push(p):m.set(k,[p])});const name=k=>S.group==='expiry'?t(k):S.group==='volume'?volLabel(k):label(k),ord=['expired','soon30','soon','ok','unknown'],gi=k=>S.group==='category'?med(catIcon(k)):S.group==='sub'?med(subIcon(k)):'';
   [...m].sort((x,y)=>S.group==='expiry'?ord.indexOf(x[0])-ord.indexOf(y[0]):S.group==='volume'?volRank(x[0])-volRank(y[0]):(x[0]==='—')-(y[0]==='—')||name(x[0]).localeCompare(name(y[0]),lang)).forEach(([k,i])=>{const id=S.group+'\t'+k,shut=S.closed.includes(id);
@@ -162,11 +163,11 @@ function render(){document.body.dataset.view=S.view;find2=new Map(products.map(p
    if(shut)return;const subs=S.group==='category'?new Map():null;if(subs)i.forEach(p=>{const b=subOf(p);subs.has(b)?subs.get(b).push(p):subs.set(b,[p])});
    if(subs?.size>1)[...subs].sort((x,y)=>label(x[0]).localeCompare(label(y[0]),lang)).forEach(([b,q])=>parts.push(`<h3 class="subgroup">${med(subIcon(b,k))}${esc(label(b))}<small>${esc(totalsText(q)||q.length)}</small></h3>`,...q.map(card)));
    else parts.push(...i.map(card))})}
- const l=$('list'),none=products.length>0;l.className='grid v-'+S.view;l.innerHTML='';shown=Math.max(shown,PAGE[S.view]);
+ const l=$('list'),none=products.length>0;l.className='grid v-'+S.view+(S.view==='dense'?' v-list':S.view==='big'?' v-tile':'');l.innerHTML='';shown=Math.max(shown,PAGE[S.view]);
  if(parts.length)fill();else l.innerHTML=`<div class="void">${F.cat?med(F.sub?subIcon(F.sub,F.cat):catIcon(F.cat)):''}<b>${t(none?'none':'empty')}</b>${t(none?'noneHint':'emptyHint')}<br><button class="solid" type="button" data-act="add">${ico('plus')}${t('add')}</button>${none?`<button class="ghost" type="button" data-act="reset">${t('reset')}</button>`:''}</div>`;
  if(!$('backupView').hidden)renderBackup()}
 // New query, filter or order: start from the first portion again
-const fresh=()=>{shown=0;render();if(S.view==='list'){if(scrollY)scrollTo(0,0);return}const y=$('bar').offsetTop;if(scrollY>y&&$('searchRow').getBoundingClientRect().top<=1)scrollTo(0,$('searchRow').offsetTop)};
+const fresh=()=>{shown=0;render();if(isList()){if(scrollY)scrollTo(0,0);return}const y=$('bar').offsetTop;if(scrollY>y&&$('searchRow').getBoundingClientRect().top<=1)scrollTo(0,$('searchRow').offsetTop)};
 function chrome(){document.documentElement.lang=lang;document.title='HOME MEDICINE · '+t('title');$('pageTitle').textContent=t('title');$('search').placeholder=t('search');$('search').setAttribute('aria-label',t('search'));$('searchIcon').innerHTML=ico('search');
  $('langBtn').textContent=t('other');$('helpBtn').innerHTML=ico('unknown');$('helpBtn').title=t('help');$('helpBtn').setAttribute('aria-label',t('help'));$('filterBtn').title=t('filters');$('filterBtn').setAttribute('aria-label',t('filters'));$('addTop').innerHTML=ico('plus')+t('add');
  const b=!$('backupView').hidden,tab=(v,i,on)=>`<button type="button" data-act="view" data-v="${v}" ${on?'aria-current="page"':''}>${ico(i)}${t(v)}</button>`;
@@ -202,6 +203,7 @@ const mfilter=()=>{const i=$('menu').querySelector('.mq');if(!i)return;const q=n
 $('menu').addEventListener('input',mfilter);
 const sortPair=k=>[0,1].map(d=>mi('order',`data-v="${k}" data-d="${d}"`,dirWord(k,d),{on:S.sort===k&&S.dir===d,icon:ico(d?'arrow-down':'arrow-up')})).join('');
 function menuHtml(v){
+ if(v==='views')return `<b class="mh">${t('view')}</b>`+VIEWS.map(k=>mi('layout',`data-v="${k}"`,t('v_'+k),{on:S.view===k,icon:ico('v-'+k),sub:S.view===k?'✓':''})).join('');
  if(v==='sort')return `<b class="mh">${t('sort')}</b>`+Object.keys(SORTS).map(k=>mi('pick',`data-k="sort" data-v="${k}"`,t('s_'+k),{on:S.sort===k,icon:S.sort===k?ico(S.dir?'arrow-down':'arrow-up'):'<i class="gap"></i>',sub:S.sort===k?dirText():''})).join('');
  if(v==='group'){const g=GROUPS[S.group];return `<b class="mh">${t('group')}</b>`+Object.keys(GROUPS).map(k=>mi('pick',`data-k="group" data-v="${k}"`,t('g_'+k),{on:S.group===k,icon:S.group===k?ico('check'):'<i class="gap"></i>'})).join('')+(g?'<hr>'+mi('foldall','data-v="1"',t('foldAll'),{icon:ico('fold')})+mi('foldall','data-v=""',t('openAll'),{icon:ico('unfold')}):'')+`<hr><b class="mh">${t('showOnly')}</b>`+checks({volume:'vol',maker:'maker',brand:'brand',expiry:'exp'}[S.group]||'types')}
  if(v==='filters')return `<b class="mh">${t('filters')}</b>`+['types','vol','maker','brand','exp','stock'].map(k=>mi('menu',`data-v="f-${k}"`,t('f_'+k),{sub:F[k].length?String(F[k].length):'',cls:'go'})+'').join('')+(Object.values(F).some(x=>x.length)?'<hr>'+mi('reset','',t('reset'),{icon:ico('x')}):'');
@@ -231,6 +233,7 @@ ${ph.some(isCut)?swatches():''}<h3 class="d-title">${esc(p.name)}</h3><p class="
 <div class="fact"><small>EXP</small><div class="big is-${s}">${ico(EXP_ICON[s])}${esc(expText(p)||'—')}</div><p><span class="is-${s}">${t(s)}</span>${assumed(p)?'<br>'+t('p_assumed'):prec==='year'||prec==='month'?'<br>'+t('p_'+prec):''}</p></div>
 ${draftQty!=null&&draftQty!==(hasQty(p)?Number(p.quantity):null)?`<button class="solid" type="button" data-act="saveqty">${ico('check')}${t('saveQty')}: ${hasQty(p)?num(p.quantity):'?'} → ${num(draftQty)}</button>`:''}</div>
 ${leafUrl(p)?`<button class="ghost wide-btn" type="button" data-act="leaflet">${ico('leaf')}${t('leaflet')}</button>`:''}
+${simple(p)}
 ${sec(t('sec_main'),[[t('brand'),p.brand],[t('manufacturer'),p.manufacturer],[t('volume'),p.volume],[t('needle'),p.needle]]).replace('<details','<details open')}
 ${sec(t('sec_stock'),[[t('remaining'),p.remaining],[t('packs'),p.packs],[t('minQty'),p.minQty],...log])}
 ${sec(t('sec_dates'),[[t('production'),ymText(p.production)],[t('expiry'),expText(p)],[t('batch'),p.batch],[t('shelfLife'),p.shelfLife]])}
@@ -333,7 +336,7 @@ async function closeEditor(){if(E&&snap()!==E.snap&&!await ask(t('leaveQ'),t('le
 $('editor').addEventListener('cancel',e=>{e.preventDefault();closeEditor()});
 
 /* ---------- backup ---------- */
-function renderBackup(){const last=store.get('last-backup',null);$('backupView').innerHTML=`<div class="bk"><h2>${t('b_title')}</h2><p>${t('b_text')}</p><button class="big-act pri" type="button" data-act="export">${ico('download')}<span><b>${t('b_export')}</b><small>${t('b_export2')}</small></span></button><button class="big-act" type="button" data-act="import">${ico('upload')}<span><b>${t('b_import')}</b><small>${t('b_import2')}</small></span></button><button class="big-act" type="button" data-act="${store.get('key','')?'feed':'paste'}">${ico(store.get('key','')?'rotate':'lock')}<span><b>${t(store.get('key','')?'f_on':'f_off')}</b><small>${t(store.get('key','')?'f_on2':'f_off2')}</small></span></button><dl><dt>${t('b_last')}</dt><dd>${last?new Date(last).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}):t('b_never')}</dd><dt>${t('b_items')}</dt><dd>${products.length}</dd><dt>${t('b_size')}</dt><dd>${products.reduce((a,p)=>a+(p._n||0),0)}</dd></dl></div>`}
+function renderBackup(){const last=store.get('last-backup',null);$('backupView').innerHTML=`<div class="bk"><h2>${t('b_title')}</h2><p>${t('b_text')}</p><button class="big-act pri" type="button" data-act="export">${ico('download')}<span><b>${t('b_export')}</b><small>${t('b_export2')}</small></span></button><button class="big-act" type="button" data-act="doctor">${med('stethoscope')}<span><b>${gt('list')}</b><small>${gt('list2')}</small></span></button><button class="big-act" type="button" data-act="import">${ico('upload')}<span><b>${t('b_import')}</b><small>${t('b_import2')}</small></span></button><button class="big-act" type="button" data-act="${store.get('key','')?'feed':'paste'}">${ico(store.get('key','')?'rotate':'lock')}<span><b>${t(store.get('key','')?'f_on':'f_off')}</b><small>${t(store.get('key','')?'f_on2':'f_off2')}</small></span></button><dl><dt>${t('b_last')}</dt><dd>${last?new Date(last).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}):t('b_never')}</dd><dt>${t('b_items')}</dt><dd>${products.length}</dd><dt>${t('b_size')}</dt><dd>${products.reduce((a,p)=>a+(p._n||0),0)}</dd></dl></div>`}
 // Records are read one by one, so a large catalogue with photos does not fill the memory
 async function backupFile(){const out=[`{"app":"HOME MEDICINE INVENTORY","version":1,"exportedAt":"${new Date().toISOString()}","products":[`];let n=0;for(const p of products){const f=await getFull(p.id);if(f)out.push(new Blob([(n++?',\n':'\n')+JSON.stringify(f)]))}out.push('\n]}');return new File(out,'home-medicine-backup-'+new Date().toLocaleDateString('sv')+'.json',{type:'application/json'})}
 async function exportFile(download){toast(t('b_wait'));const file=await backupFile();
@@ -385,15 +388,24 @@ const leafUrl=p=>/^https:\/\//.test(p?.leaflet||'')?p.leaflet:'';
 function leaflet(){const u=leafUrl(D);if(!u)return;const pdf=/\.pdf($|\?)/i.test(u),d=$('leaf');d.innerHTML=head(t('leaflet'),`<a class="ghost sq" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="${t('openTab')}" title="${t('openTab')}">${ico('out')}</a>`)+`<iframe title="${t('leaflet')}" referrerpolicy="no-referrer" src="${esc(pdf?'https://docs.google.com/gview?embedded=1&url='+encodeURIComponent(u):u)}"></iframe>`;show(d)}
 $('leaf').addEventListener('close',()=>{$('leaf').innerHTML=''});
 
+/* ---------- plain words, injection places, list for the doctor ---------- */
+const gt=k=>G_TXT[lang][k];
+function simple(p){const g=p.simple||GUIDE[subOf(p)];if(!g||typeof g!=='object')return '';const x=g[lang]||g.ru||g.uz||{},rs=(g.routes||[]).filter(r=>PIC[r]),src=/^https:\/\//.test(g.src||'')?g.src:'';
+ return `<details class="sec plain" open><summary>${gt('title')}${ico('down')}</summary>${G_ROWS.filter(([k])=>x[k]).map(([k,i])=>`<div class="pl">${med(i)}<div><b>${gt(k)}</b><p>${esc(x[k])}</p></div></div>`).join('')}${rs.length?`<b class="plw">${gt('where')}</b><div class="opts">${rs.map(r=>`<button class="chip" type="button" data-act="route" data-v="${r}">${med(r==='drip'?'iv':'syringe')}${gt(r)}</button>`).join('')}</div>`:''}<p class="warnbox">${ico('triangle-alert')}<span>${gt('warn')}${src?` <a href="${esc(src)}" target="_blank" rel="noopener noreferrer">${gt('src')}</a>`:''}</span></p></details>`}
+function route(k){const d=$('panel');d.innerHTML=head(gt(k))+`<div class="sh-body pics">${PIC[k](G_TXT[lang])}<p>${gt(k+'_t')}</p>${k==='iv'?`<p>${gt('cap')}</p>`:''}<p class="warnbox">${ico('triangle-alert')}<span>${gt('warn')}</span></p></div>`;show(d);d.querySelector('.sh-body').scrollTop=0}
+const doctorText=()=>gt('lhead')+'\n'+[...products].filter(p=>stockOf(p)!=='none').sort((a,b)=>label(catOf(a)).localeCompare(label(catOf(b)),lang)||a.name.localeCompare(b.name,lang)).map(p=>{const v=volShort(p),e=expText(p);return '• '+p.name+(p.volume&&!norm(p.name).includes(norm(v))?', '+p.volume:'')+(hasQty(p)?': '+num(p.quantity)+' '+unitLabel(p.unit):'')+(e?', '+gt('upto')+' '+e:'')+(expState(p)==='expired'?' ('+gt('exp')+')':'')}).join('\n');
+function doctor(){const d=$('panel');d.innerHTML=head(gt('list'))+`<div class="sh-body"><pre class="dlist">${esc(doctorText())}</pre></div><div class="sh-foot"><button class="solid" type="button" data-act="copylist">${ico('check')}${gt('copy')}</button></div>`;show(d)}
+
 /* ---------- actions ---------- */
 const A={
+ route:b=>route(b.dataset.v),doctor,async copylist(){try{await navigator.clipboard.writeText(doctorText());toast(gt('copied'))}catch(e){toast(e.message)}},
  leaflet,feed:()=>feed(true),async paste(){let v='';try{v=await navigator.clipboard.readText()}catch{}if(takeKey(v.trim())){renderBackup();feed(true)}else toast(t('f_nokey'))},
  bg(b){bg=b.dataset.v;store.set('bg',bg);document.documentElement.dataset.bg=bg;document.querySelectorAll('.bgs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===bg))},
  view:b=>view(b.dataset.v),lang(){lang=lang==='uz'?'ru':'uz';store.set('lang',lang);chrome();render()},help:panelHelp,add:()=>editor(null),
  menu:b=>menu(b.dataset.v,b),
  exp(b){const v=b.dataset.v;F.exp=F.exp.includes(v)?F.exp.filter(x=>x!==v):[v];fresh()},unfilter(b){const {k,v}=b.dataset;F[k]=v?F[k].filter(x=>x!==v):[];fresh()},
  cat(b){F={...F,cat:b.dataset.v,sub:'',types:[]};closeMenu();fresh()},sub1(b){F.sub=F.sub===b.dataset.v?'':b.dataset.v;fresh()},
- layout(b){S.view=b.dataset.v;store.set('view',S);fresh();$('sortRow').querySelector(`[data-v=${S.view}]`).focus({preventScroll:true})},
+ layout(b){S.view=b.dataset.v;store.set('view',S);closeMenu();fresh()},
  reset(b){F={...F0};if(!b.closest('#menu'))$('search').value='';closeMenu();fresh()},
  tick(b){tick(b.dataset.k,b.dataset.v);fresh();remenu()},tickall(b){F[b.dataset.k]=[];if(b.dataset.k==='types')F.cat=F.sub='';fresh();remenu()},
  order(b){S.sort=b.dataset.v;S.dir=+b.dataset.d;store.set('view',S);closeMenu();fresh()},

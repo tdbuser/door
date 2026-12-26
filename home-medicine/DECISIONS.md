@@ -30,3 +30,5 @@
 - 2026-12-26 (v12): stored category and unit values stay in Uzbek; Russian is a display label only.
 
 - 2026-12-26 (v18): prepared products are published only encrypted; the owner asked not to import files by hand.
+
+- 2026-12-26 (v19): the owner asked to show the usual amount and course from the official leaflet for general understanding. This narrows the earlier "no doses" rule: reference text with a source is allowed, advice is not.

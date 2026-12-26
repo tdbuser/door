@@ -149,3 +149,11 @@
 - Adding: `HM_KEY=… python3 tools/feed.py record.json`, then commit `feed/`. Cut-outs: `tools/cutout.py`. Leave `quantity` as counted: for an existing product the owner's stock, history and own photos are never overwritten.
 - Field `leaflet` (https link) shows the "Leaflet" button: the document is loaded from the maker's site in a window, nothing is stored.
 - Delivery is one way (Claude -> owner). Two-way sync between devices still needs a cloud database.
+
+## 2026-12-26 — v19 (Claude): views menu, plain-language help, drawings, list for the doctor
+- Views are chosen in one small "View" menu: huge cards, large cards, small cards, list with manufacturer, smallest list.
+- "In plain words" section in the product details: what it is, what it helps with, for whom and from what age, who must not use it, usual amount, course length, what it goes with, which doctor, what to watch, what to ask. Texts are in the record field `simple` ({ru,uz,routes,src}); for syringes and drips a general text is in `guide.js`.
+- Owner's explicit request (2026-12-26): usual amount and course are shown for general understanding only. Rules: only from an official document with a link (`src`), always with the "a doctor decides" note, no numbers for children's doses, no advice for a particular person.
+- Drawings of injection places (muscle, vein, under the skin, drip) are own SVG in `guide.js`.
+- "List for the doctor" in the Backup section: names, amounts and expiry dates as text to show or copy.
+- Search also finds products by illness from the "helps" text.
