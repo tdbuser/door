@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## v36 — 2026-12-27 — Claude
+- New page `risk.html` (ru only): dangerous diseases and screening by age. Partly sourced, rest general knowledge; not checked by a doctor.
+
 ## v35 — 2026-12-27 — Claude
 - New page `health.html` (ru only): sport, splits, supplements, hair, skin, odour, nose spray, where to buy. Partly sourced, rest general knowledge; not checked by a doctor.
 
