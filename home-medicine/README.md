@@ -33,3 +33,11 @@ Dastur inventar hisobini yuritadi; dori tanlash, doza hisoblash yoki davolash ta
 - Manufacture date and exact expiry month/day are not confirmed. UI labels expiry as year-only; 31 December is an internal date placeholder, not a claim about the printed EXP date.
 - Existing untouched HL-005 starter entry is migrated to quantity 8; a separate record is seeded for the one syringe expiring in 2031. User-edited records are not overwritten.
 - Original photos have not been embedded in the catalogue; user can attach them from device.
+
+
+## 2026-12-26 — HEALTH LINE / NAVBAHOR SANOAT 5 ml batch
+- Added a separate batch record for 3 syringes.
+- Manufacture month confirmed by user: 2026-11; expiry month confirmed: 2031-11. Exact days are not shown as confirmed.
+- Package: 5 ml; needle 22G × 1¼ in (0.7 × 32 mm); sterile EO; storage +5…+40 °C; stated shelf life 5 years.
+- Manufacturer/packaging line: NAVBAHOR SANOAT; barcode read as 4780016404400 (EAN-13 checksum valid).
+- Record is separate from the earlier 8 units (2030) and 1 unit (2031, month not specified).
