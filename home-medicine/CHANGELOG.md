@@ -17,3 +17,8 @@
 - Recorded 8 units expiring in 2030 and 1 unit expiring in 2031.
 - Added barcode 4780016400020, needle dimensions, EO sterilization and package storage range.
 - Added year-only expiry display and migration of the untouched starter record; service-worker cache version bumped to v2.
+
+## 2026-12-26 — NAVBAHOR SANOAT 5 ml batch
+- Added a separate 3-piece batch with manufacture 11.2026 and expiry 11.2031.
+- Added package barcode 4780016404400 and confirmed needle/sterilization details.
+- Added month/year-only expiry display and bumped service-worker cache to v3.
