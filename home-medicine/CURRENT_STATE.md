@@ -61,5 +61,7 @@ No further input required to open the MVP. For cloud sync, owner must later choo
 - Added three destinations: overview, product catalogue, and backup.
 - Catalogue search is immediately visible; category, expiry and sort controls are grouped in a collapsible Filters and sorting panel.
 - Added compact persistent navigation on mobile and horizontal navigation on desktop.
-- Preserved IndexedDB, product forms, photos, CRUD, search/filter/sort and JSON backup/restore. Service-worker cache bumped to v4.
+- Preserved IndexedDB, product forms, photos, CRUD, search/filter/sort and JSON backup/restore. Service-worker cache bumped to v5.
 - Deployment propagation and real-device testing are still pending.
+
+- Final navigation polish: desktop uses one top navigation row; mobile uses the fixed bottom bar. Removed automatic search focus to avoid unexpectedly opening the iPhone keyboard.
