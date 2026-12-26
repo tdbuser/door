@@ -83,3 +83,12 @@ No further input required to open the MVP. For cloud sync, owner must later choo
 - Expiry precision is month/year only; internal date 31.10.2028 is a technical placeholder, not a confirmed day. Production date and shelf-life duration were not printed/read and remain blank.
 - Photos supplied in chat are not yet attached to the local inventory record; they can be added from the device in the product editor.
 - Service-worker cache bumped to v7. Existing user records are preserved; startup inserts the record only if its ID is absent.
+
+
+## 2026-12-26 — Product tile catalogue layout
+- Reworked catalogue cards into square image-first tiles: two columns on phones, three on medium screens and four on wide screens.
+- Removed the large Details text button from each tile. Product information is opened with a compact info icon; tapping an existing image opens the photo viewer.
+- If a product has no photo yet, tapping its image placeholder opens that product editor to add one.
+- Reduced visible metadata to product name, brand/category, size and quantity; expiry status is a small overlay. Sorting remains compact beside search and filters.
+- Preserved IndexedDB data, seed entries, photo viewer, details, edit/delete, search, filters, sort and JSON backup/restore. Cache bumped to v8.
+- JavaScript syntax parsed successfully in the source. Visual testing in iPhone Safari and live Pages deployment remain unverified.
