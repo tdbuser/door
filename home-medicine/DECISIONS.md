@@ -22,3 +22,5 @@
 - 2026-12-26: Product categories and subcategories are filterable and groupable; quantity summaries remain separated by unit and are never converted between unlike units.
 
 - 2026-12-26: On phones the primary inventory view should be a compact OLX-style two-column photo grid; detailed fields belong in the product detail view, not in each catalogue card.
+
+- 2026-12-26: The primary UX priority is visual comprehension without reading: strong photo hierarchy, category glyphs, color-coded expiry states, prominent stock counts and a modern futuristic emerald/mint visual system.
