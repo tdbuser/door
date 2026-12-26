@@ -16,9 +16,65 @@ footer{max-width:1280px;margin:auto;padding:0 22px 20px;color:#87909d;font-size:
 dialog{width:min(680px,calc(100% - 22px));max-height:92dvh;overflow:auto;border:1px solid #dce1e8;border-radius:20px;background:#fff;color:#202938;padding:0;box-shadow:0 25px 90px #18223335}dialog::backdrop{background:#18223375;backdrop-filter:blur(5px)}.modal-head{position:sticky;top:0;background:#fff;padding:13px 16px;border-bottom:1px solid #eef0f3;display:flex;justify-content:space-between;align-items:center;z-index:2}.modal-head h2{font-size:16px;margin:0}.close{width:38px;height:38px;border:0;border-radius:11px;background:#f2f3f5;color:#586477;font-size:23px}.modal-body{padding:15px 16px 18px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.formrow{min-width:0}.formrow.full{grid-column:1/-1}.formrow label{display:block;font-size:11px;color:#566174;font-weight:800;margin:0 0 6px}.formrow textarea{min-height:70px;resize:vertical}.modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:15px}.photo-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.photo-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.photo-preview img{width:78px;height:78px;object-fit:cover;border-radius:10px;border:1px solid #e1e5eb}
 .photo-viewer{width:min(900px,calc(100% - 18px));max-height:94dvh;background:#101318;border:0;border-radius:17px;overflow:hidden}.photo-viewer::backdrop{background:#080a0dcc;backdrop-filter:blur(5px)}.photo-viewer .modal-head{background:#101318;color:#fff;border-color:#292d35}.photo-viewer .modal-head h2{color:#fff;font-size:12px}.photo-stage{position:relative;display:grid;place-items:center;min-height:200px;padding:6px}.photo-stage img{display:block;max-width:100%;max-height:78dvh;object-fit:contain}.photo-nav{position:absolute;left:10px;right:10px;top:50%;display:flex;justify-content:space-between;pointer-events:none}.photo-nav button{pointer-events:auto;width:42px;height:42px;border:0;border-radius:50%;background:#ffffffdf;color:#202938;font-size:23px}.detail-hero{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center;margin-bottom:15px}.detail-photo{width:110px;height:110px;border:0;border-radius:13px;overflow:hidden;padding:0;background:#f1f3f5}.detail-photo img{width:100%;height:100%;object-fit:cover}.detail-hero h2{font-size:19px;line-height:1.2;margin:0 0 7px}.detail-hero p{font-size:11px;color:var(--muted);margin:0 0 7px}.detail-group{border:1px solid #eceef2;border-radius:12px;margin:8px 0;overflow:hidden}.detail-group summary{padding:12px 13px;font-size:12px;font-weight:800;cursor:pointer;background:#fafbfc}.detail-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}.detail-field{background:#f7f8fa;border-radius:9px;padding:9px;min-width:0}.detail-field small{display:block;font-size:9px;color:var(--muted);margin-bottom:4px}.detail-field b{font-size:11px;overflow-wrap:anywhere}.detail-field.full{grid-column:1/-1}
 .bottom-nav{position:fixed;z-index:10;left:0;right:0;bottom:0;padding:7px 12px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,1fr);gap:8px;background:#ffffffed;border-top:1px solid #e2e5ea;backdrop-filter:blur(14px)}.bottom-nav button{min-height:43px;border:0;border-radius:11px;background:transparent;color:#667085;padding:7px;font-size:11px;font-weight:800}.bottom-nav button.active{background:#f8f0df;color:#825e19}.bottom-nav .nav-symbol{margin-right:6px;font-size:15px}
-[hidden]{display:none!important}@media(min-width:700px){body{padding-bottom:20px}.bottom-nav{position:static;max-width:1280px;margin:12px auto 0;padding:0 22px 10px;background:transparent;border:0;backdrop-filter:none;display:flex;justify-content:flex-end}.bottom-nav button{padding:9px 15px;border:1px solid transparent}.bottom-nav button.active{border-color:#e4d5b5}.list{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.item{padding:9px}.item h3{font-size:13px}.photo-open{aspect-ratio:1/1}}@media(min-width:1000px){.list{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.item{padding:10px}.photo-open{aspect-ratio:1/1}.item h3{font-size:13px}}@media(max-width:420px){header{padding:12px 13px 5px}main{padding:7px 12px 22px}.toolbar{grid-template-columns:minmax(0,1fr) 42px;gap:6px}.sort-wrap:nth-child(2),.sort-wrap:nth-child(3){grid-column:1/-1}.filter-box{grid-column:2;grid-row:1}.sort-wrap{grid-column:auto;grid-row:auto}.filter-box{grid-column:auto;grid-row:auto}.list{gap:8px}.item{padding:6px;border-radius:13px}.photo-open{border-radius:9px}.item-info{padding:8px 2px 2px}.item h3{font-size:12px;min-height:31px}.item-sub{font-size:9px}.pill{font-size:8px;padding:4px 6px}.details-btn{min-height:38px;font-size:10px}.catalog-heading h1{font-size:22px}.formgrid{grid-template-columns:1fr}.formrow.full{grid-column:auto}.detail-hero{grid-template-columns:86px 1fr}.detail-photo{width:86px;height:86px}.detail-fields{grid-template-columns:1fr 1fr}.backup-grid{grid-template-columns:1fr}}</style></head>
+[hidden]{display:none!important}@media(min-width:700px){body{padding-bottom:20px}.bottom-nav{position:static;max-width:1280px;margin:12px auto 0;padding:0 22px 10px;background:transparent;border:0;backdrop-filter:none;display:flex;justify-content:flex-end}.bottom-nav button{padding:9px 15px;border:1px solid transparent}.bottom-nav button.active{border-color:#e4d5b5}.list{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.item{padding:9px}.item h3{font-size:13px}.photo-open{aspect-ratio:1/1}}@media(min-width:1000px){.list{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.item{padding:10px}.photo-open{aspect-ratio:1/1}.item h3{font-size:13px}}@media(max-width:420px){header{padding:12px 13px 5px}main{padding:7px 12px 22px}.toolbar{grid-template-columns:minmax(0,1fr) 42px;gap:6px}.sort-wrap:nth-child(2),.sort-wrap:nth-child(3){grid-column:1/-1}.filter-box{grid-column:2;grid-row:1}.sort-wrap{grid-column:auto;grid-row:auto}.filter-box{grid-column:auto;grid-row:auto}.list{gap:8px}.item{padding:6px;border-radius:13px}.photo-open{border-radius:9px}.item-info{padding:8px 2px 2px}.item h3{font-size:12px;min-height:31px}.item-sub{font-size:9px}.pill{font-size:8px;padding:4px 6px}.details-btn{min-height:38px;font-size:10px}.catalog-heading h1{font-size:22px}.formgrid{grid-template-columns:1fr}.formrow.full{grid-column:auto}.detail-hero{grid-template-columns:86px 1fr}.detail-photo{width:86px;height:86px}.detail-fields{grid-template-columns:1fr 1fr}.backup-grid{grid-template-columns:1fr}}
+/* Compact OLX-style catalogue: photo-first cards, no oversized detail panels. */
+.catalog-heading{align-items:center;margin:4px 0 8px}
+.catalog-heading h1{font-size:clamp(20px,3vw,26px);letter-spacing:-.035em}
+.catalog-heading p{font-size:11px;margin-top:2px}
+.catalog-count{font-size:10px;padding:5px 9px}
+.catalog-tools{margin-bottom:8px}
+.toolbar{grid-template-columns:minmax(0,1fr) minmax(105px,140px) minmax(105px,140px) 40px;gap:6px;margin:8px 0}
+.toolbar .field,.filter-box summary{min-height:38px;height:38px;border-radius:10px;font-size:11px}
+.toolbar .sort-wrap:before{top:8px;left:10px;font-size:12px}
+.toolbar .sort-wrap select{padding:7px 22px 7px 29px;background-position:calc(100% - 13px) 16px,calc(100% - 8px) 16px}
+.toolbar .search-wrap:before{top:4px;left:11px;font-size:21px}
+.toolbar .search-wrap .field{padding-left:35px}
+.filter-box summary{width:40px;font-size:16px}
+.inventory-summary{gap:5px;padding-bottom:2px}
+.summary-chip{padding:5px 8px;border-radius:8px;font-size:9px}
+.summary-chip b{font-size:10px}
+.list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.item{padding:6px;border-radius:13px;box-shadow:0 2px 8px #17203308}
+.photo-open{aspect-ratio:4/3;border-radius:9px}
+.photo-placeholder{font-size:26px;gap:3px}
+.photo-placeholder:after{content:"Добавить фото";font-size:9px;font-weight:700;color:#8993a1}
+.zoom-hint{width:25px;height:25px;right:6px;bottom:6px;font-size:14px}
+.tile-info{width:27px;height:27px;right:10px;top:10px;font-size:13px}
+.tile-status{left:8px;top:8px;padding:4px 6px;font-size:8px}
+.item-info{padding:6px 2px 2px}
+.item h3{font-size:11px;line-height:1.22;min-height:27px;margin-bottom:3px;-webkit-line-clamp:2}
+.item-sub{font-size:9px;gap:4px}
+.item-badges{margin-top:4px;min-height:17px}
+.pill{font-size:9px;padding:3px 6px}
+.group-heading{padding:6px 2px 3px;font-size:11px}
+@media(max-width:520px){
+ header{padding:8px 12px 3px}
+ .head-row{gap:8px}
+ .brand{font-size:9px;letter-spacing:.09em}
+ .mark{width:30px;height:30px;border-radius:9px}
+ .head-actions .icon-btn{display:none}
+ .head-actions .btn{min-height:36px;padding:7px 11px;border-radius:10px;font-size:11px}
+ main{padding:5px 12px 16px}
+ .toolbar{grid-template-columns:minmax(0,1fr) 40px;gap:6px}
+ .toolbar .search-wrap{grid-area:1/1}
+ .toolbar .filter-box{grid-area:1/2}
+ .toolbar .sort-wrap:nth-child(2){grid-area:2/1}
+ .toolbar .sort-wrap:nth-child(3){grid-area:2/2}
+ .list{gap:8px}
+ .item{padding:5px;border-radius:12px}
+ .photo-open{aspect-ratio:4/3;border-radius:8px}
+ .item-info{padding:5px 2px 2px}
+ .item h3{font-size:11px;min-height:26px}
+ .item-sub{font-size:8px}
+ .pill{font-size:8px;padding:3px 5px}
+ .summary-chip{font-size:8px;padding:4px 7px}
+ .summary-chip b{font-size:9px}
+}
+@media(min-width:700px){.list{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.photo-open{aspect-ratio:4/3}}
+@media(min-width:1000px){.list{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
+</style></head>
 <body><header><div class="head-row"><div class="brand"><span class="mark">✚</span><span>HOME MEDICINE</span></div><div class="head-actions"><button class="icon-btn" id="helpBtn" type="button" title="Ma’lumot" aria-label="Ma’lumot">ⓘ</button><button class="btn primary" id="addBtn">＋ Qo‘shish</button></div></div></header>
-<main><section class="view active" id="catalogView"><div class="catalog-heading"><div><h1>Uy dorixonasi</h1><p>Mahsulotlar katalogi</p></div><span class="catalog-count" id="catalogCount">0 ta mahsulot</span></div>
+<main><section class="view active" id="catalogView"><div class="catalog-heading"><div><h1>Домашняя аптечка</h1><p>Каталог · фото, остатки и сроки годности</p></div><span class="catalog-count" id="catalogCount">0 ta mahsulot</span></div>
 <div class="catalog-tools"><div class="toolbar"><div class="search-wrap"><input class="field" id="search" type="search" placeholder="Mahsulotni qidirish…"></div><div class="sort-wrap"><select class="field" id="sort" aria-label="Saralash"><option value="updated">Yangi qo‘shilgan</option><option value="name">Nomi bo‘yicha</option><option value="qty">Miqdori</option><option value="expiry">Yaroqlilik muddati</option><option value="category">Kategoriya</option><option value="volume">Hajmi</option></select></div><div class="sort-wrap"><select class="field" id="groupMode" aria-label="Guruhlash"><option value="none">Guruhlash: yo‘q</option><option value="category">Kategoriya</option><option value="subcategory">Podkategoriya</option></select></div><details class="filter-box"><summary title="Filtrlar" aria-label="Filtrlar">☷</summary><div class="filter-panel"><label>KATEGORIYA<select class="field" id="categoryFilter"><option value="">Barchasi</option></select></label><label>PODKATEGORIYA<select class="field" id="subcategoryFilter"><option value="">Barchasi</option></select></label><label>YAROQLILIK MUDDATI<select class="field" id="expiryFilter"><option value="">Barchasi</option><option value="soon">90 kun ichida tugaydi</option><option value="expired">Muddati o‘tgan</option><option value="unknown">Sana kiritilmagan</option><option value="ok">Muddati joyida</option></select></label></div></details></div><div id="inventorySummary" class="inventory-summary"></div></div><div id="list" class="list"></div></section>
 <section class="view" id="backupView"><div class="backup-head"><h2>Zaxira nusxasi</h2><button class="icon-btn" type="button" id="backupInfo" title="Ma’lumot" aria-label="Ma’lumot">ⓘ</button></div><div class="backup-grid"><button class="backup-action" type="button" id="exportBtn"><strong>↧ Yuklab olish</strong><span>Katalogni zaxira fayli sifatida saqlash.</span></button><button class="backup-action" type="button" id="importBtn"><strong>↥ Tiklash</strong><span>Oldin saqlangan fayldan ma’lumotlarni tiklash.</span></button><input id="importFile" type="file" accept="application/json,.json" hidden></div><div class="safety">Ma’lumotlar shu qurilmadagi brauzerda saqlanadi. Boshqa qurilmaga avtomatik ko‘chmaydi.</div></section></main>
 <footer>Ma’lumotlar faqat ushbu brauzerda saqlanadi · Tibbiy tavsiya bermaydi</footer><nav class="bottom-nav" aria-label="Navigatsiya"><button class="active" type="button" data-view="catalog"><span class="nav-symbol">▦</span>Katalog</button><button type="button" data-view="backup"><span class="nav-symbol">↧</span>Zaxira</button></nav><dialog id="editor">
