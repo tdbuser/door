@@ -24,3 +24,12 @@ Dastur inventar hisobini yuritadi; dori tanlash, doza hisoblash yoki davolash ta
 ## Boshlang‘ich yozuvlar
 - HL-005: HEALTH LINE 5 ml, miqdor va sanalar aniqlashtirilmagan.
 - HL-002: HEALTH LINE 2 ml, 5 dona; ishlab chiqarish 2025-09; 5 yillik saqlash muddati foydalanuvchi aytgan; 2030-09 — taxminiy, EXP kuni qadoqdan tasdiqlanishi kerak.
+
+
+## 2026-12-26 — HEALTH LINE 5 ml inventory update
+- Confirmed 8 syringes with expiry year 2030 and 1 syringe with expiry year 2031.
+- Barcode read from package: 4780016400020 (EAN-13 check digit valid).
+- Package markings: 5 ml; 22G × 1¼ in (0.7 × 32 mm); sterile EO; stated shelf life 5 years; storage +5…+40 °C.
+- Manufacture date and exact expiry month/day are not confirmed. UI labels expiry as year-only; 31 December is an internal date placeholder, not a claim about the printed EXP date.
+- Existing untouched HL-005 starter entry is migrated to quantity 8; a separate record is seeded for the one syringe expiring in 2031. User-edited records are not overwritten.
+- Original photos have not been embedded in the catalogue; user can attach them from device.
