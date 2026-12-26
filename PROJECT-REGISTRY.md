@@ -317,3 +317,9 @@
 - Barcode 4780016400020; needle 22G × 1¼″ (0.7 × 32 mm); sterile EO.
 - Exact expiry month/day and manufacture date remain unconfirmed; the app labels the year only.
 - Source and working page remain in `tdbuser/door/home-medicine/`.
+
+
+### HOME MEDICINE — additional HEALTH LINE / NAVBAHOR SANOAT batch, 2026-12-26
+- Added 3 syringes of 5 ml; production 11.2026, expiry 11.2031.
+- Barcode 4780016404400; 22G × 1¼″ (0.7 × 32 mm), sterile EO.
+- Kept separate from prior 8+1 syringe stock; exact EXP day is not assumed.
