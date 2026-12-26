@@ -41,3 +41,12 @@ A family-wide home medicine and medical-supplies inventory. The owner wants to r
 
 ## 7. First next step
 Open the published URL, test a new record, upload original product photos, reload the page and confirm the record remains. Then export a backup. If the URL is not live yet, check GitHub Pages deployment status before changing code.
+
+
+## 8. Inventory entry added — 2026-12-26
+- Record ID: `UKM-KIDDI-2ML-003`.
+- Kiddi disposable syringe, 2 ml; quantity 3.
+- Manufacturer UZ-KOREA MEDICAL CO., LTD.; Luer-A Slip; 25G × 1 inch (0.5 × 25 mm); sterile EO.
+- Production month read as 2024-02; expiry month read as 2029-02. Exact EXP day is not confirmed; the app marks the date as estimated.
+- Barcode intentionally blank pending a sharper close-up.
+- Product photos still need to be attached to the web catalogue; current record contains package data only.
