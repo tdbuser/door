@@ -230,6 +230,7 @@ ${ph.some(isCut)?swatches():''}<h3 class="d-title">${esc(p.name)}</h3><p class="
 <div class="facts"><div class="fact"><small>${t('quantity')}</small><div class="step">${`<button type="button" data-act="step" data-v="-1" aria-label="${t('minus')}" ${q?'':'disabled'}>${ico('minus')}</button>`}<span class="big" aria-live="polite">${q==null?'?':num(q)} <em>${esc(unitLabel(p.unit))}</em></span><button type="button" data-act="step" data-v="1" aria-label="${t('plus')}">${ico('plus')}</button></div>${q==null?`<p>${t('noQty')}</p>`:st!=='has'&&draftQty==null?`<p class="${st==='none'?'is-expired':'is-soon'}">${t('st_'+st)}</p>`:''}</div>
 <div class="fact"><small>EXP</small><div class="big is-${s}">${ico(EXP_ICON[s])}${esc(expText(p)||'—')}</div><p><span class="is-${s}">${t(s)}</span>${assumed(p)?'<br>'+t('p_assumed'):prec==='year'||prec==='month'?'<br>'+t('p_'+prec):''}</p></div>
 ${draftQty!=null&&draftQty!==(hasQty(p)?Number(p.quantity):null)?`<button class="solid" type="button" data-act="saveqty">${ico('check')}${t('saveQty')}: ${hasQty(p)?num(p.quantity):'?'} → ${num(draftQty)}</button>`:''}</div>
+${leafUrl(p)?`<button class="ghost wide-btn" type="button" data-act="leaflet">${ico('leaf')}${t('leaflet')}</button>`:''}
 ${sec(t('sec_main'),[[t('brand'),p.brand],[t('manufacturer'),p.manufacturer],[t('volume'),p.volume],[t('needle'),p.needle]]).replace('<details','<details open')}
 ${sec(t('sec_stock'),[[t('remaining'),p.remaining],[t('packs'),p.packs],[t('minQty'),p.minQty],...log])}
 ${sec(t('sec_dates'),[[t('production'),ymText(p.production)],[t('expiry'),expText(p)],[t('batch'),p.batch],[t('shelfLife'),p.shelfLife]])}
@@ -332,7 +333,7 @@ async function closeEditor(){if(E&&snap()!==E.snap&&!await ask(t('leaveQ'),t('le
 $('editor').addEventListener('cancel',e=>{e.preventDefault();closeEditor()});
 
 /* ---------- backup ---------- */
-function renderBackup(){const last=store.get('last-backup',null);$('backupView').innerHTML=`<div class="bk"><h2>${t('b_title')}</h2><p>${t('b_text')}</p><button class="big-act pri" type="button" data-act="export">${ico('download')}<span><b>${t('b_export')}</b><small>${t('b_export2')}</small></span></button><button class="big-act" type="button" data-act="import">${ico('upload')}<span><b>${t('b_import')}</b><small>${t('b_import2')}</small></span></button><dl><dt>${t('b_last')}</dt><dd>${last?new Date(last).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}):t('b_never')}</dd><dt>${t('b_items')}</dt><dd>${products.length}</dd><dt>${t('b_size')}</dt><dd>${products.reduce((a,p)=>a+(p._n||0),0)}</dd></dl></div>`}
+function renderBackup(){const last=store.get('last-backup',null);$('backupView').innerHTML=`<div class="bk"><h2>${t('b_title')}</h2><p>${t('b_text')}</p><button class="big-act pri" type="button" data-act="export">${ico('download')}<span><b>${t('b_export')}</b><small>${t('b_export2')}</small></span></button><button class="big-act" type="button" data-act="import">${ico('upload')}<span><b>${t('b_import')}</b><small>${t('b_import2')}</small></span></button><button class="big-act" type="button" data-act="${store.get('key','')?'feed':'paste'}">${ico(store.get('key','')?'rotate':'lock')}<span><b>${t(store.get('key','')?'f_on':'f_off')}</b><small>${t(store.get('key','')?'f_on2':'f_off2')}</small></span></button><dl><dt>${t('b_last')}</dt><dd>${last?new Date(last).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}):t('b_never')}</dd><dt>${t('b_items')}</dt><dd>${products.length}</dd><dt>${t('b_size')}</dt><dd>${products.reduce((a,p)=>a+(p._n||0),0)}</dd></dl></div>`}
 // Records are read one by one, so a large catalogue with photos does not fill the memory
 async function backupFile(){const out=[`{"app":"HOME MEDICINE INVENTORY","version":1,"exportedAt":"${new Date().toISOString()}","products":[`];let n=0;for(const p of products){const f=await getFull(p.id);if(f)out.push(new Blob([(n++?',\n':'\n')+JSON.stringify(f)]))}out.push('\n]}');return new File(out,'home-medicine-backup-'+new Date().toLocaleDateString('sv')+'.json',{type:'application/json'})}
 async function exportFile(download){toast(t('b_wait'));const file=await backupFile();
@@ -347,6 +348,7 @@ let I=null;
 const isDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(new Date(s+'T12:00:00'));
 function cleanRecord(r){if(!r||typeof r!=='object'||Array.isArray(r)||typeof r.id!=='string'||!r.id||typeof r.name!=='string'||!r.name.trim())return null;const o={...r};delete o.__proto__;o.photos=(Array.isArray(r.photos)?r.photos:[]).filter(s=>typeof s==='string'&&/^data:image\/(jpeg|jpg|png|webp|gif|heic|heif|avif|bmp)[;,]/i.test(s));
  ['quantity','packs','minQty'].forEach(k=>{if(k in o&&o[k]!==null)o[k]=o[k]===''||!Number.isFinite(Number(o[k]))||Number(o[k])<0?null:Number(o[k])});
+ if('leaflet' in o&&!/^https:\/\/[^\s"'<>]+$/.test(o.leaflet))delete o.leaflet;
  [...PLAIN,'category','subcategory','unit','production'].forEach(k=>{if(k in o&&typeof o[k]!=='string')o[k]=o[k]==null?'':String(o[k])});if(o.expiry&&!isDate(o.expiry))o.expiry='';if(!Array.isArray(o.stockLog))delete o.stockLog;return o}
 $('importFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{let d;try{d=JSON.parse(await f.text())}catch{throw Error(t('i_notjson'))}
   if(!d||!Array.isArray(d.products)||d.app&&d.app!=='HOME MEDICINE INVENTORY')throw Error(t('i_notjson'));if(Number(d.version)>1)throw Error(t('i_newer'));
@@ -363,8 +365,29 @@ async function doImport(mode){const list=I;if(!list)return;
  I=null;const ids=new Set(todo.map(r=>r.id));store.set('deleted-seeds',mode==='replace'?seed().map(s=>s.id).filter(i=>!ids.has(i)):gone().filter(i=>!ids.has(i)));
  $('panel').close();const n=todo.length,ids2=[...ids];todo.length=list.length=0;await rebuild(ids2);dirty([]);await refresh();toast(t('i_done',n))}
 
+/* ---------- products prepared by Claude: encrypted files in feed/, readable only with the owner's key ---------- */
+const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+function takeKey(text){const m=String(text).match(/(?:^|[#&]k=)([\w-]{43})(?:$|&)/);if(!m)return false;store.set('key',m[1]);return true}
+if(takeKey(location.hash))history.replaceState(null,'',location.pathname+location.search);
+// Stock and the owner's own photos always stay; the rest is updated from the prepared record
+const MINE=['quantity','remaining','unit','packs','minQty','stockLog','created'];
+function mergeFeed(old,inc){if(!old)return {...inc,created:Date.now(),updated:Date.now()};const n={...old};for(const [k,v] of Object.entries(inc))if(!MINE.includes(k)&&k!=='photos'&&v!==''&&v!=null)n[k]=v;MINE.forEach(k=>{if((n[k]==null||n[k]==='')&&inc[k]!=null)n[k]=inc[k]});const before=new Set(old.feedPhotos||[]),sg=x=>x.length+x.slice(-24);n.photos=[...inc.photos,...fullPhotos(old).filter(x=>!before.has(sg(x))&&!inc.photos.includes(x))];n.feedPhotos=inc.photos.map(sg);n.updated=Date.now();return n}
+let feeding=false;
+async function feed(manual){const key=store.get('key','');if(!key||feeding)return;feeding=true;let n=0;try{const get=async f=>{const x=await fetch('./feed/'+f,{cache:'no-store'});if(!x.ok)throw Error('HTTP '+x.status);return x};
+  const list=(await (await get('index.json')).json()).items,done=store.get('feed',{}),todo=list.filter(i=>/^[\w-]+$/.test(i.f)&&done[i.f]!==i.r);if(todo.length){const k=await crypto.subtle.importKey('raw',b64(key),'AES-GCM',false,['decrypt']);
+   for(const i of todo){const d=new Uint8Array(await (await get(i.f+'.bin?'+i.r)).arrayBuffer());let rec;try{rec=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12))))}catch{throw Error(t('f_badkey'))}
+    const c=cleanRecord(rec);if(c){const old=await getFull(c.id),m=mergeFeed(old,c);if(!old&&!c.feedPhotos)m.feedPhotos=c.photos.map(x=>x.length+x.slice(-24));await put(m);n++}done[i.f]=i.r;store.set('feed',done)}render();toast(t('f_new',n))}
+   else if(manual)toast(t('f_none'))}catch(e){if(manual||String(e?.message)===t('f_badkey'))toast(e.message)}finally{feeding=false;if(!$('backupView').hidden)renderBackup()}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db)feed()});
+
+/* ---------- leaflet: opened from the maker's site in a window, nothing is stored ---------- */
+const leafUrl=p=>/^https:\/\//.test(p?.leaflet||'')?p.leaflet:'';
+function leaflet(){const u=leafUrl(D);if(!u)return;const pdf=/\.pdf($|\?)/i.test(u),d=$('leaf');d.innerHTML=head(t('leaflet'),`<a class="ghost sq" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="${t('openTab')}" title="${t('openTab')}">${ico('out')}</a>`)+`<iframe title="${t('leaflet')}" referrerpolicy="no-referrer" src="${esc(pdf?'https://docs.google.com/gview?embedded=1&url='+encodeURIComponent(u):u)}"></iframe>`;show(d)}
+$('leaf').addEventListener('close',()=>{$('leaf').innerHTML=''});
+
 /* ---------- actions ---------- */
 const A={
+ leaflet,feed:()=>feed(true),async paste(){let v='';try{v=await navigator.clipboard.readText()}catch{}if(takeKey(v.trim())){renderBackup();feed(true)}else toast(t('f_nokey'))},
  bg(b){bg=b.dataset.v;store.set('bg',bg);document.documentElement.dataset.bg=bg;document.querySelectorAll('.bgs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===bg))},
  view:b=>view(b.dataset.v),lang(){lang=lang==='uz'?'ru':'uz';store.set('lang',lang);chrome();render()},help:panelHelp,add:()=>editor(null),
  menu:b=>menu(b.dataset.v,b),
@@ -392,5 +415,5 @@ $('search').oninput=fresh;$('search').onkeydown=e=>{if(e.key==='Enter')e.target.
  // Starter records are added only when their ID is missing and the owner has not deleted them
  const ids=new Set(await ask1(db.transaction(STORE).objectStore(STORE).getAllKeys())),hidden=gone();
  for(const p of seed()){if(!ids.has(p.id)){if(!hidden.includes(p.id))await write(s=>s.put(p))}else if(p.id==='HL-005'){const c=await getFull(p.id);if(c.quantity==null&&!c.expiry){await write(s=>s.put({...c,...p,photos:c.photos||p.photos,created:c.created||p.created}));dirty([p.id])}}}
- await load(); await refresh()}catch(e){$('list').innerHTML=`<div class="void"><b>${t('dbFail')}</b>${esc(e?.message||e)}</div>`}
+ await load();feed(); await refresh()}catch(e){$('list').innerHTML=`<div class="void"><b>${t('dbFail')}</b>${esc(e?.message||e)}</div>`}
  if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})})();

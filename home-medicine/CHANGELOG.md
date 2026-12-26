@@ -142,3 +142,10 @@
 ## 2026-12-26 — v17 (Claude): one-tap photo background
 - Product photos prepared by Claude are cut-outs (transparent WebP). The page paints the background; 8 colours, one tap in the photo viewer or in the product details changes it everywhere (`localStorage hm-bg`). Photos themselves are not changed.
 - Optional record fields `thumb` (small transparent WebP) and `thumbFor` (length + last 32 characters of the first photo) keep the catalogue light. Ordinary photos (JPEG) work as before.
+
+## 2026-12-26 — v18 (Claude): automatic delivery of prepared products, leaflet window
+- `feed/` holds products prepared by Claude (record + cut-out photos), encrypted with AES-256-GCM; names of files are not readable either. The page downloads new ones by itself when it has the owner's key. The repository is public, so records and photos must never be committed unencrypted.
+- The key is only in the owner's personal link (`…/home-medicine/#k=…`), opened once per browser. It is NOT in the repository. Any AI that adds products needs that link from the owner.
+- Adding: `HM_KEY=… python3 tools/feed.py record.json`, then commit `feed/`. Cut-outs: `tools/cutout.py`. Leave `quantity` as counted: for an existing product the owner's stock, history and own photos are never overwritten.
+- Field `leaflet` (https link) shows the "Leaflet" button: the document is loaded from the maker's site in a window, nothing is stored.
+- Delivery is one way (Claude -> owner). Two-way sync between devices still needs a cloud database.

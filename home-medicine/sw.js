@@ -1,5 +1,5 @@
-const PREFIX='home-medicine-',CACHE=PREFIX+'v17';
-const FILES=['./','./index.html','./styles.css?v=17','./icons.js?v=17','./i18n.js?v=17','./app.js?v=17','./med.webp?v=17','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+const PREFIX='home-medicine-',CACHE=PREFIX+'v18';
+const FILES=['./','./index.html','./styles.css?v=18','./icons.js?v=18','./i18n.js?v=18','./app.js?v=18','./med.webp?v=18','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   // Only this app's caches: other projects share the same tdbuser.github.io origin
@@ -9,7 +9,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
   if(old.some(k=>Number(k.slice(PREFIX.length+1))<=11))for(const c of await self.clients.matchAll({type:'window'}))c.navigate(c.url).catch(()=>{});
 })()));
 // Network first, cache when offline or slow. IndexedDB data is never touched here.
-self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin||r.url.includes('/feed/'))return;
   e.respondWith((async()=>{const c=await caches.open(CACHE),hit=await c.match(r)||(r.mode==='navigate'?await c.match('./index.html'):undefined);
     const net=fetch(r.mode==='navigate'?r.url:r,{cache:'no-cache'}).then(x=>{if(x.ok)e.waitUntil(c.put(r.mode==='navigate'?'./index.html':r,x.clone()));return x});
     if(!hit)return net;net.catch(()=>{});

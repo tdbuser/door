@@ -28,3 +28,5 @@
 - 2026-12-26 (v12, Claude, under the redesign brief): one lime accent on a dark green-graphite base; amber, coral and grey are reserved for expiry states and always come with an icon.
 - 2026-12-26 (v12): stock changes need a separate Save tap; "low" means 1 unit or less unless the record has its own threshold.
 - 2026-12-26 (v12): stored category and unit values stay in Uzbek; Russian is a display label only.
+
+- 2026-12-26 (v18): prepared products are published only encrypted; the owner asked not to import files by hand.
