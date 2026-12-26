@@ -310,3 +310,10 @@
 - Реализация: статическая PWA с IndexedDB на устройстве и JSON backup/restore.
 - Ограничение: автоматической облачной синхронизации пока нет; медицинские назначения и дозировки не выдаются.
 - Статус: MVP добавлен 2026-12-26; GitHub Pages и тестирование на iPhone требуют проверки.
+
+
+### HOME MEDICINE inventory update — 2026-12-26
+- Added HEALTH LINE 5 ml syringes: 8 pcs with confirmed expiry year 2030 and 1 pc with confirmed expiry year 2031.
+- Barcode 4780016400020; needle 22G × 1¼″ (0.7 × 32 mm); sterile EO.
+- Exact expiry month/day and manufacture date remain unconfirmed; the app labels the year only.
+- Source and working page remain in `tdbuser/door/home-medicine/`.
