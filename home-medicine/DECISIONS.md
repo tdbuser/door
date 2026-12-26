@@ -14,3 +14,5 @@
 - 2026-12-26: Add a separate batch of 3 HEALTH LINE / NAVBAHOR SANOAT 5 ml syringes; production 2026-11 and expiry 2031-11. Preserve the earlier 8+1 stock records separately.
 
 - 2026-12-26: HOME MEDICINE navigation organized into Overview, Catalogue and Backup; dashboard first, search visible, advanced filters grouped in a collapsible panel.
+
+- 2026-12-26: Product catalogue is image-first. Image tap opens photo viewer; Details opens product information separately. Long fields are expandable, not deleted.
