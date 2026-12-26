@@ -6,3 +6,9 @@
 - Added initial HEALTH LINE 5 ml and 2 ml syringe records.
 - Added PWA manifest and service worker.
 - Added project documentation.
+
+
+## 2026-12-26 — Inventory update
+- Added Kiddi 2 ml disposable syringe, quantity 3, with manufacturer, connection type, needle size and package date information.
+- Barcode left blank pending clearer photo; expiry month is marked estimated.
+- Updated seed migration so existing local catalogues receive missing starter records without overwriting user entries.
