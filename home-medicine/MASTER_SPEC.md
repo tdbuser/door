@@ -84,3 +84,12 @@ HL-005 va HL-002 boshlang‘ich yozuvlari. HL-002 ning EXP sanasi faqat hisoblan
 - Reduced visible metadata to product name, brand/category, size and quantity; expiry status is a small overlay. Sorting remains compact beside search and filters.
 - Preserved IndexedDB data, seed entries, photo viewer, details, edit/delete, search, filters, sort and JSON backup/restore. Cache bumped to v8.
 - JavaScript syntax parsed successfully in the source. Visual testing in iPhone Safari and live Pages deployment remain unverified.
+
+
+## 2026-12-26 — Categories, subcategories, grouping and stock totals
+- Added a subcategory field to product records; existing records are categorized at display time using safe inference (e.g. syringes -> Shpritslar, ampoules -> Ampulalar) without changing existing saved records.
+- Added grouping modes: none, category, subcategory; category and subcategory filters; sorting by name, quantity, expiry, category, volume and date added.
+- Added stock summary chips: product type count, quantity totals separated by unit label, and category counts. Quantities are never converted between units or treated as equivalent (e.g. packs are not converted into ampoules).
+- Added subcategory suggestions per category in the product form. Saving a product stores its chosen/inferred subcategory.
+- Existing IndexedDB records, photos, CRUD, search, expiry filters, sorting and JSON backup/import remain in place. No database version change required; cache bumped to v9.
+- JavaScript syntax parsed successfully. Actual Safari behaviour and published deployment still require verification.
