@@ -127,3 +127,10 @@
 - Groups have coloured bars with totals and can be folded one by one or all at once; grouping by category also draws separators between subcategories. The group menu can show only the ticked types.
 - Filter state: `types`, `exp`, `stock`, `brand` are arrays. No changes to stored records.
 - Verified in Chromium (78 regression checks and the 1000-item run). The owner opened v13 in a browser on his iPhone; v14 itself is not yet checked there.
+
+## 2026-12-26 — v15 (Claude): volume and manufacturer
+- Compact list: new column menus "Volume" and "Manufacturer" (sorting + tick boxes); second small line in every row: volume on the left, manufacturer right-aligned. Rows are 34 px, about 18 on a 430×760 screen.
+- Grouping and sorting by volume and by manufacturer; the group menu ticks the values of the chosen grouping.
+- Volumes are compared by value ("5мл" = "5 ml" = "5,0 ml"); an empty field is read from the name. Stored text is never changed.
+- Menus offer only values possible with the other filters, as in Excel, and have a search box when there are more than 10 values.
+- Verified in Chromium: 78 regression checks + a short run for these functions. Not verified on the iPhone.

@@ -86,20 +86,31 @@ const fullPhotos=p=>Array.isArray(p?.photos)?p.photos:[];
 const find=id=>products.find(p=>p.id===id);
 
 /* ---------- catalogue ---------- */
-const F0={cat:'',sub:'',types:[],exp:[],stock:[],brand:[]};
-const typeKey=p=>catOf(p)+'\t'+subOf(p),brandOf=p=>p.brand||p.manufacturer||'—';
+const F0={cat:'',sub:'',types:[],exp:[],stock:[],vol:[],maker:[],brand:[]};
+const typeKey=p=>catOf(p)+'\t'+subOf(p),brandOf=p=>p.brand||'—',makerOf=p=>String(p.manufacturer||'').replace(/\s*\([^)]*\)/g,'').trim()||'—';
+// "5ml", "5,0 мл" and "5 ml" are one volume. If the field is empty, the size is taken from the name.
+const VU={ml:['ml',0,1],'мл':['ml',0,1],l:['l',0,1e3],'л':['l',0,1e3],mkg:['mkg',1,.001],'мкг':['mkg',1,.001],mg:['mg',1,1],'мг':['mg',1,1],g:['g',1,1e3],'г':['g',1,1e3],gr:['g',1,1e3],'гр':['g',1,1e3],kg:['kg',1,1e6],'кг':['kg',1,1e6],mm:['mm',2,1],'мм':['mm',2,1],sm:['sm',2,10],cm:['sm',2,10],'см':['sm',2,10],m:['m',2,1e3],'м':['m',2,1e3],'%':['%',3,1]};
+const VRU={ml:'мл',l:'л',mkg:'мкг',mg:'мг',g:'г',kg:'кг',mm:'мм',sm:'см',m:'м'};
+const vre=/(\d+(?:[.,]\d+)?)\s*(ml|мл|mkg|мкг|mg|мг|mm|мм|sm|cm|см|kg|кг|gr|гр|g|г|l|л|m|м|%)(?![a-zа-я])/;
+const vols=new WeakMap();
+function volOf(p){let v=vols.get(p);if(v)return v;const raw=volShort(p),m=raw.toLowerCase().match(vre)||(!raw&&String(p.name||'').toLowerCase().match(vre));
+ if(m){const n=+m[1].replace(',','.'),u=VU[m[2]];v={k:n+' '+u[0],r:u[1]*1e10+n*u[2]}}else v=raw?{k:raw.toLowerCase(),r:9e10}:{k:'—',r:null};vols.set(p,v);return v}
+const volKey=p=>volOf(p).k,volLabel=k=>k==='—'?t('noVol'):k.replace(/^(\d+)(?:\.(\d+))? (\S+)$/,(_,a,b,u)=>a+(b?','+b:'')+' '+(lang==='ru'&&VRU[u]||u));
+const volRank=k=>{const p=products.find(x=>volKey(x)===k);return p?volOf(p).r??1e12:1e12};
 let F={...F0},S={sort:'added',dir:1,group:'none',view:'tile',closed:[],...store.get('view',{})};
-const SORTS={added:['num',p=>p.created||p.updated||0,1],name:['text',p=>p.name,0],qty:['num',p=>hasQty(p)?Number(p.quantity):null,1],expiry:['expiry',p=>p.expiry||null,0],category:['text',p=>label(catOf(p)),0],sub:['text',p=>label(subOf(p)),0],brand:['text',p=>p.brand||p.manufacturer||null,0],volume:['num',p=>volNum(p.volume),0]};
+const SORTS={added:['num',p=>p.created||p.updated||0,1],name:['text',p=>p.name,0],qty:['num',p=>hasQty(p)?Number(p.quantity):null,1],expiry:['expiry',p=>p.expiry||null,0],category:['text',p=>label(catOf(p)),0],sub:['text',p=>label(subOf(p)),0],brand:['text',p=>p.brand||null,0],maker:['text',p=>makerOf(p)==='—'?null:makerOf(p),0],volume:['num',p=>volOf(p).r,0]};
 if(!SORTS[S.sort])S.sort='added';
-const GROUPS={none:null,category:catOf,sub:subOf,expiry:expState,brand:brandOf};
+const GROUPS={none:null,category:catOf,sub:subOf,volume:volKey,maker:makerOf,expiry:expState,brand:brandOf};
 if(!(S.group in GROUPS))S.group='none';
 const VIEWS=['tile','small','list'];if(!VIEWS.includes(S.view))S.view='tile';
-function volNum(v){const m=String(v||'').replace(',','.').match(/(\d+(?:\.\d+)?)\s*(ml|мл|l|л|mg|мг|g|г|kg|кг)?/i);if(!m)return null;const u=(m[2]||'').toLowerCase();return +m[1]*(['l','л','g','г'].includes(u)?1e3:['kg','кг'].includes(u)?1e6:1)}
 const hays=new WeakMap();
 const hay=p=>{let h=hays.get(p);if(!h)hays.set(p,h=hay0(p));return h};
-const hay0=p=>norm([p.name,p.brand,p.manufacturer,p.barcode,catOf(p),label(catOf(p)),subOf(p),label(subOf(p)),p.volume,p.needle,p.batch,p.purpose,p.notes].join(' '));
-function visible(){const words=norm($('search').value).split(' ').filter(Boolean);
- const a=products.filter(p=>{if(F.cat&&catOf(p)!==F.cat||F.sub&&subOf(p)!==F.sub||F.types.length&&!F.types.includes(typeKey(p))||F.exp.length&&!F.exp.some(e=>expMatch(p,e))||F.stock.length&&!F.stock.includes(stockOf(p))||F.brand.length&&!F.brand.includes(brandOf(p)))return false;if(!words.length)return true;const h=hay(p);return words.every(w=>h.includes(w))});
+const hay0=p=>norm([p.name,p.brand,p.manufacturer,p.barcode,catOf(p),label(catOf(p)),subOf(p),label(subOf(p)),p.volume,volLabel(volKey(p)),p.needle,p.batch,p.purpose,p.notes].join(' '));
+function pass(p,skip,words){if(skip!=='types'&&(F.cat&&catOf(p)!==F.cat||F.sub&&subOf(p)!==F.sub||F.types.length&&!F.types.includes(typeKey(p))))return false;
+ if(skip!=='exp'&&F.exp.length&&!F.exp.some(e=>expMatch(p,e)))return false;for(const [k,f] of KEYS)if(k!==skip&&F[k].length&&!F[k].includes(f(p)))return false;if(!words.length)return true;const h=hay(p);return words.every(w=>h.includes(w))}
+const KEYS=[['stock',p=>stockOf(p)],['vol',p=>volKey(p)],['maker',makerOf],['brand',brandOf]],query=()=>norm($('search').value).split(' ').filter(Boolean);
+function visible(){const words=query();
+ const a=products.filter(p=>pass(p,'',words));
  const [,val]=SORTS[S.sort],k=S.dir?-1:1;
  return a.map((p,i)=>[p,val(p),i]).sort((x,y)=>{const a=x[1],b=y[1];if(a==null||a===''||b==null||b==='')return (a==null||a==='')-(b==null||b==='')||x[2]-y[2];const c=typeof a==='number'?a-b:String(a).localeCompare(String(b),lang,{numeric:true});return c*k||x[2]-y[2]}).map(x=>x[0])}
 const dirWord=(k,d)=>T()['d_'+(k==='added'?'added':SORTS[k][0])][d?1:0],dirText=()=>dirWord(S.sort,S.dir);
@@ -112,7 +123,7 @@ const volShort=p=>String(p.volume||'').split(';')[0].trim();
 function shot(p){return p._n?`<button class="shot" type="button" ${zoomAttr(p)}>${thumb(p)}${p._n<2?'':`<span class="count">${ico('images')}${p._n}</span>`}</button>`
  :`<button class="shot nophoto" type="button" data-act="addphoto" data-id="${esc(p.id)}" aria-label="${t('addPhoto')}: ${esc(p.name)}" title="${t('addPhoto')}">${med(iconOf(p))}<span class="count">${ico('camera')}</span></button>`}
 function card(p){const s=expState(p),st=stockOf(p),tint=`style="--tint:${tintOf(p)}"`;
- if(S.view==='list'){const v=volShort(p),dup=v&&norm(p.name).includes(norm(v));return `<article class="line x-${s}" ${tint}><button class="pic" type="button" ${p._n?zoomAttr(p):infoAttr(p)+' tabindex="-1"'}>${p._n?thumb(p):med(iconOf(p))}</button><button class="main" type="button" ${infoAttr(p)}><span class="nm">${esc(p.name)}</span>${v&&!dup?`<span class="v">${esc(v)}</span>`:''}${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span><span class="ex is-${s}">${s==='ok'?'':ico(EXP_ICON[s])}<span class="sr">${t(s)}</span>${esc(expText(p)||'—')}</span></button></article>`}
+ if(S.view==='list'){const v=volKey(p),mk=makerOf(p);return `<article class="line x-${s}" ${tint}><button class="pic" type="button" ${p._n?zoomAttr(p):infoAttr(p)+' tabindex="-1"'}>${p._n?thumb(p):med(iconOf(p))}</button><button class="main" type="button" ${infoAttr(p)}><span class="l1"><span class="nm">${esc(p.name)}</span>${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span><span class="ex is-${s}">${s==='ok'?'':ico(EXP_ICON[s])}<span class="sr">${t(s)}</span>${esc(expText(p)||'—')}</span></span><span class="l2"><span class="v">${v==='—'?'':esc(volLabel(v))}</span><span class="mk">${mk==='—'?'':esc(mk)}</span></span></button></article>`}
  if(S.view==='small')return `<article class="mini x-${s}" ${tint}><button class="pic ${p._n?'':'nophoto'}" type="button" ${p._n?zoomAttr(p):infoAttr(p)+' tabindex="-1"'}>${p._n?thumb(p):med(iconOf(p))}</button>${s==='ok'?'':`<span class="flag is-${s}" title="${t(s)}">${ico(EXP_ICON[s])}</span>`}<button class="main" type="button" ${infoAttr(p)}><span class="q">${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span></span><span class="nm">${esc(p.name)}</span></button></article>`;
  return `<article class="card x-${s}" ${tint}><div style="position:relative">${shot(p)}${expBadge(p,s)}</div>
 <button class="more" type="button" ${infoAttr(p)} title="${t('info')}"><span>${ico('info')}</span></button>
@@ -123,7 +134,7 @@ function paint(root){root.querySelectorAll('img[data-id]:not([src])').forEach(im
 let find2=new Map();
 function fill(){const l=$('list');l.querySelector('.tail')?.remove();const n=Math.min(parts.length,Math.max(shown,l.childElementCount));const from=l.childElementCount;if(n>from){l.insertAdjacentHTML('beforeend',parts.slice(from,n).join(''));paint(l)}if(n<parts.length){l.insertAdjacentHTML('beforeend','<div class="tail"></div>');tailIO.observe(l.lastElementChild)}}
 const tailIO=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){tailIO.disconnect();shown+=PAGE[S.view];fill()}},{rootMargin:'1200px'});
-function counts(){const c={},s={};products.forEach(p=>{const k=catOf(p),b=subOf(p);c[k]=(c[k]||0)+1;(s[k]??={})[b]=(s[k][b]||0)+1});return {c,s}}
+function counts(list=products){const c={},s={};list.forEach(p=>{const k=catOf(p),b=subOf(p);c[k]=(c[k]||0)+1;(s[k]??={})[b]=(s[k][b]||0)+1});return {c,s}}
 const byCount=(list,n)=>[...list].sort((a,b)=>(n[b]||0)-(n[a]||0));
 const subsOf=(c,n)=>byCount(uniq([...(subcategoryMap[c]||[]),...Object.keys(n.s[c]||{})]),n.s[c]||{});
 function strip(){const n=counts(),b=(act,v,icon,name,k,on)=>`<button class="cat" type="button" data-act="${act}" data-v="${esc(v)}" aria-pressed="${!!on}"><span class="ring">${icon}${k?`<b>${k}</b>`:''}</span><span class="nm">${esc(name)}</span></button>`;
@@ -131,7 +142,7 @@ function strip(){const n=counts(),b=(act,v,icon,name,k,on)=>`<button class="cat"
  else h=b('cat','',ico('left'),t('all'),0)+`<span style="--tint:${TINT[F.cat]||'#9db0a8'}">${b('sub1','',med(catIcon(F.cat)),label(F.cat),n.c[F.cat],!F.sub)}</span>`+subsOf(F.cat,n).map(s=>`<span style="--tint:${TINT[F.cat]||'#9db0a8'}">${b('sub1',s,med(subIcon(s,F.cat)),label(s),(n.s[F.cat]||{})[s],F.sub===s)}</span>`).join('');
  $('cats').innerHTML=h}
 let stripKey='';
-function render(){document.body.dataset.view=S.view;find2=new Map(products.map(p=>[p.id,p]));const a=visible(),words=$('search').value.trim(),extra=['types','exp','stock','brand'].filter(k=>F[k].length),nf=Object.values(F).filter(v=>v.length).length;
+function render(){document.body.dataset.view=S.view;find2=new Map(products.map(p=>[p.id,p]));const a=visible(),words=$('search').value.trim(),extra=['types','exp','stock','vol','maker','brand'].filter(k=>F[k].length),nf=Object.values(F).filter(v=>v.length).length;
  strip();const key=F.cat+'|'+S.view;if(key!==stripKey){stripKey=key;$('cats').scrollLeft=0}
  const ec={};products.forEach(p=>{const s=expState(p);ec[s]=(ec[s]||0)+1});ec.soon=(ec.soon||0)+(ec.soon30||0);
  const chip=k=>{const n=ec[k]||0;return `<button class="chip ${n?'':'nil'}" type="button" data-act="exp" data-v="${k}" aria-pressed="${F.exp.includes(k)}"><span class="${F.exp.includes(k)||!n?'':'is-'+k}">${ico(EXP_ICON[k])}</span><b>${n}</b>${t(k)}</button>`};
@@ -139,12 +150,12 @@ function render(){document.body.dataset.view=S.view;find2=new Map(products.map(p
  $('filterBtn').innerHTML=ico('sliders-horizontal')+(nf?`<b>${nf}</b>`:'');
  $('sortRow').innerHTML=`<button type="button" data-act="menu" data-v="sort" aria-haspopup="menu" aria-label="${t('sort')}: ${t('s_'+S.sort)}, ${dirText()}">${ico(S.dir?'arrow-down':'arrow-up')}${t('s_'+S.sort)}</button><button type="button" data-act="menu" data-v="group" aria-haspopup="menu" aria-label="${t('group')}: ${t('g_'+S.group)}">${ico('layers')}<span class="gl">${t('g_'+S.group)}</span></button><span class="views" role="group" aria-label="${t('view')}">${VIEWS.map(v=>`<button type="button" data-act="layout" data-v="${v}" aria-pressed="${S.view===v}" aria-label="${t('v_'+v)}" title="${t('v_'+v)}">${ico('v-'+v)}</button>`).join('')}</span>`;
  const tag=(k,name)=>F[k].length>3?`<button class="chip" type="button" data-act="unfilter" data-k="${k}">${t('f_'+k)}: ${F[k].length}${ico('x')}</button>`:F[k].map(v=>`<button class="chip" type="button" data-act="unfilter" data-k="${k}" data-v="${esc(v)}" aria-label="${t('reset')}: ${esc(name(v))}">${esc(name(v))}${ico('x')}</button>`).join('');
- $('active').innerHTML=extra.length||words||F.cat?`<span class="chip stat">${esc(t('found',a.length))}${F.cat&&totalsText(a)?' · '+esc(totalsText(a)):''}</span>`+tag('types',v=>typeName(v))+tag('exp',t)+tag('stock',v=>t('st_'+v))+tag('brand',v=>v)+(nf>1||F.types.length>1?`<button class="chip" type="button" data-act="reset">${t('reset')}</button>`:''):'';
+ $('active').innerHTML=extra.length||words||F.cat?`<span class="chip stat">${esc(t('found',a.length))}${F.cat&&totalsText(a)?' · '+esc(totalsText(a)):''}</span>`+tag('types',v=>typeName(v))+tag('exp',t)+tag('stock',v=>t('st_'+v))+tag('vol',volLabel)+tag('maker',v=>v)+tag('brand',v=>v)+(nf>1||extra.some(k=>F[k].length>1)?`<button class="chip" type="button" data-act="reset">${t('reset')}</button>`:''):'';
  // Column headers of the compact list: sorting and filtering in one small menu, as in a spreadsheet
  $('cols').innerHTML=S.view!=='list'?'':Object.entries(COLS).map(([k,c])=>{const on=c.key==='types'?F.types.length||F.cat:F[c.key].length;return `<button type="button" class="c-${k}${on?' on':''}" data-act="menu" data-v="col-${k}" aria-haspopup="menu">${t('c_'+k)}${S.sort===c.sort?ico(S.dir?'arrow-down':'arrow-up'):on?ico('funnel'):ico('down')}</button>`}).join('');
  const g=GROUPS[S.group];parts=[];
- if(!g)parts=a.map(card);else{const m=new Map();a.forEach(p=>{const k=g(p);m.has(k)?m.get(k).push(p):m.set(k,[p])});const name=k=>S.group==='expiry'?t(k):label(k),ord=['expired','soon30','soon','ok','unknown'],gi=k=>S.group==='category'?med(catIcon(k)):S.group==='sub'?med(subIcon(k)):'';
-  [...m].sort((x,y)=>S.group==='expiry'?ord.indexOf(x[0])-ord.indexOf(y[0]):name(x[0]).localeCompare(name(y[0]),lang)).forEach(([k,i])=>{const id=S.group+'\t'+k,shut=S.closed.includes(id);
+ if(!g)parts=a.map(card);else{const m=new Map();a.forEach(p=>{const k=g(p);m.has(k)?m.get(k).push(p):m.set(k,[p])});const name=k=>S.group==='expiry'?t(k):S.group==='volume'?volLabel(k):label(k),ord=['expired','soon30','soon','ok','unknown'],gi=k=>S.group==='category'?med(catIcon(k)):S.group==='sub'?med(subIcon(k)):'';
+  [...m].sort((x,y)=>S.group==='expiry'?ord.indexOf(x[0])-ord.indexOf(y[0]):S.group==='volume'?volRank(x[0])-volRank(y[0]):(x[0]==='—')-(y[0]==='—')||name(x[0]).localeCompare(name(y[0]),lang)).forEach(([k,i])=>{const id=S.group+'\t'+k,shut=S.closed.includes(id);
    parts.push(`<h2 class="group" style="--tint:${S.group==='category'?TINT[k]||'#9db0a8':S.group==='sub'?tintOf(i[0]):'#9db0a8'}"><button type="button" data-act="fold" data-v="${esc(id)}" aria-expanded="${!shut}">${gi(k)}<span>${esc(name(k))}</span><small>${i.length} ${t('types')}${totalsText(i)?' · '+esc(totalsText(i)):''}</small>${ico('down')}</button></h2>`);
    if(shut)return;const subs=S.group==='category'?new Map():null;if(subs)i.forEach(p=>{const b=subOf(p);subs.has(b)?subs.get(b).push(p):subs.set(b,[p])});
    if(subs?.size>1)[...subs].sort((x,y)=>label(x[0]).localeCompare(label(y[0]),lang)).forEach(([b,q])=>parts.push(`<h3 class="subgroup">${med(subIcon(b,k))}${esc(label(b))}<small>${esc(totalsText(q)||q.length)}</small></h3>`,...q.map(card)));
@@ -171,35 +182,38 @@ let toastTimer;
 function toast(msg,undo){const e=$('toast');e.innerHTML=`<p>${esc(msg)}</p>${undo?`<button type="button">${t('undo')}</button>`:''}`;try{e.hidePopover();}catch{}try{e.showPopover()}catch{}if(undo)e.querySelector('button').onclick=()=>{try{e.hidePopover()}catch{}undo()};clearTimeout(toastTimer);toastTimer=setTimeout(()=>{try{e.hidePopover()}catch{}},undo?7000:3500)}
 /* ---------- small context menus ---------- */
 const typeName=v=>label(v.split('\t')[1]==='Boshqa'?v.split('\t')[0]:v.split('\t')[1]);
-const COLS={type:{sort:'sub',key:'types'},name:{sort:'name',key:'brand'},qty:{sort:'qty',key:'stock'},exp:{sort:'expiry',key:'exp'}};
+const COLS={type:{sort:'sub',key:'types'},name:{sort:'name',key:'brand'},vol:{sort:'volume',key:'vol'},maker:{sort:'maker',key:'maker'},qty:{sort:'qty',key:'stock'},exp:{sort:'expiry',key:'exp'}};
 // Nothing ticked means "show everything"; ticking shows only the ticked ones
 const curTypes=()=>F.types.length?F.types:F.cat?uniq(products.filter(p=>catOf(p)===F.cat&&(!F.sub||subOf(p)===F.sub)).map(typeKey)):[];
 let M=null;
 const mi=(act,d,text,{on,icon='',sub='',cls=''}={})=>`<button class="mi ${cls}" type="button" data-act="${act}" ${d} ${on===undefined?'':`aria-pressed="${!!on}"`}>${icon}<span>${esc(text)}</span>${sub?`<small>${esc(sub)}</small>`:''}</button>`;
 const box=on=>`<i class="box ${on===2?'part':on?'on':''}">${on===2?ico('minus'):on?ico('check'):''}</i>`;
-function checks(key){const row=(v,name,n,icon='')=>{const on=F[key].includes(v);return mi('tick',`data-k="${key}" data-v="${esc(v)}"`,name,{on,icon:box(on)+icon,sub:String(n)})},cnt=f=>{const m={};products.forEach(p=>{const k=f(p);m[k]=(m[k]||0)+1});return m};
+function checks(key){const words=query(),base=products.filter(p=>pass(p,key,words));const row=(v,name,n,icon='')=>{const on=F[key].includes(v);return mi('tick',`data-k="${key}" data-v="${esc(v)}"`,name,{on,icon:box(on)+icon,sub:String(n)})},cnt=f=>{const m={};base.forEach(p=>{const k=f(p);m[k]=(m[k]||0)+1});return m};
  const none=key==='types'?!curTypes().length:!F[key].length,all=mi('tickall',`data-k="${key}"`,t('all'),{on:none,icon:box(none)});
- if(key==='types'){const n=counts(),cur=curTypes();return all+byCount(Object.keys(n.c),n.c).map(c=>{const ks=Object.keys(n.s[c]).map(b=>c+'\t'+b),k=ks.filter(x=>cur.includes(x)).length,st=k===ks.length?1:k?2:0;
+ if(key==='types'){const n=counts(base),cur=curTypes();return all+byCount(Object.keys(n.c),n.c).map(c=>{const ks=Object.keys(n.s[c]).map(b=>c+'\t'+b),k=ks.filter(x=>cur.includes(x)).length,st=k===ks.length?1:k?2:0;
    return mi('tick',`data-k="types" data-v="${esc(c)}"`,label(c),{on:st===1,icon:box(st)+med(catIcon(c)),sub:String(n.c[c]),cls:'b'})+(ks.length>1||ks[0]!==c+'\tBoshqa'?byCount(ks.map(x=>x.split('\t')[1]),n.s[c]).map(b=>{const v=c+'\t'+b,on=cur.includes(v);return mi('tick',`data-k="types" data-v="${esc(v)}"`,label(b),{on,icon:box(on)+med(subIcon(b,c)),sub:String(n.s[c][b]),cls:'child'})}).join(''):'')}).join('')}
- if(key==='exp'){const n=cnt(expState);return all+['expired','soon30','soon','ok','unknown'].filter(k=>n[k]||F.exp.includes(k)).map(k=>row(k,t(k),products.filter(p=>expMatch(p,k)).length,`<span class="is-${k}">${ico(EXP_ICON[k])}</span>`)).join('')}
+ if(key==='exp'){const n=cnt(expState);return all+['expired','soon30','soon','ok','unknown'].filter(k=>n[k]||F.exp.includes(k)).map(k=>row(k,t(k),base.filter(p=>expMatch(p,k)).length,`<span class="is-${k}">${ico(EXP_ICON[k])}</span>`)).join('')}
  if(key==='stock'){const n=cnt(stockOf);return all+['has','low','none','unknown'].filter(k=>n[k]||F.stock.includes(k)).map(k=>row(k,t('st_'+k),n[k]||0)).join('')}
- const n=cnt(brandOf);return all+Object.keys(n).sort((a,b)=>a.localeCompare(b,lang)).map(k=>row(k,k,n[k])).join('')}
+ const n=cnt(KEYS.find(x=>x[0]===key)[1]),ks=uniq([...Object.keys(n),...F[key]]);ks.sort((a,b)=>key==='vol'?volRank(a)-volRank(b):(a==='—')-(b==='—')||a.localeCompare(b,lang,{numeric:true}));
+ return (ks.length>10?`<input class="mq" type="search" placeholder="${t('find')}" aria-label="${t('find')}" value="${esc(M?.q||'')}" autocomplete="off">`:'')+all+ks.map(k=>row(k,key==='vol'?volLabel(k):k==='—'?t('notSet'):k,n[k]||0)).join('')}
+const mfilter=()=>{const i=$('menu').querySelector('.mq');if(!i)return;const q=norm(M.q=i.value);$('menu').querySelectorAll('.mi[data-act=tick]').forEach(b=>b.hidden=!!q&&!norm(b.textContent).includes(q))};
+$('menu').addEventListener('input',mfilter);
 const sortPair=k=>[0,1].map(d=>mi('order',`data-v="${k}" data-d="${d}"`,dirWord(k,d),{on:S.sort===k&&S.dir===d,icon:ico(d?'arrow-down':'arrow-up')})).join('');
 function menuHtml(v){
  if(v==='sort')return `<b class="mh">${t('sort')}</b>`+Object.keys(SORTS).map(k=>mi('pick',`data-k="sort" data-v="${k}"`,t('s_'+k),{on:S.sort===k,icon:S.sort===k?ico(S.dir?'arrow-down':'arrow-up'):'<i class="gap"></i>',sub:S.sort===k?dirText():''})).join('');
- if(v==='group'){const g=GROUPS[S.group];return `<b class="mh">${t('group')}</b>`+Object.keys(GROUPS).map(k=>mi('pick',`data-k="group" data-v="${k}"`,t('g_'+k),{on:S.group===k,icon:S.group===k?ico('check'):'<i class="gap"></i>'})).join('')+(g?'<hr>'+mi('foldall','data-v="1"',t('foldAll'),{icon:ico('fold')})+mi('foldall','data-v=""',t('openAll'),{icon:ico('unfold')}):'')+`<hr><b class="mh">${t('showOnly')}</b>`+checks('types')}
- if(v==='filters')return `<b class="mh">${t('filters')}</b>`+['types','exp','stock','brand'].map(k=>mi('menu',`data-v="f-${k}"`,t('f_'+k),{sub:F[k].length?String(F[k].length):'',cls:'go'})+'').join('')+(Object.values(F).some(x=>x.length)?'<hr>'+mi('reset','',t('reset'),{icon:ico('x')}):'');
+ if(v==='group'){const g=GROUPS[S.group];return `<b class="mh">${t('group')}</b>`+Object.keys(GROUPS).map(k=>mi('pick',`data-k="group" data-v="${k}"`,t('g_'+k),{on:S.group===k,icon:S.group===k?ico('check'):'<i class="gap"></i>'})).join('')+(g?'<hr>'+mi('foldall','data-v="1"',t('foldAll'),{icon:ico('fold')})+mi('foldall','data-v=""',t('openAll'),{icon:ico('unfold')}):'')+`<hr><b class="mh">${t('showOnly')}</b>`+checks({volume:'vol',maker:'maker',brand:'brand',expiry:'exp'}[S.group]||'types')}
+ if(v==='filters')return `<b class="mh">${t('filters')}</b>`+['types','vol','maker','brand','exp','stock'].map(k=>mi('menu',`data-v="f-${k}"`,t('f_'+k),{sub:F[k].length?String(F[k].length):'',cls:'go'})+'').join('')+(Object.values(F).some(x=>x.length)?'<hr>'+mi('reset','',t('reset'),{icon:ico('x')}):'');
  if(v==='cats'){const n=counts();return `<div class="cgrid">${byCount(allCats(),n.c).map(k=>`<button class="cat" type="button" data-act="cat" data-v="${esc(k)}" style="--tint:${TINT[k]||'#9db0a8'}"><span class="ring">${med(catIcon(k))}${n.c[k]?`<b>${n.c[k]}</b>`:''}</span><span class="nm">${esc(label(k))}</span></button>`).join('')}</div>`}
  if(v.startsWith('f-'))return mi('menu','data-v="filters"',t('f_'+v.slice(2)),{icon:ico('left'),cls:'b'})+'<hr>'+checks(v.slice(2));
  const c=COLS[v.slice(4)];return sortPair(c.sort)+`<hr>${c.key==='brand'?`<b class="mh">${t('brand')}</b>`:''}`+checks(c.key)}
-function menu(v,anchor){const e=$('menu'),inside=anchor&&e.contains(anchor);if(anchor&&!inside)M={r:anchor.getBoundingClientRect(),from:anchor.dataset.v};if(!M)return;const same=M.v===v,y=same?e.firstElementChild?.scrollTop||0:0;M.v=v;
+function menu(v,anchor){const e=$('menu'),inside=anchor&&e.contains(anchor);if(anchor&&!inside)M={r:anchor.getBoundingClientRect(),from:anchor.dataset.v};if(!M)return;const same=M.v===v;if(!same)M.q='';const y=same?e.firstElementChild?.scrollTop||0:0;M.v=v;
  e.innerHTML=`<div class="pop ${v==='cats'?'wide-pop':''} ${same?'':'fresh'}" role="menu" tabindex="-1">${menuHtml(v)}</div>`;try{e.showPopover()}catch{}
- const p=e.firstElementChild,W=innerWidth,H=innerHeight,r=M.r,below=H-r.bottom-12,above=r.top-12,up=below<240&&above>below;p.style.maxHeight=Math.min(up?above:below,H*.62)+'px';p.style.left=Math.max(8,Math.min(r.left,W-p.offsetWidth-8))+'px';if(up)p.style.bottom=H-r.top+4+'px';else p.style.top=r.bottom+4+'px';p.scrollTop=y;if(!same)p.focus({preventScroll:true})}
+ mfilter();const p=e.firstElementChild,W=innerWidth,H=innerHeight,r=M.r,below=H-r.bottom-12,above=r.top-12,up=below<240&&above>below;p.style.maxHeight=Math.min(up?above:below,H*.62)+'px';p.style.left=Math.max(8,Math.min(r.left,W-p.offsetWidth-8))+'px';if(up)p.style.bottom=H-r.top+4+'px';else p.style.top=r.bottom+4+'px';p.scrollTop=y;if(!same)p.focus({preventScroll:true})}
 const remenu=()=>{if(M)menu(M.v)};
 function closeMenu(){if(!M)return;M=null;try{$('menu').hidePopover()}catch{}$('menu').innerHTML=''}
 $('menu').addEventListener('click',e=>{if(e.target===$('menu'))closeMenu()});
-document.addEventListener('keydown',e=>{if(!M)return;const p=$('menu').firstElementChild;if(e.key==='Escape'){e.preventDefault();closeMenu()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Tab'){e.preventDefault();const b=[...p.querySelectorAll('button')],i=b.indexOf(document.activeElement),d=e.key==='ArrowUp'||e.shiftKey?-1:1;b[(i+d+b.length)%b.length]?.focus()}});
-addEventListener('resize',closeMenu);
+document.addEventListener('keydown',e=>{if(!M)return;const p=$('menu').firstElementChild;if(e.key==='Escape'){e.preventDefault();closeMenu()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Tab'){e.preventDefault();const b=[...p.querySelectorAll('button:not([hidden]),input')],i=b.indexOf(document.activeElement),d=e.key==='ArrowUp'||e.shiftKey?-1:1;b[(i+d+b.length)%b.length]?.focus()}});
+let mw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==mw){mw=innerWidth;closeMenu()}});
 function tick(k,v){const cur=k==='types'?curTypes():F[k];let vs=[v];if(k==='types'&&!v.includes('\t'))vs=uniq(products.filter(p=>catOf(p)===v).map(typeKey));const allOn=vs.every(x=>cur.includes(x));if(k==='types')F.cat=F.sub='';F[k]=allOn?cur.filter(x=>!vs.includes(x)):uniq([...cur,...vs]);if(k==='types'&&F.types.length===uniq(products.map(typeKey)).length)F.types=[]}
 function panelHelp(){const d=$('panel'),l=(i,x,c='')=>`<div><span class="${c}">${ico(i)}</span><span>${x}</span></div>`;d.innerHTML=head(t('help'))+`<div class="sh-body"><div class="legend">${l('zoom-in',t('h_photo'))}${l('info',t('h_info'))}</div><div class="lab">${t('h_status')}</div><div class="legend">${['ok','soon','soon30','expired','unknown'].map(k=>l(EXP_ICON[k],t(k),'is-'+k)).join('')}</div><div class="legend" style="margin-top:20px">${l('info',t('h_assumed'))}${l('layers',t('h_low'))}${l('lock',t('h_priv'))}${l('triangle-alert',t('h_med'))}</div></div>`;show(d)}
 
