@@ -50,3 +50,12 @@ Open the published URL, test a new record, upload original product photos, reloa
 - Production month read as 2024-02; expiry month read as 2029-02. Exact EXP day is not confirmed; the app marks the date as estimated.
 - Barcode intentionally blank pending a sharper close-up.
 - Product photos still need to be attached to the web catalogue; current record contains package data only.
+
+
+## 9. Inventory update — HEALTH LINE 5 ml — 2026-12-26
+- Record `HL-005`: 8 disposable 5 ml syringes, expiry year 2030.
+- Record `HL-5ML-2031-001`: 1 disposable 5 ml syringe, expiry year 2031.
+- Barcode 4780016400020; needle 22G × 1¼″ (0.7 × 32 mm); sterile EO; shelf life 5 years; storage +5…+40 °C.
+- Manufacture date and exact EXP month/day are unknown. The UI shows only the confirmed year; the stored 31 December is a technical placeholder and must not be treated as the printed expiry date.
+- Existing local HL-005 record is only auto-migrated if its quantity and expiry are still blank; other user changes are preserved.
+- Photos are not embedded in the catalogue yet.
