@@ -1,0 +1,30 @@
+# CURRENT STATE
+
+Last updated: 2026-12-26
+
+## Status
+MVP implemented in repository; Pages deployment and real-device behavior still need verification.
+
+## Done
+- Created home-medicine/index.html as a mobile-first inventory PWA.
+- Added IndexedDB persistence for records and photos.
+- Added product create/edit/delete, search, category/expiry filters and sorting.
+- Added JSON backup export/import.
+- Added initial records HL-005 and HL-002.
+- Added manifest and service worker.
+- Added project docs.
+
+## Works in code, not yet device-tested
+IndexedDB, photo uploads, search, filters, sort, JSON backup/restore.
+
+## Known limitations
+- GitHub Pages is static: no cloud sync or multi-device database yet.
+- Initial photo assets from chat are not embedded; user can attach original photos from the device in the product editor.
+- HL-002 EXP day is not confirmed. 2030-09 is an estimated month based on user-reported manufacture month and 5-year shelf life.
+- HL-005 quantity and dates are unknown.
+
+## Next exact step
+Open https://tdbuser.github.io/door/home-medicine/ after Pages deployment; add original package photos and test adding/editing one record, refresh persistence, and backup/restore on iPhone Safari.
+
+## Owner input
+No further input required to open the MVP. For cloud sync, owner must later choose/approve a backend.

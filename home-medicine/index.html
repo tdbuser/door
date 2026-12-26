@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10251b"><meta name="description" content="Oila uchun uy dorixonasi: dori va tibbiy buyumlar hisobi, fotosuratlar, shtrix-kodlar va yaroqlilik muddati.">
+<title>HOME MEDICINE · Oila dorixonasi</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--bg:#08140f;--panel:#10231a;--panel2:#172d22;--line:#2b4938;--gold:#e8bd55;--mint:#8be0ae;--muted:#a6b9ad;--red:#f18b7f;--amber:#f1c66b}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -20%,#254b35 0,#0b1b12 42%,var(--bg) 78%);color:#f4f7f2}
+body{padding-bottom:env(safe-area-inset-bottom)}button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{max-width:1240px;margin:auto;padding:24px 18px 12px}.brand{display:flex;align-items:center;gap:10px;color:#bfd2c4;font-size:11px;font-weight:900;letter-spacing:.17em;text-transform:uppercase}.mark{width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#ffe18a,#d79b26);color:#142016;font-size:18px;box-shadow:0 5px 18px #0005}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.05;letter-spacing:-.04em;margin:16px 0 8px}h1 span{color:var(--gold)}.sub{color:var(--muted);line-height:1.5;margin:0 0 18px;max-width:680px}
+main{max-width:1240px;margin:auto;padding:8px 18px 42px}.top-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.btn{border:1px solid var(--line);border-radius:13px;padding:11px 15px;background:#1a3024;color:#e8f1e9;font-weight:750}.btn.primary{background:linear-gradient(145deg,#ffe18a,#d9a43d);border-color:#e9c568;color:#1c2419;box-shadow:0 5px 0 #8b641e,0 8px 16px #0004}.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #8b641e}.btn.ghost{background:transparent}.btn.danger{color:#ffc1b8;border-color:#75433d;background:#321e1c}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 18px}.stat{padding:15px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#183124,#102017);min-width:0}.stat strong{display:block;font-size:26px;color:var(--gold)}.stat small{color:var(--muted);font-size:11px}
+.toolbar{display:grid;grid-template-columns:minmax(180px,1.5fr) repeat(3,minmax(130px,1fr));gap:9px;margin:12px 0}.field{width:100%;border:1px solid #365340;border-radius:12px;background:#091810;color:#f5f7f2;padding:12px;min-width:0}.field:focus{outline:2px solid #d9b75d;outline-offset:1px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 10px}.section-head h2{font-size:18px;margin:0;color:var(--gold)}.hint{font-size:12px;color:var(--muted)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}.item{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#172b20,#0e1c14);padding:14px;min-width:0;box-shadow:0 10px 25px #0002}.itemtop{display:flex;gap:12px}.photo{width:88px;height:92px;flex:0 0 88px;border-radius:13px;background:#0a170f;border:1px solid #34513d;display:grid;place-items:center;overflow:hidden;color:#7d9a86;font-size:26px}.photo img{width:100%;height:100%;object-fit:cover}.iteminfo{min-width:0;flex:1}.item h3{margin:1px 0 6px;font-size:16px;line-height:1.25;overflow-wrap:anywhere}.muted{color:var(--muted);font-size:12px;line-height:1.45}.pill{display:inline-block;border-radius:99px;padding:4px 8px;background:#233a2b;color:#cce4d2;font-size:10px;font-weight:800;margin:2px 4px 2px 0}.pill.warn{background:#493819;color:#ffe0a0}.pill.bad{background:#492622;color:#ffb8ad}.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.meta{background:#0b1911;border:1px solid #243d2e;border-radius:10px;padding:8px;min-width:0}.meta small{display:block;color:#8fa596;font-size:10px}.meta b{font-size:12px;overflow-wrap:anywhere}.card-actions{display:flex;gap:7px;flex-wrap:wrap}.card-actions button{font-size:12px;padding:8px 10px;border-radius:10px}
+.empty{border:1px dashed #47614f;border-radius:16px;padding:30px 18px;text-align:center;color:var(--muted)}
+footer{max-width:1240px;margin:auto;padding:0 18px 28px;color:#81978a;font-size:11px;line-height:1.6}.safety{border:1px solid #76602f;background:#302817;color:#f1dfb2;border-radius:13px;padding:12px 14px;font-size:12px;line-height:1.5;margin:14px 0}
+dialog{width:min(720px,calc(100% - 22px));max-height:90dvh;overflow:auto;border:1px solid #48614e;border-radius:20px;background:#0d1c13;color:#f4f7f2;padding:0;box-shadow:0 25px 90px #000b}dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}.modal-head{position:sticky;top:0;background:#12271a;padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;z-index:2}.modal-head h2{font-size:19px;margin:0;color:var(--gold)}.modal-body{padding:16px 18px 20px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.formrow{min-width:0}.formrow.full{grid-column:1/-1}.formrow label{display:block;font-size:11px;color:#b4c8ba;font-weight:800;margin:0 0 6px}.formrow textarea{min-height:72px;resize:vertical}.modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}.close{border:0;background:transparent;color:#d9e5db;font-size:25px;padding:0 6px}
+.photo-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.photo-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.photo-preview img{width:78px;height:78px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.formgrid{grid-template-columns:1fr 1fr}.item{padding:12px}}
+@media(max-width:420px){.toolbar{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.formrow.full{grid-column:auto}.top-actions .btn{flex:1}.meta-grid{gap:6px}}
+[hidden]{display:none!important}
+</style></head>
+<body>
+<header>
+ <div class="brand"><span class="mark">✚</span><span>Oila uchun · shaxsiy inventar</span></div>
+ <h1>HOME <span>MEDICINE</span></h1>
+ <p class="sub">Uy dorixonasi va tibbiy buyumlar katalogi. Rasmlar, shtrix-kodlar, miqdorlar, ishlab chiqaruvchi va yaroqlilik muddatlari — barchasi bir joyda.</p>
+ <div class="top-actions">
+  <button class="btn primary" id="addBtn">＋ Yangi mahsulot qo‘shish</button>
+  <button class="btn" id="exportBtn">Zaxira nusxasini yuklash</button>
+  <button class="btn" id="importBtn">Zaxira nusxasini tiklash</button>
+  <input id="importFile" type="file" accept="application/json,.json" hidden>
+ </div>
+</header>
+<main>
+ <div class="stats">
+  <div class="stat"><strong id="countAll">0</strong><small>Jami yozuvlar</small></div>
+  <div class="stat"><strong id="countQty">0</strong><small>Jami qadoq / dona</small></div>
+  <div class="stat"><strong id="countSoon">0</strong><small>90 kun ichida muddati</small></div>
+  <div class="stat"><strong id="countExpired">0</strong><small>Muddati o‘tgan</small></div>
+ </div>
+ <div class="safety">Eslatma: bu dastur faqat uy zaxirasini hisobga oladi. Dori ichish, doza yoki davolashni tavsiya qilmaydi. Qo‘llash bo‘yicha qarorni shifokor beradi. Muddati o‘tgan yoki qadoq butunligi buzilgan steril buyumni ishlatmang.</div>
+ <div class="section-head"><h2>Mahsulotlar katalogi</h2><span class="hint" id="saveStatus">Ma’lumotlar shu qurilmada saqlanadi</span></div>
+ <div class="toolbar">
+  <input class="field" id="search" type="search" placeholder="Nom, ishlab chiqaruvchi, shtrix-kod bo‘yicha qidirish…">
+  <select class="field" id="categoryFilter"><option value="">Barcha kategoriyalar</option></select>
+  <select class="field" id="expiryFilter"><option value="">Barcha muddatlar</option><option value="soon">90 kun ichida tugaydi</option><option value="expired">Muddati o‘tgan</option><option value="unknown">Sana kiritilmagan</option><option value="ok">Muddati joyida</option></select>
+  <select class="field" id="sort"><option value="updated">Oxirgi qo‘shilgan</option><option value="name">Nom bo‘yicha</option><option value="manufacturer">Ishlab chiqaruvchi</option><option value="barcode">Shtrix-kod</option><option value="expiry">Yaroqlilik muddati</option><option value="production">Ishlab chiqarilgan sana</option><option value="qty">Miqdor</option><option value="volume">Hajm</option></select>
+ </div>
+ <div id="list" class="list"></div>
+</main>
+<footer>HOME MEDICINE · Ma’lumotlar brauzeringizning IndexedDB xotirasida saqlanadi. Boshqa qurilmaga o‘tishdan oldin zaxira nusxasini yuklab oling va u yerda tiklang. GitHub Pages serveri shaxsiy tibbiy ma’lumotlaringizni qabul qilmaydi.</footer>
+
+<dialog id="editor">
+ <div class="modal-head"><h2 id="dialogTitle">Mahsulot qo‘shish</h2><button class="close" id="closeDialog" aria-label="Yopish">×</button></div>
+ <form id="productForm" class="modal-body">
+  <input type="hidden" id="productId">
+  <div class="formgrid">
+   <div class="formrow"><label for="name">Mahsulot nomi *</label><input class="field" id="name" required placeholder="Masalan: Shprits 2 ml"></div>
+   <div class="formrow"><label for="brand">Brend</label><input class="field" id="brand" placeholder="HEALTH LINE"></div>
+   <div class="formrow"><label for="category">Kategoriya *</label><select class="field" id="category" required><option>Tibbiy buyum</option><option>Dori vositasi</option><option>Antibiotik</option><option>Vitamin</option><option>BAQ / qo‘shimcha</option><option>Antiseptik</option><option>Maz / krem</option><option>Sirop / suyuqlik</option><option>Boshqa</option></select></div>
+   <div class="formrow"><label for="manufacturer">Ishlab chiqaruvchi</label><input class="field" id="manufacturer" placeholder="Qadoqdagi nom"></div>
+   <div class="formrow"><label for="barcode">Shtrix-kod</label><input class="field" id="barcode" inputmode="numeric" placeholder="478…"></div>
+   <div class="formrow"><label for="quantity">Miqdor (qadoq / dona)</label><input class="field" id="quantity" type="number" min="0" step="1" placeholder="Aniq bo‘lmasa bo‘sh qoldiring"></div>
+   <div class="formrow"><label for="unit">Hisob birligi</label><select class="field" id="unit"><option>шт.</option><option>qadoq</option><option>flakon</option><option>ampula</option><option>tube</option><option>banka</option><option>boshqa</option></select></div>
+   <div class="formrow"><label for="volume">Hajm / miqdor birligi</label><input class="field" id="volume" placeholder="2 ml, 500 mg, 30 g"></div>
+   <div class="formrow"><label for="remaining">Qolgan miqdor</label><input class="field" id="remaining" placeholder="Masalan: 65 ml yoki 4 dona"></div>
+   <div class="formrow"><label for="production">Ishlab chiqarilgan sana</label><input class="field" id="production" type="month"></div>
+   <div class="formrow"><label for="expiry">Yaroqlilik muddati (EXP)</label><input class="field" id="expiry" type="date"></div>
+   <div class="formrow"><label for="shelfLife">Saqlash muddati</label><input class="field" id="shelfLife" placeholder="5 yil"></div>
+   <div class="formrow"><label for="storage">Saqlash sharoiti</label><input class="field" id="storage" placeholder="+5…+40 °C"></div>
+   <div class="formrow"><label for="sterile">Sterillik / qadoq</label><input class="field" id="sterile" placeholder="Sterile EO / ochilmagan"></div>
+   <div class="formrow"><label for="batch">Partiya / LOT</label><input class="field" id="batch" placeholder="LOT raqami"></div>
+   <div class="formrow full"><label for="purpose">Yo‘riqnomadagi qo‘llanish / nima uchun</label><textarea class="field" id="purpose" placeholder="Faqat qadoq yoki rasmiy yo‘riqnomada yozilgan ma’lumot"></textarea></div>
+   <div class="formrow full"><label for="notes">Izoh / tasdiqlanishi kerak bo‘lgan ma’lumot</label><textarea class="field" id="notes" placeholder="Masalan: EXP sanasini yaqinroq suratdan tekshirish kerak"></textarea></div>
+   <div class="formrow full"><label>Mahsulot fotosuratlari</label><div class="photo-tools"><input class="field" id="photos" type="file" accept="image/*" multiple><span class="hint">Original suratlar qurilmangizda saqlanadi.</span></div><div class="photo-preview" id="photoPreview"></div></div>
+  </div>
+  <div class="modal-actions"><button type="button" class="btn ghost" id="cancelBtn">Bekor qilish</button><button type="submit" class="btn primary">Saqlash</button></div>
+ </form>
+</dialog>
+<script>
+const DB_NAME='home-medicine-inventory', DB_VERSION=1, STORE='products';
+let db, products=[], currentPhotos=[];
+const $=id=>document.getElementById(id);
+const categories=['Tibbiy buyum','Dori vositasi','Antibiotik','Vitamin','BAQ / qo‘shimcha','Antiseptik','Maz / krem','Sirop / suyuqlik','Boshqa'];
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,DB_VERSION);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains(STORE)){const s=d.createObjectStore(STORE,{keyPath:'id'});s.createIndex('name','name');s.createIndex('barcode','barcode');s.createIndex('expiry','expiry')}};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function tx(mode='readonly'){return db.transaction(STORE,mode).objectStore(STORE)}
+function all(){return new Promise((resolve,reject)=>{const r=tx().getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function put(p){return new Promise((resolve,reject)=>{const r=tx('readwrite').put(p);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
+function remove(id){return new Promise((resolve,reject)=>{const r=tx('readwrite').delete(id);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
+const fmtDate=v=>v?new Date(v+'T12:00:00').toLocaleDateString('ru-RU'):'—';
+const expiryState=p=>{if(!p.expiry)return 'unknown';const days=Math.ceil((new Date(p.expiry+'T23:59:59')-new Date())/86400000);return days<0?'expired':days<=90?'soon':'ok'};
+function expiryLabel(p){const s=expiryState(p);return s==='expired'?'Muddati o‘tgan':s==='soon'?'90 kun ichida':s==='unknown'?'Sana kiritilmagan':'Muddati joyida'}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function makeId(){return 'HM-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase()}
+function seed(){return [
+{id:'HL-005',name:'Shprits bir martalik 5 ml',brand:'HEALTH LINE',category:'Tibbiy buyum',manufacturer:'MCHJ HEALTH LINE (qadoqdagi yozuv)',barcode:'4780016400020',volume:'5 ml',needle:'22G × 1¼″; 0,7 × 32 mm',sterile:'Sterile EO',quantity:null,unit:'шт.',remaining:'',production:'',expiry:'',shelfLife:'',storage:'+5…+40 °C (qadoqda)',purpose:'Bir martalik tibbiy shprits.',notes:'Miqdor va ishlab chiqarilgan / EXP sanasi hali tasdiqlanmagan. Foydalanuvchi yuborgan qadoq rasmi asosida.',photos:[],created:Date.now()-1000,updated:Date.now()-1000},
+{id:'HL-002',name:'Shprits bir martalik 2 ml',brand:'HEALTH LINE',category:'Tibbiy buyum',manufacturer:'MCHJ HEALTH LINE (qadoqdagi yozuv)',barcode:'4780016400198',volume:'2 ml',needle:'23G × 1¼″; 0,6 × 32 mm',sterile:'Sterile EO',quantity:5,unit:'шт.',remaining:'5 dona',production:'2025-09',expiry:'2030-09-30',shelfLife:'5 yil (foydalanuvchi aytgan)',storage:'+5…+40 °C (qadoqda)',purpose:'Bir martalik tibbiy shprits.',notes:'Sentyabr 2030 — 2025-09 + 5 yil bo‘yicha hisoblangan taxminiy oxirgi oy. Aniq EXP kuni qadoqdan tasdiqlanishi kerak. Sana hozircha hisoblangan.',photos:[],created:Date.now(),updated:Date.now(),expiryEstimated:true}
+]}
+async function refresh(){products=await all();render()}
+function render(){
+ const q=$('search').value.trim().toLowerCase(), cat=$('categoryFilter').value, ef=$('expiryFilter').value, sort=$('sort').value;
+ let a=products.filter(p=>{const hay=[p.name,p.brand,p.manufacturer,p.barcode,p.category,p.volume,p.purpose,p.notes].join(' ').toLowerCase();return (!q||hay.includes(q))&&(!cat||p.category===cat)&&(!ef||expiryState(p)===ef)});
+ a.sort((x,y)=>{const val=p=>sort==='name'?p.name?.toLowerCase():sort==='manufacturer'?p.manufacturer?.toLowerCase():sort==='barcode'?p.barcode:sort==='expiry'?(p.expiry||'9999'):sort==='production'?(p.production||'9999'):sort==='qty'?(p.quantity??-1):sort==='volume'?(parseFloat(p.volume)||0):p.updated;const vx=val(x),vy=val(y);return typeof vx==='number'?vy-vx:String(vx||'').localeCompare(String(vy||''),'uz')});
+ $('countAll').textContent=products.length;$('countQty').textContent=products.reduce((n,p)=>n+(Number(p.quantity)||0),0);$('countSoon').textContent=products.filter(p=>expiryState(p)==='soon').length;$('countExpired').textContent=products.filter(p=>expiryState(p)==='expired').length;
+ $('list').innerHTML=a.length?a.map(p=>{const state=expiryState(p),photos=p.photos||[];return `<article class="item"><div class="itemtop"><div class="photo">${photos[0]?'<img src="'+photos[0]+'" alt="Mahsulot rasmi">':'✚'}</div><div class="iteminfo"><h3>${esc(p.name)}</h3><div class="muted">${esc(p.brand||'Brend ko‘rsatilmagan')} · ${esc(p.category)}</div><span class="pill ${state==='expired'?'bad':state==='soon'?'warn':''}">${expiryLabel(p)}</span></div></div><div class="meta-grid"><div class="meta"><small>Shtrix-kod</small><b>${esc(p.barcode||'—')}</b></div><div class="meta"><small>Ishlab chiqaruvchi</small><b>${esc(p.manufacturer||'—')}</b></div><div class="meta"><small>Hajm / o‘lcham</small><b>${esc(p.volume||'—')}</b></div><div class="meta"><small>Qoldiq / miqdor</small><b>${p.quantity==null?'Kiritilmagan':esc(p.quantity+' '+(p.unit||''))} ${p.remaining?' · '+esc(p.remaining):''}</b></div><div class="meta"><small>Ishlab chiqarilgan</small><b>${esc(p.production||'—')}</b></div><div class="meta"><small>Yaroqli: EXP</small><b>${fmtDate(p.expiry)} ${p.expiryEstimated?'(hisoblangan)':''}</b></div></div><div class="muted">${esc(p.purpose||'Qo‘llanish ma’lumoti kiritilmagan')}</div><div class="card-actions" style="margin-top:12px"><button class="btn" onclick="editProduct('${p.id}')">Tahrirlash</button><button class="btn ghost" onclick="showDetails('${p.id}')">Batafsil</button><button class="btn danger" onclick="deleteProduct('${p.id}')">O‘chirish</button></div></article>`}).join(''):'<div class="empty">Bu filtr bo‘yicha mahsulot topilmadi. “Yangi mahsulot qo‘shish” tugmasidan foydalaning.</div>';
+ $('saveStatus').textContent='Saqlangan: '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+}
+function fillCategories(){ $('categoryFilter').innerHTML='<option value="">Barcha kategoriyalar</option>'+categories.map(c=>'<option>'+esc(c)+'</option>').join('')}
+function openEditor(p){$('productForm').reset();$('productId').value=p?.id||'';currentPhotos=p?.photos?[...p.photos]:[];$('dialogTitle').textContent=p?'Mahsulotni tahrirlash':'Mahsulot qo‘shish';const keys=['name','brand','category','manufacturer','barcode','quantity','unit','volume','remaining','production','expiry','shelfLife','storage','sterile','batch','purpose','notes'];keys.forEach(k=>{const el=$(k);if(el)el.value=p?.[k]??(k==='category'?'Tibbiy buyum':k==='unit'?'шт.':'')});renderPhotoPreview();$('editor').showModal()}
+function renderPhotoPreview(){$('photoPreview').innerHTML=currentPhotos.map((src,i)=>'<div style="position:relative"><img src="'+src+'" alt="Rasm"><button type="button" class="btn danger" style="position:absolute;right:-5px;top:-5px;padding:2px 6px" onclick="removePhoto('+i+')">×</button></div>').join('')}
+window.removePhoto=i=>{currentPhotos.splice(i,1);renderPhotoPreview()};
+window.editProduct=id=>openEditor(products.find(p=>p.id===id));
+window.showDetails=id=>{const p=products.find(x=>x.id===id);alert([p.name,'Kategoriya: '+p.category,'Brend: '+(p.brand||'—'),'Ishlab chiqaruvchi: '+(p.manufacturer||'—'),'Shtrix-kod: '+(p.barcode||'—'),'Hajm: '+(p.volume||'—'),'Ishlab chiqarilgan: '+(p.production||'—'),'EXP: '+(p.expiry||'—'),'Saqlash: '+(p.storage||'—'),'Sterillik: '+(p.sterile||'—'),'Partiya: '+(p.batch||'—'),'Yo‘riqnoma: '+(p.purpose||'—'),'Izoh: '+(p.notes||'—')].join('\n'))};
+window.deleteProduct=async id=>{if(confirm('Ushbu yozuvni o‘chirasizmi? Avval zaxira nusxasini yuklab olish tavsiya etiladi.')){await remove(id);await refresh()}};
+$('addBtn').onclick=()=>openEditor(null);$('closeDialog').onclick=$('cancelBtn').onclick=()=>$('editor').close();
+$('photos').onchange=async e=>{for(const f of e.target.files){if(!f.type.startsWith('image/'))continue;if(f.size>12*1024*1024){alert('Rasm 12 MB dan katta. Kichikroq rasm tanlang.');continue}const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});currentPhotos.push(data)}renderPhotoPreview();e.target.value=''};
+$('productForm').onsubmit=async e=>{e.preventDefault();const id=$('productId').value||makeId(),old=products.find(p=>p.id===id)||{};const p={...old,id};['name','brand','category','manufacturer','barcode','quantity','unit','volume','remaining','production','expiry','shelfLife','storage','sterile','batch','purpose','notes'].forEach(k=>{const v=$(k).value.trim();p[k]=k==='quantity'?(v===''?null:Number(v)):v});p.photos=currentPhotos;p.updated=Date.now();p.created=old.created||Date.now();p.expiryEstimated=false;await put(p);$('editor').close();await refresh()};
+$('search').oninput=render;['categoryFilter','expiryFilter','sort'].forEach(id=>$(id).onchange=render);
+$('exportBtn').onclick=async()=>{const data={app:'HOME MEDICINE INVENTORY',version:1,exportedAt:new Date().toISOString(),products:await all()};const blob=new Blob([JSON.stringify(data)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='home-medicine-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.products))throw Error('Noto‘g‘ri zaxira fayli');if(!confirm(data.products.length+' ta yozuv tiklansinmi? Mavjud yozuvlar bir xil ID bo‘lsa yangilanadi.'))return;for(const p of data.products)if(p.id&&p.name)await put(p);await refresh();alert('Zaxira nusxasi tiklandi.')}catch(err){alert('Faylni o‘qib bo‘lmadi: '+err.message)}e.target.value=''};
+(async()=>{try{db=await openDB();const existing=await all();if(!existing.length){for(const p of seed())await put(p)}fillCategories();await refresh();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})}catch(e){$('saveStatus').textContent='Saqlash xatosi: '+e.message;alert('Brauzer xotirasini ochib bo‘lmadi. Private/Maxfiy rejimni o‘chirib qayta urinib ko‘ring.')}})();
+</script></body></html>

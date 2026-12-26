@@ -1,0 +1,46 @@
+# MASTER SPEC — HOME MEDICINE INVENTORY
+
+## 1. Maqsad
+Butun oila uchun uyda mavjud dori vositalari, vitaminlar, BAQlar va tibbiy buyumlarni yagona katalogda hisobga olish. Asosiy maqsad — bor narsani unutmaslik, ortiqcha qayta xaridni kamaytirish, yaroqlilik va qoldiqni nazorat qilish hamda shifokorga aniq ro‘yxat ko‘rsatish.
+
+## 2. Natija
+tdbuser/door ichida alohida PWA sahifa: https://tdbuser.github.io/door/home-medicine/
+
+## 3. Interfeys
+- Mobil-first, Uzbek Latin asosiy til.
+- Katalog, qidiruv, kategoriya va muddat filtrlari.
+- Mahsulot kartalari, tahrirlash va qo‘shish oynasi.
+- Foto biriktirish, mahsulot ma’lumotlari va yo‘riqnoma qaydlari.
+- JSON eksport/import.
+
+## 4. Ma’lumot maydonlari
+Nomi, brend, kategoriya, ishlab chiqaruvchi, shtrix-kod, hajm/kuch, miqdor, hisob birligi, qoldiq, ishlab chiqarilgan sana, EXP, saqlash muddati, saqlash sharoiti, sterillik/qadoq holati, LOT/partiya, qo‘llanish bo‘yicha yo‘riqnoma ma’lumoti, izoh, rasmlar.
+
+## 5. Saqlash va maxfiylik
+- IndexedDB — asosiy saqlash joyi.
+- Fotosuratlar ham IndexedDB ichida saqlanadi.
+- JSON backup eksport/import.
+- GitHub Pages serveriga shaxsiy ma’lumot jo‘natilmaydi.
+- Hozirgi versiyada qurilmalararo avtomatik sinxronlash yo‘q.
+- Private browsing rejimida saqlash cheklanishi mumkin.
+
+## 6. Tibbiy xavfsizlik
+- Dastur o‘zboshimchalik bilan dori, doza yoki davolash tavsiya qilmaydi.
+- Faqat qadoq/yo‘riqnomada tasdiqlangan ma’lumotlar qayd qilinadi.
+- Taxminiy hisoblar aniq EXP sanasi sifatida ko‘rsatilmaydi.
+- Bir martalik shprits qayta ishlatilmaydi; steril qadoq buzilsa, steril deb hisoblanmaydi.
+- Muddati o‘tgan vositalar bo‘yicha ogohlantirish beriladi.
+
+## 7. Tekshiruv
+- Yangi mahsulot kiritish va qayta ochganda saqlanishi.
+- Rasm biriktirish va tahrirlash.
+- Qidiruv, barcha saralashlar va filtrlar.
+- JSON eksport/import.
+- iPhone Safari va Android Chrome sinovi.
+
+## 8. Hozirgi ma’lumotlar
+HL-005 va HL-002 boshlang‘ich yozuvlari. HL-002 ning EXP sanasi faqat hisoblangan oy; qadoqdagi aniq EXP bilan tasdiqlanishi kerak.
+
+## 9. Aniqlashtirilmagan
+- Firebase yoki boshqa xizmat orqali xavfsiz qurilmalararo sinxronlash kerakmi.
+- Mahsulotlarning original rasmlarini katalogga yuklash va keyingi partiyalarni kiritish.
