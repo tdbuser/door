@@ -93,3 +93,12 @@ HL-005 va HL-002 boshlang‘ich yozuvlari. HL-002 ning EXP sanasi faqat hisoblan
 - Added subcategory suggestions per category in the product form. Saving a product stores its chosen/inferred subcategory.
 - Existing IndexedDB records, photos, CRUD, search, expiry filters, sorting and JSON backup/import remain in place. No database version change required; cache bumped to v9.
 - JavaScript syntax parsed successfully. Actual Safari behaviour and published deployment still require verification.
+
+
+## 2026-12-26 — Compact photo-first catalogue redesign
+- Reworked mobile catalogue density toward a familiar OLX-style product grid: two cards per row, landscape 4:3 photo area, compact title, brand/volume, quantity and expiry status.
+- Reduced header, search, sort, grouping, filter and summary control heights; arranged mobile controls into two compact rows to preserve screen space.
+- Product details remain behind the info action; no long manufacturer/barcode/storage panels in the catalogue grid.
+- Added a clear 'Add photo' placeholder where a product has no uploaded image. Existing product photos remain unchanged; no illustrative/fake package photos were inserted.
+- Desktop grid remains responsive (3 columns tablet, 4 columns wide screens). Service-worker cache bumped to v10.
+- JavaScript syntax parsed successfully. Actual iPhone Safari rendering and GitHub Pages deployment have not been verified.
