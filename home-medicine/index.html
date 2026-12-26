@@ -13,7 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./styles.css?v=13">
+<link rel="stylesheet" href="./styles.css?v=14">
 </head>
 <body>
 <div id="sprite" hidden></div>
@@ -37,12 +37,13 @@
     <div id="bar"></div>
     <div class="search-row" id="searchRow">
       <label class="search"><span id="searchIcon"></span><input id="search" type="search" autocomplete="off" enterkeyhint="search"></label>
-      <button class="ghost sq filter-btn" type="button" data-act="filters" id="filterBtn"></button>
+      <button class="ghost sq filter-btn" type="button" data-act="menu" data-v="filters" aria-haspopup="menu" id="filterBtn"></button>
     </div>
     <div class="cats" id="cats"></div>
     <div class="chips" id="summary"></div>
     <div class="sort-row" id="sortRow"></div>
     <div id="active" class="chips active-filters"></div>
+    <div class="cols" id="cols"></div>
     <div id="list" class="grid" aria-live="off"></div>
   </section>
   <section id="backupView" hidden></section>
@@ -53,12 +54,13 @@
 <dialog id="panel" class="sheet"></dialog>
 <dialog id="ask" class="ask"></dialog>
 <dialog id="viewer" class="viewer"></dialog>
+<div id="menu" class="menu" popover="manual"></div>
 <div id="toast" class="toast" popover="manual" role="status"></div>
 <input id="importFile" type="file" accept="application/json,.json" hidden>
 <input id="quickPhoto" type="file" accept="image/*" multiple hidden>
 <noscript>JavaScript kerak / Нужен JavaScript</noscript>
-<script src="./icons.js?v=13"></script>
-<script src="./i18n.js?v=13"></script>
-<script src="./app.js?v=13"></script>
+<script src="./icons.js?v=14"></script>
+<script src="./i18n.js?v=14"></script>
+<script src="./app.js?v=14"></script>
 </body>
 </html>

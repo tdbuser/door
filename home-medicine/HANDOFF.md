@@ -196,3 +196,10 @@ Open the published URL, test a new record, upload original product photos, reloa
 - Data for large catalogues: the main database is unchanged. Memory holds records without photos plus a small thumbnail, cached in a second database `home-medicine-cache` (safe to delete, rebuilt automatically). Full photos are read only when opened. Export reads records one by one. New photos: JPEG up to 2000 px.
 - Rule for developers: `products` contains light records only. Before saving a record always take it with `getFull(id)`, otherwise its photos would be lost.
 - Verified in Chromium: the full regression run (upgrade from v11 with user data) and a run with 1006 records, 400 of them with photos: normal start about 0.25 s, search about 25 ms, export 73 MB, import "only new", repair after an interrupted save. Not verified: real iPhone / Safari. Importing a very large backup (hundreds of MB) is read into memory at once and may fail on a phone.
+
+## 2026-12-26 — v14 (Claude): context menus, spreadsheet-like filters, foldable groups
+- Sorting, grouping, filters and "All categories" open as a small menu next to the pressed button instead of a bottom sheet. Tap outside or Escape closes it.
+- Compact list has column headers (Type, Name, Quantity, Expiry). Each opens a menu with sort order and tick boxes, several values at once, as in Excel. Nothing ticked = everything is shown.
+- Groups have coloured bars with totals and can be folded one by one or all at once; grouping by category also draws separators between subcategories. The group menu can show only the ticked types.
+- Filter state: `types`, `exp`, `stock`, `brand` are arrays. No changes to stored records.
+- Verified in Chromium (78 regression checks and the 1000-item run). The owner opened v13 in a browser on his iPhone; v14 itself is not yet checked there.
