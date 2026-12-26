@@ -252,7 +252,7 @@ ${ph.some(isCut)?swatches():''}<h3 class="d-title">${esc(p.name)}</h3>${spec(p)?
 <div class="fact"><small>EXP</small><div class="big is-${s}">${ico(EXP_ICON[s])}${esc(expText(p)||'—')}</div><p><span class="is-${s}">${t(s)}</span>${assumed(p)?'<br>'+t('p_assumed'):prec==='year'||prec==='month'?'<br>'+t('p_'+prec):''}</p></div>
 ${draftQty!=null&&draftQty!==(hasQty(p)?Number(p.quantity):null)?`<button class="solid" type="button" data-act="saveqty">${ico('check')}${t('saveQty')}: ${hasQty(p)?num(p.quantity):'?'} → ${num(draftQty)}</button>`:''}</div>
 ${p.simple?.ban?`<p class="ilred">${ico('triangle-alert')}<span>${esc(p.simple.ban[lang]||p.simple.ban.ru)}</span></p>`:''}${lots(p)}
-${leafUrl(p)?`<button class="ghost wide-btn" type="button" data-act="leaflet">${ico('leaf')}${t('leaflet')}</button>`:''}
+${leafUrl(p)||leafShot(p)>=0?`<button class="ghost wide-btn" type="button" data-act="leaflet">${ico('leaf')}${t('leaflet')}</button>`:''}
 ${trList(p,ph)}
 ${simple(p)}
 ${sec(t('sec_main'),[[t('brand'),p.brand],[t('manufacturer'),p.manufacturer],[t('volume'),p.volume],[t('needle'),p.needle]]).replace('<details','<details open')}
@@ -411,7 +411,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db)feed()
 
 /* ---------- leaflet: opened from the maker's site in a window, nothing is stored ---------- */
 const leafUrl=p=>/^https:\/\//.test(p?.leaflet||'')?p.leaflet:'';
-function leaflet(){const u=leafUrl(D);if(!u)return;const pdf=/\.pdf($|\?)/i.test(u),d=$('leaf');d.innerHTML=head(t('leaflet'),`<a class="ghost sq" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="${t('openTab')}" title="${t('openTab')}">${ico('out')}</a>`)+`<iframe title="${t('leaflet')}" referrerpolicy="no-referrer" src="${esc(pdf?'https://docs.google.com/gview?embedded=1&url='+encodeURIComponent(u):u)}"></iframe>`;show(d)}
+// The owner's own photo of the leaflet from the box comes before any link
+function leafShot(p){const o=p?.leafPhotos;if(!o||typeof o!=='object')return -1;const l=fullPhotos(p);for(const k of [lang,'ru','uz']){const i=l.findIndex(x=>x.length+x.slice(-24)===o[k]);if(i>=0)return i}return -1}
+function leaflet(){const n=leafShot(D);if(n>=0)return openViewer(D.id,n);const u=leafUrl(D);if(!u)return;const pdf=/\.pdf($|\?)/i.test(u),d=$('leaf');d.innerHTML=head(t('leaflet'),`<a class="ghost sq" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="${t('openTab')}" title="${t('openTab')}">${ico('out')}</a>`)+`<iframe title="${t('leaflet')}" referrerpolicy="no-referrer" src="${esc(pdf?'https://docs.google.com/gview?embedded=1&url='+encodeURIComponent(u):u)}"></iframe>`;show(d)}
 $('leaf').addEventListener('close',()=>{$('leaf').innerHTML=''});
 
 /* ---------- plain words, injection places, list for the doctor ---------- */

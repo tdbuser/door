@@ -95,7 +95,7 @@ button.chip::after{content:"";position:absolute;inset:-5px 0}
 .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .shot:focus-visible,.card .more:focus-visible{outline-offset:-3px}
 .shot.nophoto{background:color-mix(in srgb,var(--tint) 17%,var(--s1));color:var(--tint)}
-.med{display:inline-block;flex:none;width:20px;height:20px;background:url(./med.webp?v=26) 0 0/800% 600% no-repeat}
+.med{display:inline-block;flex:none;width:20px;height:20px;background:url(./med.webp?v=27) 0 0/800% 600% no-repeat}
 .nophoto .med{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:auto;height:66%;aspect-ratio:1}
 .exp{position:absolute;left:6px;bottom:6px;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px 0 5px;border-radius:8px;background:#0c1412e8;font:600 12px/1 var(--num);pointer-events:none;white-space:nowrap}
 .exp .i{width:15px;height:15px;stroke-width:2.4}
@@ -304,7 +304,7 @@ select.in{padding-right:32px;background:var(--s2) url("data:image/svg+xml,%3Csvg
 .line.slim{height:27px}.slim .main{gap:6px}.slim .med{width:20px;height:20px}.slim .nm{flex:1;font-size:13.500px}.slim .qty{font-size:14px}
 @media(min-width:700px){.grid.v-big{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1300px){.grid.v-big{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* plain words */
-.pl{display:flex;gap:12px;padding:9px 0}.pl .med{width:34px;height:34px;margin-top:1px}.pl b{font-size:14px;color:var(--acc)}.pl p{margin:1px 0 0;font-size:16px;line-height:1.42}
+.pl{display:flex;gap:12px;padding:9px 0}.pl .med{width:34px;height:34px;margin-top:1px}.pl b{font-size:14px;color:var(--acc)}.pl p{white-space:pre-line;margin:1px 0 0;font-size:16px;line-height:1.42}
 .plw{display:block;margin:12px 0 8px;font-size:15px}.plain .opts .med{width:24px;height:24px}
 .warnbox{display:flex;gap:10px;margin:14px 0;padding:11px 12px;border-radius:12px;background:#3a2f16;color:#ffd98a;font-size:14px;line-height:1.4}.warnbox a{color:inherit}
 .pics>svg{display:block;width:100%;margin-bottom:10px}.pics>p:not(.warnbox){font-size:17px;line-height:1.45;margin:8px 2px}

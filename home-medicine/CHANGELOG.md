@@ -186,3 +186,7 @@
 
 ## 2026-12-27 — v26 (Claude)
 - Units `tabletka` and `kapsula`. Levomycetin tablets no longer match the eye-drops group in `ills.js`.
+
+## 2026-12-27 — v27 (Claude)
+- `leafPhotos` = {ru,uz} photo signatures: «Инструкция» opens the owner's photo of the leaflet from the box; a web link is used only without it.
+- Rule: if no exact leaflet is found online, ask the owner for a photo of the one in the box.
