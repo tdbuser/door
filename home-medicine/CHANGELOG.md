@@ -157,3 +157,7 @@
 - Drawings of injection places (muscle, vein, under the skin, drip) are own SVG in `guide.js`.
 - "List for the doctor" in the Backup section: names, amounts and expiry dates as text to show or copy.
 - Search also finds products by illness from the "helps" text.
+
+## 2026-12-26 — v20 (Claude): main facts on the cards, linked products
+- Volume, strength and pack size ("2 мл · 125 мг/мл · №5") are shown under the name in every view, in details, in the doctor's list, and are searchable. New optional field `packSize` (pieces in one full pack).
+- `simple.pairs`: examples of products used together. `m` = words to look for in the owner's stock (`@Shpritslar` = whole subcategory, `min` = smallest volume in ml). Found products become buttons that open their details; the link is shown on both sides and appears by itself when a product is added.

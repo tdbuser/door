@@ -123,4 +123,4 @@ No further input required to open the MVP. For cloud sync, owner must later choo
 ## 2026-12-26 — Current version: v12 (redesign by Claude)
 Earlier interface descriptions above are historical. Tested in Chromium at phone and desktop sizes, including upgrade from v11 without data loss. A real iPhone / Safari is still not tested. Full list of changes, checks and open points: last section of `HANDOFF.md`.
 
-**v19 (2026-12-26)** is the current version: context menus, column filters, compact list, category strip, new icons, ready for 1000+ items. See the last section of `HANDOFF.md`.
+**v20 (2026-12-26)** is the current version: context menus, column filters, compact list, category strip, new icons, ready for 1000+ items. See the last section of `HANDOFF.md`.

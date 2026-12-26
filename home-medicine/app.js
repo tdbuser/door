@@ -97,6 +97,9 @@ const vols=new WeakMap();
 function volOf(p){let v=vols.get(p);if(v)return v;const raw=volShort(p),m=raw.toLowerCase().match(vre)||(!raw&&String(p.name||'').toLowerCase().match(vre));
  if(m){const n=+m[1].replace(',','.'),u=VU[m[2]];v={k:n+' '+u[0],r:u[1]*1e10+n*u[2]}}else v=raw?{k:raw.toLowerCase(),r:9e10}:{k:'—',r:null};vols.set(p,v);return v}
 const volKey=p=>volOf(p).k,volLabel=k=>k==='—'?t('noVol'):k.replace(/^(\d+)(?:\.(\d+))? (\S+)$/,(_,a,b,u)=>a+(b?','+b:'')+' '+(lang==='ru'&&VRU[u]||u));
+// Main facts in one short line: "2 мл · 125 мг/мл · №5"
+const loc=x=>lang==='ru'?String(x).replace(/(^|[\d\s/])(ml|mkg|mg|kg|mm|sm|g|l)(?=$|[\s/;,.)])/gi,(_,a,u)=>a+(VRU[u.toLowerCase()]||u)):String(x);
+const spec=p=>{const v=String(p.volume||'').split(';').map(x=>loc(x.trim())).filter(Boolean);if(!v.length&&volKey(p)!=='—')v.push(volLabel(volKey(p)));if(p.packSize)v.push('№'+num(p.packSize));return v.join(' · ')};
 const volRank=k=>{const p=products.find(x=>volKey(x)===k);return p?volOf(p).r??1e12:1e12};
 let F={...F0},S={sort:'added',dir:1,group:'none',view:'tile',closed:[],...store.get('view',{})};
 const SORTS={added:['num',p=>p.created||p.updated||0,1],name:['text',p=>p.name,0],qty:['num',p=>hasQty(p)?Number(p.quantity):null,1],expiry:['expiry',p=>p.expiry||null,0],category:['text',p=>label(catOf(p)),0],sub:['text',p=>label(subOf(p)),0],brand:['text',p=>p.brand||null,0],maker:['text',p=>makerOf(p)==='—'?null:makerOf(p),0],volume:['num',p=>volOf(p).r,0]};
@@ -106,7 +109,7 @@ if(!(S.group in GROUPS))S.group='none';
 const VIEWS=['big','tile','small','list','dense'],isList=()=>S.view==='list'||S.view==='dense';if(!VIEWS.includes(S.view))S.view='tile';
 const hays=new WeakMap();
 const hay=p=>{let h=hays.get(p);if(!h)hays.set(p,h=hay0(p));return h};
-const hay0=p=>norm([p.name,p.brand,p.manufacturer,p.barcode,catOf(p),label(catOf(p)),subOf(p),label(subOf(p)),p.volume,volLabel(volKey(p)),p.needle,p.batch,p.purpose,p.notes,p.simple?.ru?.helps,p.simple?.uz?.helps].join(' '));
+const hay0=p=>norm([p.name,p.brand,p.manufacturer,p.barcode,catOf(p),label(catOf(p)),subOf(p),label(subOf(p)),p.volume,volLabel(volKey(p)),spec(p),spec(p).replace(/ · /g,' '),p.needle,p.batch,p.purpose,p.notes,p.simple?.ru?.helps,p.simple?.uz?.helps].join(' '));
 function pass(p,skip,words){if(skip!=='types'&&(F.cat&&catOf(p)!==F.cat||F.sub&&subOf(p)!==F.sub||F.types.length&&!F.types.includes(typeKey(p))))return false;
  if(skip!=='exp'&&F.exp.length&&!F.exp.some(e=>expMatch(p,e)))return false;for(const [k,f] of KEYS)if(k!==skip&&F[k].length&&!F[k].includes(f(p)))return false;if(!words.length)return true;const h=hay(p);return words.every(w=>h.includes(w))}
 const KEYS=[['stock',p=>stockOf(p)],['vol',p=>volKey(p)],['maker',makerOf],['brand',brandOf]],query=()=>norm($('search').value).split(' ').filter(Boolean);
@@ -124,12 +127,12 @@ const volShort=p=>String(p.volume||'').split(';')[0].trim();
 function shot(p){return p._n?`<button class="shot" type="button" ${zoomAttr(p)}>${thumb(p)}${p._n<2?'':`<span class="count">${ico('images')}${p._n}</span>`}</button>`
  :`<button class="shot nophoto" type="button" data-act="addphoto" data-id="${esc(p.id)}" aria-label="${t('addPhoto')}: ${esc(p.name)}" title="${t('addPhoto')}">${med(iconOf(p))}<span class="count">${ico('camera')}</span></button>`}
 function card(p){const s=expState(p),st=stockOf(p),tint=`style="--tint:${tintOf(p)}"`;
- if(S.view==='dense')return `<article class="line slim x-${s}" ${tint}><button class="main" type="button" ${infoAttr(p)}>${med(iconOf(p))}<span class="nm">${esc(p.name)}</span>${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span><span class="ex is-${s}">${s==='ok'?'':ico(EXP_ICON[s])}<span class="sr">${t(s)}</span>${esc(expText(p)||'—')}</span></button></article>`;
- if(S.view==='list'){const v=volKey(p),mk=makerOf(p);return `<article class="line x-${s}" ${tint}><button class="pic" type="button" ${p._n?zoomAttr(p):infoAttr(p)+' tabindex="-1"'}>${p._n?thumb(p):med(iconOf(p))}</button><button class="main" type="button" ${infoAttr(p)}><span class="tx"><span class="nm">${esc(p.name)}</span><span class="l2"><span class="v">${v==='—'?'':esc(volLabel(v))}</span><span class="mk">${mk==='—'?'':esc(mk)}</span></span></span>${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span><span class="ex is-${s}">${s==='ok'?'':ico(EXP_ICON[s])}<span class="sr">${t(s)}</span>${esc(expText(p)||'—')}</span></button></article>`}
- if(S.view==='small')return `<article class="mini x-${s}" ${tint}><button class="pic ${p._n?'':'nophoto'}" type="button" ${p._n?zoomAttr(p):infoAttr(p)+' tabindex="-1"'}>${p._n?thumb(p):med(iconOf(p))}</button>${s==='ok'?'':`<span class="flag is-${s}" title="${t(s)}">${ico(EXP_ICON[s])}</span>`}<button class="main" type="button" ${infoAttr(p)}><span class="q">${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span></span><span class="nm">${esc(p.name)}</span></button></article>`;
+ if(S.view==='dense')return `<article class="line slim x-${s}" ${tint}><button class="main" type="button" ${infoAttr(p)}>${med(iconOf(p))}<span class="nm">${esc(p.name)}</span><small class="sp">${esc(spec(p))}</small>${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span><span class="ex is-${s}">${s==='ok'?'':ico(EXP_ICON[s])}<span class="sr">${t(s)}</span>${esc(expText(p)||'—')}</span></button></article>`;
+ if(S.view==='list'){const mk=makerOf(p);return `<article class="line x-${s}" ${tint}><button class="pic" type="button" ${p._n?zoomAttr(p):infoAttr(p)+' tabindex="-1"'}>${p._n?thumb(p):med(iconOf(p))}</button><button class="main" type="button" ${infoAttr(p)}><span class="tx"><span class="nm">${esc(p.name)}</span><span class="l2"><span class="v">${esc(spec(p))}</span><span class="mk">${mk==='—'?'':esc(mk)}</span></span></span>${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span><span class="ex is-${s}">${s==='ok'?'':ico(EXP_ICON[s])}<span class="sr">${t(s)}</span>${esc(expText(p)||'—')}</span></button></article>`}
+ if(S.view==='small')return `<article class="mini x-${s}" ${tint}><button class="pic ${p._n?'':'nophoto'}" type="button" ${p._n?zoomAttr(p):infoAttr(p)+' tabindex="-1"'}>${p._n?thumb(p):med(iconOf(p))}</button>${s==='ok'?'':`<span class="flag is-${s}" title="${t(s)}">${ico(EXP_ICON[s])}</span>`}<button class="main" type="button" ${infoAttr(p)}><span class="q">${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span></span><span class="nm">${esc(p.name)}</span><span class="spec">${esc(spec(p))}</span></button></article>`;
  return `<article class="card x-${s}" ${tint}><div style="position:relative">${shot(p)}${expBadge(p,s)}</div>
 <button class="more" type="button" ${infoAttr(p)} title="${t('info')}"><span>${ico('info')}</span></button>
-<div class="body"><h3>${esc(p.name)}</h3><div class="row">${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span><span class="vol" title="${esc(label(catOf(p)))}">${p._n?med(iconOf(p)):''}<span>${esc(volShort(p))}</span></span></div></div></article>`}
+<div class="body"><h3>${esc(p.name)}</h3><p class="spec">${esc(spec(p))}</p><div class="row">${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span><span class="vol" title="${esc(label(catOf(p)))}">${p._n?med(iconOf(p)):''}<span>${esc(p.brand&&!norm(p.name).includes(norm(p.brand))?p.brand:'')}</span></span></div></div></article>`}
 // Long catalogues are drawn in portions while scrolling
 const PAGE={big:16,dense:160,tile:40,small:100,list:120};let parts=[],shown=0;
 function paint(root){root.querySelectorAll('img[data-id]:not([src])').forEach(im=>{im.src=find2.get(im.dataset.id)?._t||''})}
@@ -228,14 +231,14 @@ async function details(id,keep){const d=$('details');if(!keep||D?.id!==id||keep=
  const sec=(title,rows,long)=>{rows=rows.filter(r=>r[1]!==''&&r[1]!=null);return rows.length?`<details class="sec"><summary>${title}${ico('down')}</summary><dl class="${long?'long':''}">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>`:''};
  const log=(p.stockLog||[]).slice(-8).reverse().map(x=>[new Date(x.t).toLocaleDateString('ru-RU'),`${x.from??'?'} → ${x.to??'?'}`]);
  d.innerHTML=head(t('info'),`<button class="ghost sq" type="button" data-act="edit" data-id="${esc(id)}" aria-label="${t('edit')}" title="${t('edit')}">${ico('pencil')}</button>`)+`<div class="sh-body"><div class="gal ${ph.length>1?'multi':''}">${ph.length?ph.map((_,i)=>`<button class="shot" type="button" data-act="zoom" data-id="${esc(id)}" data-i="${i}" aria-label="${t('zoom')}"><img alt=""></button>`).join(''):`<button class="shot nophoto" type="button" data-act="addphoto" data-id="${esc(id)}" style="--tint:${tintOf(p)}">${med(iconOf(p))}<span class="hint">${ico('camera')}${t('addPhoto')}</span></button>`}</div>
-${ph.some(isCut)?swatches():''}<h3 class="d-title">${esc(p.name)}</h3><p class="d-sub" style="--tint:${tintOf(p)}">${med(iconOf(p))}${esc(uniq([label(catOf(p)),label(subOf(p))]).join(' · '))}</p>
+${ph.some(isCut)?swatches():''}<h3 class="d-title">${esc(p.name)}</h3>${spec(p)?`<p class="d-spec">${esc(spec(p))}</p>`:''}<p class="d-sub" style="--tint:${tintOf(p)}">${med(iconOf(p))}${esc(uniq([label(catOf(p)),label(subOf(p))]).join(' · '))}</p>
 <div class="facts"><div class="fact"><small>${t('quantity')}</small><div class="step">${`<button type="button" data-act="step" data-v="-1" aria-label="${t('minus')}" ${q?'':'disabled'}>${ico('minus')}</button>`}<span class="big" aria-live="polite">${q==null?'?':num(q)} <em>${esc(unitLabel(p.unit))}</em></span><button type="button" data-act="step" data-v="1" aria-label="${t('plus')}">${ico('plus')}</button></div>${q==null?`<p>${t('noQty')}</p>`:st!=='has'&&draftQty==null?`<p class="${st==='none'?'is-expired':'is-soon'}">${t('st_'+st)}</p>`:''}</div>
 <div class="fact"><small>EXP</small><div class="big is-${s}">${ico(EXP_ICON[s])}${esc(expText(p)||'—')}</div><p><span class="is-${s}">${t(s)}</span>${assumed(p)?'<br>'+t('p_assumed'):prec==='year'||prec==='month'?'<br>'+t('p_'+prec):''}</p></div>
 ${draftQty!=null&&draftQty!==(hasQty(p)?Number(p.quantity):null)?`<button class="solid" type="button" data-act="saveqty">${ico('check')}${t('saveQty')}: ${hasQty(p)?num(p.quantity):'?'} → ${num(draftQty)}</button>`:''}</div>
 ${leafUrl(p)?`<button class="ghost wide-btn" type="button" data-act="leaflet">${ico('leaf')}${t('leaflet')}</button>`:''}
 ${simple(p)}
 ${sec(t('sec_main'),[[t('brand'),p.brand],[t('manufacturer'),p.manufacturer],[t('volume'),p.volume],[t('needle'),p.needle]]).replace('<details','<details open')}
-${sec(t('sec_stock'),[[t('remaining'),p.remaining],[t('packs'),p.packs],[t('minQty'),p.minQty],...log])}
+${sec(t('sec_stock'),[[t('remaining'),p.remaining],[t('packSize'),p.packSize],[t('packs'),p.packs],[t('minQty'),p.minQty],...log])}
 ${sec(t('sec_dates'),[[t('production'),ymText(p.production)],[t('expiry'),expText(p)],[t('batch'),p.batch],[t('shelfLife'),p.shelfLife]])}
 ${sec(t('sec_store'),[[t('sterile'),p.sterile],[t('storage'),p.storage]])}
 ${sec(t('sec_mark'),[[t('barcode'),p.barcode],[t('purpose'),p.purpose]])}
@@ -296,7 +299,7 @@ ${inp('name','','required')}
 ${inp('quantity','h','inputmode="decimal"')}<div class="fl h"><label for="f_unit">${t('unit')}</label><select class="in" id="f_unit">${units.map(u=>`<option value="${esc(u)}" ${u===unitKey(x.unit||'')?'selected':''}>${esc(unitLabel(u))}</option>`).join('')}</select></div>
 <div class="fl"><label for="f_category">${t('category')}</label><select class="in" id="f_category">${allCats().map(c=>`<option value="${esc(c)}" ${c===catOf(x)?'selected':''}>${esc(label(c))}</option>`).join('')}<option value="+">${t('ownCat')}</option></select><input class="in" id="f_newcat" style="margin-top:8px" placeholder="${t('ownCatPh')}" aria-label="${t('ownCatPh')}" hidden><p class="err" id="er_category"></p></div>
 <div class="fl"><label for="f_subcategory">${t('subcategory')}</label><input class="in" id="f_subcategory" autocomplete="off" value="${esc(p?label(subOf(p)):x.subcategory?label(x.subcategory):'')}"><div class="sugg" id="sugg"></div></div>
-${inp('volume','','placeholder="2 ml, 500 mg, 30 g"')}</div>
+${inp('volume','','placeholder="2 ml; 125 mg/ml"')}${inp('packSize','','inputmode="numeric" placeholder="5"')}</div>
 ${sec(t('sec_dates'),`<div class="fl"><span class="cap">${t('expiry')}</span><div class="trio">${n('f_ey',ey,'year')}${mon('f_em',k==='year'?'':em)}${n('f_ed',k==='day'?ed:'','day')}</div><p class="err" id="er_expiry"></p><p class="note">${t('dateHint')}</p><label class="check"><input type="checkbox" id="f_assumed" ${assumed(x)?'checked':''}>${t('assumed')}</label></div><div class="fl"><span class="cap">${t('production')}</span><div class="duo">${n('f_py',py,'year')}${mon('f_pm',pm)}</div><p class="err" id="er_production"></p></div>${inp('batch','h')}${inp('shelfLife','h')}`,true)}
 ${sec(t('sec_mark'),inp('brand','h')+inp('manufacturer','h')+inp('barcode','','inputmode="numeric"')+inp('needle')+area('purpose'))}
 ${sec(t('sec_store'),inp('sterile')+inp('storage'))}
@@ -316,17 +319,17 @@ function thumbs(){$('thumbs').innerHTML=E.photos.map((_,i)=>`<div class="thumb">
 function parseDate(y,m,d){if(!y&&!m&&!d)return {v:''};if(!/^(19|20)\d\d$/.test(y)||d&&!m)return null;if(!m)return {v:y+'-12-31',k:'year'};const last=new Date(+y,+m,0).getDate();if(!d)return {v:`${y}-${m}-${last}`,k:'month'};if(!/^\d{1,2}$/.test(d)||+d<1||+d>last)return null;return {v:`${y}-${m}-${d.padStart(2,'0')}`,k:'day'}}
 const parseNum=s=>s===''?null:Number(s.replace(',','.'));
 async function submit(e){e.preventDefault();const p=E.p,errs={},more=e.submitter?.value==='more';
- const qty=parseNum(val('f_quantity')),packs=parseNum(val('f_packs')),min=parseNum(val('f_minQty')),bad=n=>n!==null&&!(n>=0&&Number.isFinite(n));
+ const qty=parseNum(val('f_quantity')),packs=parseNum(val('f_packs')),psize=parseNum(val('f_packSize')),min=parseNum(val('f_minQty')),bad=n=>n!==null&&!(n>=0&&Number.isFinite(n));
  let cat=$('f_category').value;if(cat==='+')cat=canon(val('f_newcat'),allCats());
  const exp=parseDate(val('f_ey'),val('f_em'),val('f_ed')),pr=parseDate(val('f_py'),val('f_pm'),'');
- if(!val('f_name'))errs.name=t('e_name');if(bad(qty))errs.quantity=t('e_qty');if(bad(packs))errs.packs=t('e_qty');if(bad(min))errs.minQty=t('e_qty');if(!cat)errs.category=t('e_cat');if(!exp)errs.expiry=t('e_date');if(!pr)errs.production=t('e_date');
+ if(!val('f_name'))errs.name=t('e_name');if(bad(qty))errs.quantity=t('e_qty');if(bad(packs))errs.packs=t('e_qty');if(bad(psize))errs.packSize=t('e_qty');if(bad(min))errs.minQty=t('e_qty');if(!cat)errs.category=t('e_cat');if(!exp)errs.expiry=t('e_date');if(!pr)errs.production=t('e_date');
  $('form').querySelectorAll('.err').forEach(x=>x.textContent='');$('form').querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
  const ks=Object.keys(errs);if(ks.length){ks.forEach(k=>{const er=$('er_'+k);er.textContent=errs[k];er.closest('details')?.setAttribute('open','');($('f_'+k)||er.parentElement.querySelector('.in')).setAttribute('aria-invalid','true')});const f=$('form').querySelector('[aria-invalid]');f.focus();f.scrollIntoView({block:'center'});return}
  // Start from the stored record, so fields that are not on the form are never lost
  let n={...(p?await getFull(p.id)||p:{id:makeId(),created:Date.now()})};
  PLAIN.forEach(k=>{n[k]=val('f_'+k)});const text=n.remaining,textSame=text===(p?.remaining||'').trim();
  n=withQty(p?n:{...n,quantity:qty},qty);if(!textSame)n.remaining=text;
- n.unit=$('f_unit').value===unitKey(p?.unit||'')&&p?.unit?p.unit:$('f_unit').value;n.category=cat;n.packs=packs;n.minQty=min;n.photos=E.photos;
+ n.unit=$('f_unit').value===unitKey(p?.unit||'')&&p?.unit?p.unit:$('f_unit').value;n.category=cat;n.packs=packs;n.packSize=psize||null;n.minQty=min;n.photos=E.photos;
  const sub=val('f_subcategory');n.subcategory=p&&sub===E.sub?(p.subcategory||subOf(n)):sub?canon(sub,allSubs()):'';if(!n.subcategory)n.subcategory=subOf(n);
  if(!p||E.dates!==['f_ey','f_em','f_ed','f_assumed'].map(val).join('|')){n.expiry=exp.v;const as=!!exp.v&&$('f_assumed').checked;n.expiryPrecision=exp.k||'';n.expiryEstimated=!!exp.v&&(exp.k!=='day'||as);n.expiryAssumed=as}
  if(!p||E.prod!==val('f_py')+'|'+val('f_pm'))n.production=!pr.v?'':pr.k==='year'?pr.v.slice(0,4):pr.v.slice(0,7);
@@ -350,7 +353,7 @@ function saveAs(file){const a=document.createElement('a');a.href=URL.createObjec
 let I=null;
 const isDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(new Date(s+'T12:00:00'));
 function cleanRecord(r){if(!r||typeof r!=='object'||Array.isArray(r)||typeof r.id!=='string'||!r.id||typeof r.name!=='string'||!r.name.trim())return null;const o={...r};delete o.__proto__;o.photos=(Array.isArray(r.photos)?r.photos:[]).filter(s=>typeof s==='string'&&/^data:image\/(jpeg|jpg|png|webp|gif|heic|heif|avif|bmp)[;,]/i.test(s));
- ['quantity','packs','minQty'].forEach(k=>{if(k in o&&o[k]!==null)o[k]=o[k]===''||!Number.isFinite(Number(o[k]))||Number(o[k])<0?null:Number(o[k])});
+ ['quantity','packs','packSize','minQty'].forEach(k=>{if(k in o&&o[k]!==null)o[k]=o[k]===''||!Number.isFinite(Number(o[k]))||Number(o[k])<0?null:Number(o[k])});
  if('leaflet' in o&&!/^https:\/\/[^\s"'<>]+$/.test(o.leaflet))delete o.leaflet;
  [...PLAIN,'category','subcategory','unit','production'].forEach(k=>{if(k in o&&typeof o[k]!=='string')o[k]=o[k]==null?'':String(o[k])});if(o.expiry&&!isDate(o.expiry))o.expiry='';if(!Array.isArray(o.stockLog))delete o.stockLog;return o}
 $('importFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{let d;try{d=JSON.parse(await f.text())}catch{throw Error(t('i_notjson'))}
@@ -390,10 +393,17 @@ $('leaf').addEventListener('close',()=>{$('leaf').innerHTML=''});
 
 /* ---------- plain words, injection places, list for the doctor ---------- */
 const gt=k=>G_TXT[lang][k];
-function simple(p){const g=p.simple||GUIDE[subOf(p)];if(!g||typeof g!=='object')return '';const x=g[lang]||g.ru||g.uz||{},rs=(g.routes||[]).filter(r=>PIC[r]),src=/^https:\/\//.test(g.src||'')?g.src:'';
- return `<details class="sec plain" open><summary>${gt('title')}${ico('down')}</summary>${G_ROWS.filter(([k])=>x[k]).map(([k,i])=>`<div class="pl">${med(i)}<div><b>${gt(k)}</b><p>${esc(x[k])}</p></div></div>`).join('')}${rs.length?`<b class="plw">${gt('where')}</b><div class="opts">${rs.map(r=>`<button class="chip" type="button" data-act="route" data-v="${r}">${med(r==='drip'?'iv':'syringe')}${gt(r)}</button>`).join('')}</div>`:''}<p class="warnbox">${ico('triangle-alert')}<span>${gt('warn')}${src?` <a href="${esc(src)}" target="_blank" rel="noopener noreferrer">${gt('src')}</a>`:''}</span></p></details>`}
+function simple(p){const g=p.simple||GUIDE[subOf(p)];if(!g||typeof g!=='object'){const b=pairs(p);return b?`<details class="sec plain" open><summary>${gt('title')}${ico('down')}</summary>${b}</details>`:''}const x=g[lang]||g.ru||g.uz||{},rs=(g.routes||[]).filter(r=>PIC[r]),src=/^https:\/\//.test(g.src||'')?g.src:'';
+ return `<details class="sec plain" open><summary>${gt('title')}${ico('down')}</summary>${G_ROWS.filter(([k])=>x[k]).map(([k,i])=>`<div class="pl">${med(i)}<div><b>${gt(k)}</b><p>${esc(x[k])}</p></div></div>`).join('')}${pairs(p)}${rs.length?`<b class="plw">${gt('where')}</b><div class="opts">${rs.map(r=>`<button class="chip" type="button" data-act="route" data-v="${r}">${med(r==='drip'?'iv':'syringe')}${gt(r)}</button>`).join('')}</div>`:''}<p class="warnbox">${ico('triangle-alert')}<span>${gt('warn')}${src?` <a href="${esc(src)}" target="_blank" rel="noopener noreferrer">${gt('src')}</a>`:''}</span></p></details>`}
+// "Used together": every example is looked up in the owner's own stock, so buttons appear by themselves when a product is added
+function matches(x,self){return products.filter(q=>q.id!==self&&(x.m||[]).some(w=>w[0]==='@'?subOf(q)===w.slice(1)&&(!x.min||volOf(q).r==null||volOf(q).r>=x.min):norm([q.name,q.brand,q.purpose].join(' ')).includes(norm(w))))}
+function pairs(p){const list=Array.isArray(p.simple?.pairs)?p.simple.pairs:[],nm=x=>x[lang]||x.ru||'';
+ const chip=q=>{const st=stockOf(q),e=expState(q);return `<button class="chip have" type="button" data-act="info" data-id="${esc(q.id)}">${med(iconOf(q))}<span>${esc(q.name)}${spec(q)&&!norm(q.name).includes(norm(spec(q)))?' <small>'+esc(spec(q))+'</small>':''}</span>${e==='expired'?`<span class="is-expired">${ico('bad')}</span>`:`<b>${st==='none'?'0':hasQty(q)?num(q.quantity):''}</b>`}${ico('right')}</button>`};
+ const rows=list.map(x=>{const f=matches(x,p.id);return `<div class="pr"><p><b>${esc(nm(x.n||{}))}</b>${x.why?' '+esc(nm(x.why)):''}</p>${f.length?`<div class="opts">${f.slice(0,6).map(chip).join('')}</div>`:`<span class="nohave">${gt('nohave')}</span>`}</div>`}).join('');
+ const back=products.filter(q=>q.id!==p.id&&(q.simple?.pairs||[]).some(x=>matches(x,q.id).some(z=>z.id===p.id)));
+ return (rows?`<b class="plw">${gt('pairs')}</b>${rows}`:'')+(back.length?`<b class="plw">${gt('back')}</b><div class="opts">${back.map(chip).join('')}</div>`:'')}
 function route(k){const d=$('panel');d.innerHTML=head(gt(k))+`<div class="sh-body pics">${PIC[k](G_TXT[lang])}<p>${gt(k+'_t')}</p>${k==='iv'?`<p>${gt('cap')}</p>`:''}<p class="warnbox">${ico('triangle-alert')}<span>${gt('warn')}</span></p></div>`;show(d);d.querySelector('.sh-body').scrollTop=0}
-const doctorText=()=>gt('lhead')+'\n'+[...products].filter(p=>stockOf(p)!=='none').sort((a,b)=>label(catOf(a)).localeCompare(label(catOf(b)),lang)||a.name.localeCompare(b.name,lang)).map(p=>{const v=volShort(p),e=expText(p);return '• '+p.name+(p.volume&&!norm(p.name).includes(norm(v))?', '+p.volume:'')+(hasQty(p)?': '+num(p.quantity)+' '+unitLabel(p.unit):'')+(e?', '+gt('upto')+' '+e:'')+(expState(p)==='expired'?' ('+gt('exp')+')':'')}).join('\n');
+const doctorText=()=>gt('lhead')+'\n'+[...products].filter(p=>stockOf(p)!=='none').sort((a,b)=>label(catOf(a)).localeCompare(label(catOf(b)),lang)||a.name.localeCompare(b.name,lang)).map(p=>{const v=spec(p),e=expText(p);return '• '+p.name+(v?', '+v:'')+(hasQty(p)?': '+num(p.quantity)+' '+unitLabel(p.unit):'')+(e?', '+gt('upto')+' '+e:'')+(expState(p)==='expired'?' ('+gt('exp')+')':'')}).join('\n');
 function doctor(){const d=$('panel');d.innerHTML=head(gt('list'))+`<div class="sh-body"><pre class="dlist">${esc(doctorText())}</pre></div><div class="sh-foot"><button class="solid" type="button" data-act="copylist">${ico('check')}${gt('copy')}</button></div>`;show(d)}
 
 /* ---------- actions ---------- */
