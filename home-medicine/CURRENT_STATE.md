@@ -65,3 +65,13 @@ No further input required to open the MVP. For cloud sync, owner must later choo
 - Deployment propagation and real-device testing are still pending.
 
 - Final navigation polish: desktop uses one top navigation row; mobile uses the fixed bottom bar. Removed automatic search focus to avoid unexpectedly opening the iPhone keyboard.
+
+
+## 2026-12-26 — Visual catalogue redesign
+- Replaced the text-heavy dashboard-first layout with a compact, image-led product catalogue as the landing view.
+- Product cards prioritize a large image, name, compact quantity/expiry chips and one Details action.
+- Tapping an image opens a separate photo viewer; Details opens product information separately.
+- Long metadata remains available in expandable groups; it is hidden from the card, not deleted.
+- Sorting uses a compact styled selector; category and expiry filters are grouped behind a filter icon.
+- Preserved IndexedDB data, product CRUD, image uploads, search, filters, sorting and JSON backup/restore. Service-worker cache bumped to v6.
+- Actual iPhone Safari and Pages deployment still require verification.
