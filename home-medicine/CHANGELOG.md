@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## v37 — 2026-12-27 — Claude
+- Family checklist `checks.html` + `checks.js` (blinking banner on main page, data in localStorage only). `risk.html`: consequences, kidney stone, eyes, memory.
+
 ## v36 — 2026-12-27 — Claude
 - New page `risk.html` (ru only): dangerous diseases and screening by age. Partly sourced, rest general knowledge; not checked by a doctor.
 
