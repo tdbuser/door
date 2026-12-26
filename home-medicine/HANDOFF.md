@@ -142,3 +142,17 @@ Open the published URL, test a new record, upload original product photos, reloa
 - Details remain in the separate detail dialog. No fake product photography was added; empty photo slots prompt the owner to add the real package photo.
 - Controls and stock summary are compacted; cache bumped to v10.
 - JS syntax parsed; deployment and iPhone Safari visual test pending.
+
+
+## 2026-12-26 — Futuristic visual-first interface
+- Updated the visual language to a modern dark-emerald / luminous-mint futuristic identity with layered gradients, soft glow, glass-like surfaces and high-contrast visual signals.
+- Product cards now communicate category, expiry state, quantity and EXP date with color-coded visual hierarchy and compact pictograms; real package photos are shown large and kept contained so packaging is not cropped.
+- Missing photos show a clear category-inspired visual placeholder and photo-add action; no fake medicine package photos are used.
+- Summary chips now use large visual numbers and compact pictograms. Existing inventory data, search, filters, grouping, sorting, editing, photo storage and backups are retained.
+- JavaScript syntax parsed successfully. Real iPhone Safari rendering and GitHub Pages deployment remain unverified.
+
+## 17. Futuristic visual-first pass — 2026-12-26
+- Visual identity: deep emerald, luminous mint/lime accents, layered gradients and soft glass surfaces.
+- Product tiles show large uncropped real package photos, category glyph, visual expiry state, prominent quantity and EXP date. Missing photo placeholder invites adding the actual photo; no generated/stock medicine imagery.
+- Inventory summary is visual-first. Search, filters, grouping, sorting, IndexedDB and JSON backup flows preserved.
+- Inline JavaScript syntax parsed; deployment and iPhone Safari visual test pending.
