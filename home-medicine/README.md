@@ -41,3 +41,7 @@ Dastur inventar hisobini yuritadi; dori tanlash, doza hisoblash yoki davolash ta
 - Package: 5 ml; needle 22G × 1¼ in (0.7 × 32 mm); sterile EO; storage +5…+40 °C; stated shelf life 5 years.
 - Manufacturer/packaging line: NAVBAHOR SANOAT; barcode read as 4780016404400 (EAN-13 checksum valid).
 - Record is separate from the earlier 8 units (2030) and 1 unit (2031, month not specified).
+
+
+## Navigation
+The first screen is a dashboard. Use the navigation to open **Umumiy** (overview), **Katalog** (search and manage items), or **Zaxira** (export/import a backup). The catalogue search is visible immediately; extra filters and sorting are grouped under “Filtrlar va saralash”.
