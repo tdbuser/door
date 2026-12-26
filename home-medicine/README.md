@@ -98,3 +98,7 @@ The first screen is a dashboard. Use the navigation to open **Umumiy** (overview
 - Missing photos show a clear category-inspired visual placeholder and photo-add action; no fake medicine package photos are used.
 - Summary chips now use large visual numbers and compact pictograms. Existing inventory data, search, filters, grouping, sorting, editing, photo storage and backups are retained.
 - JavaScript syntax parsed successfully. Real iPhone Safari rendering and GitHub Pages deployment remain unverified.
+
+
+## Полное задание на редизайн для Claude
+Перед передачей проекта Claude обязательно передайте файл [`CLAUDE_REDESIGN_BRIEF.md`](./CLAUDE_REDESIGN_BRIEF.md). В нём собраны все требования владельца, текущие данные, ограничения, этапы реализации и критерии приёмки.
