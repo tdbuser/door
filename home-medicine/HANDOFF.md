@@ -187,3 +187,12 @@ Open the published URL, test a new record, upload original product photos, reloa
 **Not verified:** a real iPhone / Safari (including camera, HEIC photos, share sheet for backup), Android device, "only new" import mode.
 
 **Next step:** open the site on the iPhone, attach the real package photos, save a backup file.
+
+## 2026-12-26 — v13 (Claude): dense views, OLX-style categories, new icons, 1000+ items
+- Three views, remembered on the device: large cards (2 columns), small cards (4 columns), compact list (30 px rows; 21 rows on a 430×740 screen and 24 on 390×844 once the header has scrolled away; 2–3 columns on desktop).
+- Category strip with round colour icons and counters; tapping a category shows its subcategories. "All categories" opens a two-level sheet. New categories/subcategories: children, gauze, cotton wool, adhesive tape, elastic bandage, gloves, masks, catheters, suppositories, alcohol, peroxide, iodine, glucometers, etc. Stored values of existing records are not changed.
+- Icons: `med.webp` = Fluent Emoji (Microsoft, MIT) + 19 medical icons drawn for this project in the same style; interface icons = Solar by 480 Design (CC BY 4.0, keep the credit in `icons.js`).
+- Faster entry: category and subcategory are guessed from the product name; "Save and add another" keeps the category.
+- Data for large catalogues: the main database is unchanged. Memory holds records without photos plus a small thumbnail, cached in a second database `home-medicine-cache` (safe to delete, rebuilt automatically). Full photos are read only when opened. Export reads records one by one. New photos: JPEG up to 2000 px.
+- Rule for developers: `products` contains light records only. Before saving a record always take it with `getFull(id)`, otherwise its photos would be lost.
+- Verified in Chromium: the full regression run (upgrade from v11 with user data) and a run with 1006 records, 400 of them with photos: normal start about 0.25 s, search about 25 ms, export 73 MB, import "only new", repair after an interrupted save. Not verified: real iPhone / Safari. Importing a very large backup (hundreds of MB) is read into memory at once and may fail on a phone.

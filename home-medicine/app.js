@@ -10,12 +10,26 @@ const ico=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
 /* ---------- database (same name, version and store as before) ---------- */
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,DB_VERSION);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains(STORE)){const s=d.createObjectStore(STORE,{keyPath:'id'});s.createIndex('name','name');s.createIndex('barcode','barcode');s.createIndex('expiry','expiry')}};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
-function all(){return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+// Second database: only a cache (records without photos + small thumbnails). It can be deleted and is rebuilt from the main one.
+let cdb=null;
+function openCache(){return new Promise(resolve=>{try{const r=indexedDB.open('home-medicine-cache',1);r.onupgradeneeded=()=>r.result.createObjectStore('light',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>resolve(null)}catch{resolve(null)}})}
+const ask1=q=>new Promise((resolve,reject)=>{q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
+const getFull=id=>ask1(db.transaction(STORE).objectStore(STORE).get(id));
 // One transaction for the whole change: either everything is written or nothing is
-function write(fn){return new Promise((resolve,reject)=>{const x=db.transaction(STORE,'readwrite');x.oncomplete=()=>resolve();x.onabort=x.onerror=()=>reject(x.error||Error('IndexedDB'));fn(x.objectStore(STORE))})}
-const put=p=>write(s=>s.put(p));
-const remove=id=>write(s=>s.delete(id));
-async function refresh(){products=await all();render()}
+function write(fn,d=db,st=STORE){return new Promise((resolve,reject)=>{const x=d.transaction(st,'readwrite');x.oncomplete=()=>resolve();x.onabort=x.onerror=()=>reject(x.error||Error('IndexedDB'));fn(x.objectStore(st))})}
+const cwrite=fn=>cdb?write(fn,cdb,'light').catch(()=>{}):Promise.resolve();
+const dirty=ids=>store.set('dirty',ids);
+const sig=ph=>ph.length?ph[0].length+ph[0].slice(-32):'';
+async function thumbOf(src){try{const im=new Image();im.src=src;await im.decode();const k=Math.min(1,480/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.78)}catch{return src}}
+async function lighten(p,old){const ph=fullPhotos(p),{photos,...l}=p;l._n=ph.length;l._s=sig(ph);l._t=!ph.length?'':old&&old._s===l._s?old._t:await thumbOf(ph[0]);return l}
+function place1(l){const i=products.findIndex(x=>x.id===l.id);i<0?products.push(l):products[i]=l}
+async function put(p){dirty([...store.get('dirty',[]),p.id]);await write(s=>s.put(p));const l=await lighten(p,find(p.id));await cwrite(s=>s.put(l));place1(l);dirty(store.get('dirty',[]).filter(x=>x!==p.id))}
+async function remove(id){await write(s=>s.delete(id));await cwrite(s=>s.delete(id));products=products.filter(p=>p.id!==id)}
+// Reads the cache and rebuilds only records that are missing in it or were interrupted while saving
+async function load(){const ids=new Set(await ask1(db.transaction(STORE).objectStore(STORE).getAllKeys())),bad=new Set(store.get('dirty',[]));let c=[];try{if(cdb)c=await ask1(cdb.transaction('light').objectStore('light').getAll())}catch{}
+ const extra=c.filter(l=>!ids.has(l.id));if(extra.length)await cwrite(s=>extra.forEach(l=>s.delete(l.id)));products=c.filter(l=>ids.has(l.id)&&!bad.has(l.id));const have=new Set(products.map(p=>p.id)),todo=[...ids].filter(i=>!have.has(i));await rebuild(todo);dirty([])}
+async function rebuild(ids){let n=0;for(const id of ids){const f=await getFull(id);if(!f)continue;const l=await lighten(f);await cwrite(s=>s.put(l));place1(l);if(++n%40===0)render()}}
+const refresh=async()=>render();
 async function guarded(fn){try{await fn();return true}catch(e){toast(t('saveFail')+(e?.name==='QuotaExceededError'?t('full'):e?.message||e));return false}}
 function makeId(){return 'HM-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase()}
 function seed(){return [
@@ -28,11 +42,15 @@ function seed(){return [
 ]}
 
 /* ---------- categories, units, dates ---------- */
-const subcategoryMap={'Tibbiy buyum':['Shpritslar','Ignalar','Tizimlar','Bintlar va bog‘lamlar','Shprits va tizimlar','Termometrlar','Tibbiy asboblar','Sarf materiallari','Boshqa'],'Dori vositasi':['Ampulalar','Tabletkalar','Kapsulalar','Flakonlar','Tomchilar','Eritmalar','Mazlar','Boshqa'],'Antibiotik':['Ampulalar','Tabletkalar','Kapsulalar','Suspenziyalar','Boshqa'],'Vitamin':['Tabletkalar','Kapsulalar','Ampulalar','Sirop','Eritmalar','Boshqa'],'BAQ / qo‘shimcha':['Kapsulalar','Tabletkalar','Kukunlar','Suyuqliklar','Boshqa'],'Antiseptik':['Eritmalar','Spreylar','Salfetkalar','Boshqa'],'Maz / krem':['Mazlar','Kremlar','Gellar','Boshqa'],'Sirop / suyuqlik':['Sirop','Eritmalar','Tomchilar','Boshqa'],'Parvarish vositasi':['Kremlar','Mazlar','Gellar','Gigiyena vositalari','Boshqa'],'Bog‘lov materiali':['Bintlar','Plastirlar','Paxta va doka','Boshqa'],'Asbob va jihoz':['Termometrlar','Tonometrlar','Ingalyatorlar','Tibbiy asboblar','Boshqa'],'Boshqa':['Boshqa']};
+const subcategoryMap={'Dori vositasi':['Tabletkalar','Kapsulalar','Ampulalar','Flakonlar','Tomchilar','Eritmalar','Sirop','Kukunlar','Shamchalar','Ingalyatorlar','Spreylar','Mazlar','Boshqa'],'Antibiotik':['Tabletkalar','Kapsulalar','Ampulalar','Flakonlar','Suspenziyalar','Boshqa'],'Vitamin':['Tabletkalar','Kapsulalar','Ampulalar','Sirop','Eritmalar','Tomchilar','Boshqa'],'Tibbiy buyum':['Shpritslar','Ignalar','Tizimlar','Kateterlar','Qo‘lqoplar','Niqoblar','Termometrlar','Bintlar va bog‘lamlar','Shprits va tizimlar','Tibbiy asboblar','Testlar','Sarf materiallari','Boshqa'],'Bog‘lov materiali':['Bintlar','Doka','Paxta','Leykoplastir','Plastirlar','Elastik bint','Steril salfetkalar','Boshqa'],'Antiseptik':['Spirt','Vodorod peroksidi','Yod va brilliant yashil','Eritmalar','Spreylar','Salfetkalar','Boshqa'],'Maz / krem':['Mazlar','Kremlar','Gellar','Boshqa'],'Sirop / suyuqlik':['Sirop','Eritmalar','Tomchilar','Boshqa'],'BAQ / qo‘shimcha':['Kapsulalar','Tabletkalar','Kukunlar','Suyuqliklar','O‘simlik choylari','Boshqa'],'Asbob va jihoz':['Tonometrlar','Termometrlar','Glyukometrlar','Pulsoksimetrlar','Ingalyatorlar','Tibbiy asboblar','Boshqa'],'Parvarish vositasi':['Kremlar','Mazlar','Gellar','Gigiyena vositalari','Boshqa'],'Bolalar uchun':['Sirop','Tomchilar','Shamchalar','Kremlar','Gigiyena vositalari','Boshqa'],'Boshqa':['Boshqa']};
 const UNITS=['шт.','qadoq','ampula','flakon','tube','banka','boshqa'];
-const TINT={'Tibbiy buyum':'#7cc6ff','Dori vositasi':'#bda6ff','Antibiotik':'#ff9d9d','Vitamin':'#ffb877','BAQ / qo‘shimcha':'#a5dd80','Antiseptik':'#67dfd6','Maz / krem':'#ffa5cb','Sirop / suyuqlik':'#8fb4ff','Parvarish vositasi':'#ffa5cb','Bog‘lov materiali':'#e8d2a4','Asbob va jihoz':'#aebfce'};
-const CAT_ICON={'Tibbiy buyum':'package','Dori vositasi':'pill','Antibiotik':'shield-check','Vitamin':'sun','BAQ / qo‘shimcha':'leaf','Antiseptik':'droplets','Maz / krem':'droplet','Sirop / suyuqlik':'milk','Parvarish vositasi':'droplet','Bog‘lov materiali':'bandage','Asbob va jihoz':'wrench'};
-const SUB_ICON={'Shpritslar':'syringe','Ignalar':'syringe','Shprits va tizimlar':'syringe','Bintlar va bog‘lamlar':'bandage','Bintlar':'bandage','Plastirlar':'bandage','Termometrlar':'thermometer','Ampulalar':'ampoule','Tabletkalar':'tablets','Kapsulalar':'pill','Flakonlar':'milk','Tomchilar':'droplet','Eritmalar':'droplets','Sirop':'milk','Spreylar':'spray'};
+const TINT={'Tibbiy buyum':'#7cc6ff','Dori vositasi':'#ff9f8f','Antibiotik':'#6fe0a0','Vitamin':'#ffb45e','BAQ / qo‘shimcha':'#a5dd80','Antiseptik':'#5fe0be','Maz / krem':'#67dfd6','Sirop / suyuqlik':'#e2a26c','Parvarish vositasi':'#ffa5cb','Bog‘lov materiali':'#86b4ff','Asbob va jihoz':'#b39dff','Bolalar uchun':'#ffc0a8','Boshqa':'#d3b08a'};
+const CAT_ICON={'Tibbiy buyum':'syringe','Dori vositasi':'pill','Antibiotik':'microbe','Vitamin':'tangerine','BAQ / qo‘shimcha':'herb','Antiseptik':'alcohol','Maz / krem':'tube','Sirop / suyuqlik':'syrup','Parvarish vositasi':'lotion-bottle','Bog‘lov materiali':'adhesive-bandage','Asbob va jihoz':'stethoscope','Bolalar uchun':'baby-bottle','Boshqa':'package'};
+const SUB_ICON={'Shpritslar':'syringe','Ignalar':'sewing-needle','Tizimlar':'iv','Shprits va tizimlar':'iv','Kateterlar':'iv','Qo‘lqoplar':'gloves','Niqoblar':'mask','Testlar':'test-tube','Tibbiy asboblar':'scissors','Sarf materiallari':'package','Bintlar va bog‘lamlar':'gauze','Bintlar':'gauze','Doka':'gauze','Elastik bint':'gauze','Paxta':'cotton','Paxta va doka':'cotton','Leykoplastir':'plasterroll','Plastirlar':'adhesive-bandage','Steril salfetkalar':'sponge','Salfetkalar':'sponge','Termometrlar':'thermometer','Tonometrlar':'tonometer','Glyukometrlar':'glucometer','Pulsoksimetrlar':'tonometer','Ingalyatorlar':'inhaler','Ampulalar':'ampoule','Tabletkalar':'blister','Kapsulalar':'pill','Flakonlar':'vial','Suspenziyalar':'syrup','Tomchilar':'dropper','Eritmalar':'vial','Suyuqliklar':'droplet','Sirop':'syrup','Kukunlar':'sachet','Shamchalar':'suppository','Spreylar':'spray','Spirt':'alcohol','Vodorod peroksidi':'alcohol','Yod va brilliant yashil':'dropper','Mazlar':'tube','Kremlar':'tube','Gellar':'tube','Gigiyena vositalari':'soap','O‘simlik choylari':'herb'};
+const med=(n,c='')=>{const i=Math.max(0,MED.indexOf(n));return `<i class="med ${c}" aria-hidden="true" style="background-position:${(i%MED_COLS)*100/(MED_COLS-1)}% ${Math.floor(i/MED_COLS)*100/(MED_ROWS-1)}%"></i>`};
+// Words in a product name -> category and subcategory (Uzbek and Russian)
+const RULES=[[/shprits|шприц/,'Tibbiy buyum','Shpritslar'],[/leykoplast|лейкопласт/,'Bog‘lov materiali','Leykoplastir'],[/plastir|пластыр/,'Bog‘lov materiali','Plastirlar'],[/elastik bint|эластичн/,'Bog‘lov materiali','Elastik bint'],[/(^| )bint|(^| )бинт/,'Bog‘lov materiali','Bintlar'],[/(^| )doka|марл/,'Bog‘lov materiali','Doka'],[/paxta|(^| )вата/,'Bog‘lov materiali','Paxta'],[/salfetka|салфетк/,'Bog‘lov materiali','Steril salfetkalar'],[/qo'lqop|перчатк/,'Tibbiy buyum','Qo‘lqoplar'],[/niqob|маск[аи]/,'Tibbiy buyum','Niqoblar'],[/kateter|катетер/,'Tibbiy buyum','Kateterlar'],[/tonometr|тонометр/,'Asbob va jihoz','Tonometrlar'],[/termometr|термометр|градусник/,'Asbob va jihoz','Termometrlar'],[/gl[yu]+kometr|глюкометр/,'Asbob va jihoz','Glyukometrlar'],[/pulsoksimetr|пульсоксиметр/,'Asbob va jihoz','Pulsoksimetrlar'],[/ingalyator|nebulayzer|ингалятор|небулайзер/,'Asbob va jihoz','Ingalyatorlar'],[/peroksid|перекис/,'Antiseptik','Vodorod peroksidi'],[/(^| )spirt|(^| )спирт|xlorgeksidin|хлоргексидин/,'Antiseptik','Spirt'],[/(^| )yod( |$)|(^| )йод( |$)|зеленка/,'Antiseptik','Yod va brilliant yashil'],[/ampul|ампул/,'Dori vositasi','Ampulalar'],[/tablet|таблет/,'Dori vositasi','Tabletkalar'],[/kapsul|капсул/,'Dori vositasi','Kapsulalar'],[/sirop|сироп/,'Sirop / suyuqlik','Sirop'],[/tomchi|капли/,'Dori vositasi','Tomchilar'],[/shamcha|суппозитор|свечи/,'Dori vositasi','Shamchalar'],[/(^| )krem|(^| )крем/,'Maz / krem','Kremlar'],[/(^| )gel( |$)|(^| )гель/,'Maz / krem','Gellar'],[/(^| )maz( |$)|(^| )мазь/,'Maz / krem','Mazlar'],[/sprey|спрей/,'Dori vositasi','Spreylar'],[/flakon|флакон/,'Dori vositasi','Flakonlar'],[/vitamin|витамин/,'Vitamin','']];
+const ruleOf=s=>{const n=norm(s);return RULES.find(x=>x[0].test(n))};
 const label=v=>lang==='ru'?(VAL_RU[v]||v):v;
 const norm=s=>String(s??'').toLowerCase().replace(/[‘’ʻʼ`´]/g,"'").replace(/ё/g,'е').replace(/\s+/g,' ').trim();
 // Typed text -> value already used in the data (case, apostrophes and Russian label do not create duplicates)
@@ -41,8 +59,9 @@ const uniq=a=>[...new Set(a.filter(Boolean))];
 const catOf=p=>p.category||'Boshqa';
 const allCats=()=>uniq([...Object.keys(subcategoryMap),...products.map(catOf)]);
 const allSubs=()=>uniq([...Object.values(subcategoryMap).flat(),...products.map(p=>p.subcategory)]);
-function subOf(p){if(p.subcategory)return p.subcategory;const s=norm((p.name||'')+' '+(p.volume||'')+' '+(p.unit||''));if(/shprits|шприц/.test(s))return 'Shpritslar';if(/ampul|ампул/.test(s))return 'Ampulalar';if(/tablet|таблет/.test(s))return 'Tabletkalar';if(/kapsul|капсул/.test(s))return 'Kapsulalar';if(/flakon|флакон/.test(s))return 'Flakonlar';return 'Boshqa'}
+function subOf(p){return p.subcategory||ruleOf((p.name||'')+' '+(p.volume||'')+' '+(p.unit||''))?.[2]||'Boshqa'}
 const iconOf=p=>SUB_ICON[subOf(p)]||CAT_ICON[catOf(p)]||'package';
+const catIcon=c=>CAT_ICON[c]||'package',subIcon=(s,c)=>SUB_ICON[s]||catIcon(c);
 const tintOf=p=>TINT[catOf(p)]||'#9db0a8';
 const unitKey=u=>{const n=norm(u);return !n||['dona','шт','шт.','штук'].includes(n)?'шт.':u.trim()};
 const unitLabel=u=>UNIT[lang][unitKey(u)]||unitKey(u);
@@ -63,43 +82,71 @@ function expState(p){if(!p.expiry||isNaN(new Date(p.expiry+'T12:00:00')))return 
 const EXP_ICON={ok:'check',soon:'clock',soon30:'triangle-alert',expired:'bad',unknown:'unknown'};
 const expMatch=(p,f)=>{const s=expState(p);return s===f||(f==='soon'&&s==='soon30')};
 const ymText=v=>!v?'':/^\d{4}-\d{2}$/.test(v)?v.slice(5)+'.'+v.slice(0,4):v;
-const photosOf=p=>Array.isArray(p.photos)?p.photos:[];
+const fullPhotos=p=>Array.isArray(p?.photos)?p.photos:[];
 const find=id=>products.find(p=>p.id===id);
 
 /* ---------- catalogue ---------- */
 const F0={cat:'',sub:'',exp:'',stock:'',brand:''};
-let F={...F0},S={sort:'added',dir:1,group:'none',...store.get('view',{})};
+let F={...F0},S={sort:'added',dir:1,group:'none',view:'tile',...store.get('view',{})};
 const SORTS={added:['num',p=>p.created||p.updated||0,1],name:['text',p=>p.name,0],qty:['num',p=>hasQty(p)?Number(p.quantity):null,1],expiry:['expiry',p=>p.expiry||null,0],category:['text',p=>label(catOf(p)),0],sub:['text',p=>label(subOf(p)),0],brand:['text',p=>p.brand||p.manufacturer||null,0],volume:['num',p=>volNum(p.volume),0]};
 if(!SORTS[S.sort])S.sort='added';
 const GROUPS={none:null,category:catOf,sub:subOf,expiry:expState,brand:p=>p.brand||p.manufacturer||'—'};
 if(!(S.group in GROUPS))S.group='none';
+const VIEWS=['tile','small','list'];if(!VIEWS.includes(S.view))S.view='tile';
 function volNum(v){const m=String(v||'').replace(',','.').match(/(\d+(?:\.\d+)?)\s*(ml|мл|l|л|mg|мг|g|г|kg|кг)?/i);if(!m)return null;const u=(m[2]||'').toLowerCase();return +m[1]*(['l','л','g','г'].includes(u)?1e3:['kg','кг'].includes(u)?1e6:1)}
-const hay=p=>norm([p.name,p.brand,p.manufacturer,p.barcode,catOf(p),label(catOf(p)),subOf(p),label(subOf(p)),p.volume,p.needle,p.batch,p.purpose,p.notes].join(' '));
+const hays=new WeakMap();
+const hay=p=>{let h=hays.get(p);if(!h)hays.set(p,h=hay0(p));return h};
+const hay0=p=>norm([p.name,p.brand,p.manufacturer,p.barcode,catOf(p),label(catOf(p)),subOf(p),label(subOf(p)),p.volume,p.needle,p.batch,p.purpose,p.notes].join(' '));
 function visible(){const words=norm($('search').value).split(' ').filter(Boolean);
  const a=products.filter(p=>{if(F.cat&&catOf(p)!==F.cat||F.sub&&subOf(p)!==F.sub||F.exp&&!expMatch(p,F.exp)||F.stock&&stockOf(p)!==F.stock||F.brand&&(p.brand||p.manufacturer)!==F.brand)return false;if(!words.length)return true;const h=hay(p);return words.every(w=>h.includes(w))});
  const [,val]=SORTS[S.sort],k=S.dir?-1:1;
  return a.map((p,i)=>[p,val(p),i]).sort((x,y)=>{const a=x[1],b=y[1];if(a==null||a===''||b==null||b==='')return (a==null||a==='')-(b==null||b==='')||x[2]-y[2];const c=typeof a==='number'?a-b:String(a).localeCompare(String(b),lang,{numeric:true});return c*k||x[2]-y[2]}).map(x=>x[0])}
 const dirText=()=>{const kind=S.sort==='added'?'added':SORTS[S.sort][0];return T()['d_'+kind][S.dir?1:0]};
-function shot(p,i,big){const src=photosOf(p)[i];return src?`<button class="shot" type="button" data-act="zoom" data-id="${esc(p.id)}" data-i="${i}" aria-label="${t('zoom')}: ${esc(p.name)}"><img data-src="${i}" data-id="${esc(p.id)}" alt="" decoding="async">${big||photosOf(p).length<2?'':`<span class="count">${ico('images')}${photosOf(p).length}</span>`}</button>`
- :`<button class="shot nophoto" type="button" data-act="addphoto" data-id="${esc(p.id)}" style="--tint:${tintOf(p)}" aria-label="${t('addPhoto')}: ${esc(p.name)}" title="${t('addPhoto')}"><span class="pic">${ico(iconOf(p))}</span>${big?`<span class="hint">${t('addPhoto')}</span>`:`<span class="count">${ico('camera')}${ico('plus')}</span>`}</button>`}
-// Photos are set as properties, so large images never pass through HTML text
-function paint(root){root.querySelectorAll('img[data-src]').forEach(im=>{const s=photosOf(find(im.dataset.id)||{})[im.dataset.src];if(s)im.src=s;im.removeAttribute('data-src')})}
-function card(p){const s=expState(p),st=stockOf(p);return `<article class="card x-${s}" style="--tint:${tintOf(p)}"><div style="position:relative">${shot(p,0)}<span class="exp is-${s}" title="${t(s)}">${ico(EXP_ICON[s])}<span class="sr">${t(s)}</span>${esc(expText(p)||'EXP ?')}</span></div>
-<button class="more" type="button" data-act="info" data-id="${esc(p.id)}" aria-label="${t('info')}: ${esc(p.name)}" title="${t('info')}"><span>${ico('info')}</span></button>
-<div class="body"><h3>${esc(p.name)}</h3><div class="row"><span class="qty ${st==='none'?'zero':st==='low'?'low':''}">${hasQty(p)?num(p.quantity):'?'}</span><span class="u">${esc(unitLabel(p.unit))}</span><span class="vol" title="${esc(label(catOf(p)))}">${ico(iconOf(p))}<span>${esc(String(p.volume||'').split(';')[0])}</span></span></div></div></article>`}
-function render(){const a=visible(),nf=Object.values(F).filter(Boolean).length;
- const chip=k=>{const n=products.filter(p=>expMatch(p,k)).length;return `<button class="chip" type="button" data-act="exp" data-v="${k}" aria-pressed="${F.exp===k}"><span class="${F.exp===k||!n?'':'is-'+k}">${ico(EXP_ICON[k])}</span><b>${n}</b>${t(k)}</button>`};
+const expBadge=(p,s)=>`<span class="exp is-${s}" title="${t(s)}">${ico(EXP_ICON[s])}<span class="sr">${t(s)}</span>${esc(expText(p)||'EXP ?')}</span>`;
+const qtyHtml=(p,st)=>`<span class="qty ${st==='none'?'zero':st==='low'?'low':''}">${hasQty(p)?num(p.quantity):'?'}</span>`;
+const zoomAttr=p=>`data-act="zoom" data-id="${esc(p.id)}" data-i="0" aria-label="${t('zoom')}: ${esc(p.name)}"`;
+const infoAttr=p=>`data-act="info" data-id="${esc(p.id)}" aria-label="${t('info')}: ${esc(p.name)}"`;
+const thumb=p=>`<img data-id="${esc(p.id)}" alt="" decoding="async">`;
+const volShort=p=>String(p.volume||'').split(';')[0].trim();
+function shot(p){return p._n?`<button class="shot" type="button" ${zoomAttr(p)}>${thumb(p)}${p._n<2?'':`<span class="count">${ico('images')}${p._n}</span>`}</button>`
+ :`<button class="shot nophoto" type="button" data-act="addphoto" data-id="${esc(p.id)}" aria-label="${t('addPhoto')}: ${esc(p.name)}" title="${t('addPhoto')}">${med(iconOf(p))}<span class="count">${ico('camera')}</span></button>`}
+function card(p){const s=expState(p),st=stockOf(p),tint=`style="--tint:${tintOf(p)}"`;
+ if(S.view==='list'){const v=volShort(p),dup=v&&norm(p.name).includes(norm(v));return `<article class="line x-${s}" ${tint}><button class="pic" type="button" ${p._n?zoomAttr(p):infoAttr(p)+' tabindex="-1"'}>${p._n?thumb(p):med(iconOf(p))}</button><button class="main" type="button" ${infoAttr(p)}><span class="nm">${esc(p.name)}</span>${v&&!dup?`<span class="v">${esc(v)}</span>`:''}${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span><span class="ex is-${s}">${s==='ok'?'':ico(EXP_ICON[s])}<span class="sr">${t(s)}</span>${esc(expText(p)||'—')}</span></button></article>`}
+ if(S.view==='small')return `<article class="mini x-${s}" ${tint}><button class="pic ${p._n?'':'nophoto'}" type="button" ${p._n?zoomAttr(p):infoAttr(p)+' tabindex="-1"'}>${p._n?thumb(p):med(iconOf(p))}</button>${s==='ok'?'':`<span class="flag is-${s}" title="${t(s)}">${ico(EXP_ICON[s])}</span>`}<button class="main" type="button" ${infoAttr(p)}><span class="q">${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span></span><span class="nm">${esc(p.name)}</span></button></article>`;
+ return `<article class="card x-${s}" ${tint}><div style="position:relative">${shot(p)}${expBadge(p,s)}</div>
+<button class="more" type="button" ${infoAttr(p)} title="${t('info')}"><span>${ico('info')}</span></button>
+<div class="body"><h3>${esc(p.name)}</h3><div class="row">${qtyHtml(p,st)}<span class="u">${esc(unitLabel(p.unit))}</span><span class="vol" title="${esc(label(catOf(p)))}">${p._n?med(iconOf(p)):''}<span>${esc(volShort(p))}</span></span></div></div></article>`}
+// Long catalogues are drawn in portions while scrolling
+const PAGE={tile:40,small:100,list:120};let parts=[],shown=0;
+function paint(root){root.querySelectorAll('img[data-id]:not([src])').forEach(im=>{im.src=find2.get(im.dataset.id)?._t||''})}
+let find2=new Map();
+function fill(){const l=$('list');l.querySelector('.tail')?.remove();const n=Math.min(parts.length,Math.max(shown,l.childElementCount));const from=l.childElementCount;if(n>from){l.insertAdjacentHTML('beforeend',parts.slice(from,n).join(''));paint(l)}if(n<parts.length){l.insertAdjacentHTML('beforeend','<div class="tail"></div>');tailIO.observe(l.lastElementChild)}}
+const tailIO=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){tailIO.disconnect();shown+=PAGE[S.view];fill()}},{rootMargin:'1200px'});
+function counts(){const c={},s={};products.forEach(p=>{const k=catOf(p),b=subOf(p);c[k]=(c[k]||0)+1;(s[k]??={})[b]=(s[k][b]||0)+1});return {c,s}}
+const byCount=(list,n)=>[...list].sort((a,b)=>(n[b]||0)-(n[a]||0));
+const subsOf=(c,n)=>byCount(uniq([...(subcategoryMap[c]||[]),...Object.keys(n.s[c]||{})]),n.s[c]||{});
+function strip(){const n=counts(),b=(act,v,icon,name,k,on)=>`<button class="cat" type="button" data-act="${act}" data-v="${esc(v)}" aria-pressed="${!!on}"><span class="ring">${icon}${k?`<b>${k}</b>`:''}</span><span class="nm">${esc(name)}</span></button>`;
+ let h;if(!F.cat)h=b('cats','',ico('layout-grid'),t('allCats'),0)+byCount(allCats(),n.c).map(c=>`<span style="--tint:${TINT[c]||'#9db0a8'}">${b('cat',c,med(catIcon(c)),label(c),n.c[c])}</span>`).join('');
+ else h=b('cat','',ico('left'),t('all'),0)+`<span style="--tint:${TINT[F.cat]||'#9db0a8'}">${b('sub1','',med(catIcon(F.cat)),label(F.cat),n.c[F.cat],!F.sub)}</span>`+subsOf(F.cat,n).map(s=>`<span style="--tint:${TINT[F.cat]||'#9db0a8'}">${b('sub1',s,med(subIcon(s,F.cat)),label(s),(n.s[F.cat]||{})[s],F.sub===s)}</span>`).join('');
+ $('cats').innerHTML=h}
+let stripKey='';
+function render(){document.body.dataset.view=S.view;find2=new Map(products.map(p=>[p.id,p]));const a=visible(),words=$('search').value.trim(),extra=['exp','stock','brand'].filter(k=>F[k]),nf=Object.values(F).filter(Boolean).length;
+ strip();const key=F.cat+'|'+S.view;if(key!==stripKey){stripKey=key;$('cats').scrollLeft=0}
+ const ec={};products.forEach(p=>{const s=expState(p);ec[s]=(ec[s]||0)+1});ec.soon=(ec.soon||0)+(ec.soon30||0);
+ const chip=k=>{const n=ec[k]||0;return `<button class="chip ${n?'':'nil'}" type="button" data-act="exp" data-v="${k}" aria-pressed="${F.exp===k}"><span class="${F.exp===k||!n?'':'is-'+k}">${ico(EXP_ICON[k])}</span><b>${n}</b>${t(k)}</button>`};
  $('summary').innerHTML=`<span class="chip stat"><b>${products.length}</b>${t('types')}</span>`+Object.entries(unitTotals(products)).map(([u,n])=>`<span class="chip stat"><b>${num(n)}</b>${esc(unitLabel(u))}</span>`).join('')+'<span class="sep"></span>'+['expired','soon30','soon','unknown'].map(chip).join('');
  $('filterBtn').innerHTML=ico('sliders-horizontal')+(nf?`<b>${nf}</b>`:'');
- $('sortRow').innerHTML=`<button type="button" data-act="sort" aria-label="${t('sort')}: ${t('s_'+S.sort)}, ${dirText()}">${ico(S.dir?'arrow-down':'arrow-up')}${t('s_'+S.sort)}</button><button type="button" data-act="group" aria-label="${t('group')}: ${t('g_'+S.group)}">${ico('layers')}${t('g_'+S.group)}</button><span>${a.length} / ${products.length}</span>`;
+ $('sortRow').innerHTML=`<button type="button" data-act="sort" aria-label="${t('sort')}: ${t('s_'+S.sort)}, ${dirText()}">${ico(S.dir?'arrow-down':'arrow-up')}${t('s_'+S.sort)}</button><button type="button" data-act="group" aria-label="${t('group')}: ${t('g_'+S.group)}">${ico('layers')}<span class="gl">${t('g_'+S.group)}</span></button><span class="views" role="group" aria-label="${t('view')}">${VIEWS.map(v=>`<button type="button" data-act="layout" data-v="${v}" aria-pressed="${S.view===v}" aria-label="${t('v_'+v)}" title="${t('v_'+v)}">${ico('v-'+v)}</button>`).join('')}</span>`;
  const tag=(k,v)=>F[k]?`<button class="chip" type="button" data-act="unfilter" data-v="${k}" aria-label="${t('reset')}: ${esc(v)}">${esc(v)}${ico('x')}</button>`:'';
- $('active').innerHTML=nf?tag('cat',label(F.cat))+tag('sub',label(F.sub))+tag('exp',t(F.exp))+tag('stock',t('st_'+F.stock))+tag('brand',F.brand)+(nf>1?`<button class="chip" type="button" data-act="reset">${t('reset')}</button>`:''):'';
- let h='';const g=GROUPS[S.group];
- if(!g)h=a.map(card).join('');else{const m=new Map();a.forEach(p=>{const k=g(p);m.has(k)?m.get(k).push(p):m.set(k,[p])});const name=k=>S.group==='expiry'?t(k):label(k),ord=['expired','soon30','soon','ok','unknown'];
-  h=[...m].sort((x,y)=>S.group==='expiry'?ord.indexOf(x[0])-ord.indexOf(y[0]):name(x[0]).localeCompare(name(y[0]),lang)).map(([k,i])=>`<h2 class="group" style="margin:0">${esc(name(k))}<small>${i.length} ${t('types')}${totalsText(i)?' · '+esc(totalsText(i)):''}</small></h2>`+i.map(card).join('')).join('')}
- const none=products.length>0;
- $('list').innerHTML=h||`<div class="void"><b>${t(none?'none':'empty')}</b>${t(none?'noneHint':'emptyHint')}<br><button class="solid" type="button" data-act="${none?'reset':'add'}">${t(none?'reset':'add')}</button></div>`;
- paint($('list'));if(!$('backupView').hidden)renderBackup()}
+ $('active').innerHTML=extra.length||words||F.cat?`<span class="chip stat">${esc(t('found',a.length))}${F.cat&&totalsText(a)?' · '+esc(totalsText(a)):''}</span>`+tag('exp',t(F.exp))+tag('stock',t('st_'+F.stock))+tag('brand',F.brand)+(nf>1?`<button class="chip" type="button" data-act="reset">${t('reset')}</button>`:''):'';
+ const g=GROUPS[S.group];parts=[];
+ if(!g)parts=a.map(card);else{const m=new Map();a.forEach(p=>{const k=g(p);m.has(k)?m.get(k).push(p):m.set(k,[p])});const name=k=>S.group==='expiry'?t(k):label(k),ord=['expired','soon30','soon','ok','unknown'],gi=k=>S.group==='category'?med(catIcon(k)):S.group==='sub'?med(subIcon(k)):'';
+  [...m].sort((x,y)=>S.group==='expiry'?ord.indexOf(x[0])-ord.indexOf(y[0]):name(x[0]).localeCompare(name(y[0]),lang)).forEach(([k,i])=>parts.push(`<h2 class="group">${gi(k)}${esc(name(k))}<small>${i.length} ${t('types')}${totalsText(i)?' · '+esc(totalsText(i)):''}</small></h2>`,...i.map(card)))}
+ const l=$('list'),none=products.length>0;l.className='grid v-'+S.view;l.innerHTML='';shown=Math.max(shown,PAGE[S.view]);
+ if(parts.length)fill();else l.innerHTML=`<div class="void">${F.cat?med(F.sub?subIcon(F.sub,F.cat):catIcon(F.cat)):''}<b>${t(none?'none':'empty')}</b>${t(none?'noneHint':'emptyHint')}<br><button class="solid" type="button" data-act="add">${ico('plus')}${t('add')}</button>${none?`<button class="ghost" type="button" data-act="reset">${t('reset')}</button>`:''}</div>`;
+ if(!$('backupView').hidden)renderBackup()}
+// New query, filter or order: start from the first portion again
+const fresh=()=>{shown=0;render();const y=$('bar').offsetTop;if(scrollY>y&&$('searchRow').getBoundingClientRect().top<=1)scrollTo(0,$('searchRow').offsetTop)};
 function chrome(){document.documentElement.lang=lang;document.title='HOME MEDICINE · '+t('title');$('pageTitle').textContent=t('title');$('search').placeholder=t('search');$('search').setAttribute('aria-label',t('search'));$('searchIcon').innerHTML=ico('search');
  $('langBtn').textContent=t('other');$('helpBtn').innerHTML=ico('unknown');$('helpBtn').title=t('help');$('helpBtn').setAttribute('aria-label',t('help'));$('filterBtn').title=t('filters');$('filterBtn').setAttribute('aria-label',t('filters'));$('addTop').innerHTML=ico('plus')+t('add');
  const b=!$('backupView').hidden,tab=(v,i,on)=>`<button type="button" data-act="view" data-v="${v}" ${on?'aria-current="page"':''}>${ico(i)}${t(v)}</button>`;
@@ -111,7 +158,7 @@ function view(v){const b=v==='backup',was=!$('backupView').hidden;if(!was&&b)cat
 /* ---------- dialogs ---------- */
 const show=d=>{if(!d.open)d.showModal()};
 const head=(title,extra='')=>`<div class="sh-head"><h2>${esc(title)}</h2>${extra}<button class="ghost sq" type="button" data-act="close" aria-label="${t('close')}" title="${t('close')}">${ico('x')}</button></div>`;
-function ask(title,text,ok,cancel,danger=true){return new Promise(done=>{const d=$('ask');d.innerHTML=`<h2>${esc(title)}</h2><p>${esc(text)}</p><div><button class="ghost" type="button" value="">${esc(cancel)}</button><button class="${danger?'danger':'solid'}" type="button" value="1">${esc(ok)}</button></div>`;let r=false;d.querySelectorAll('button').forEach(b=>b.onclick=()=>{r=!!b.value;d.close()});d.onclose=()=>done(r);show(d);d.querySelector('button').focus()})}
+function ask(title,text,ok,cancel,danger=true,onok){return new Promise(done=>{const d=$('ask');d.innerHTML=`<h2>${esc(title)}</h2><p>${esc(text)}</p><div><button class="ghost" type="button" value="">${esc(cancel)}</button><button class="${danger?'danger':'solid'}" type="button" value="1">${esc(ok)}</button></div>`;let r=false;d.querySelectorAll('button').forEach(b=>b.onclick=()=>{r=!!b.value;if(r)onok?.();d.close()});d.onclose=()=>done(r);show(d);d.querySelector('button').focus()})}
 let toastTimer;
 function toast(msg,undo){const e=$('toast');e.innerHTML=`<p>${esc(msg)}</p>${undo?`<button type="button">${t('undo')}</button>`:''}`;try{e.hidePopover();}catch{}try{e.showPopover()}catch{}if(undo)e.querySelector('button').onclick=()=>{try{e.hidePopover()}catch{}undo()};clearTimeout(toastTimer);toastTimer=setTimeout(()=>{try{e.hidePopover()}catch{}},undo?7000:3500)}
 function panelFilters(){const d=$('panel'),y=d.querySelector('.sh-body')?.scrollTop||0,same=d.open;
@@ -119,16 +166,21 @@ function panelFilters(){const d=$('panel'),y=d.querySelector('.sh-body')?.scroll
  const cats=uniq(products.map(catOf)),subs=uniq(products.filter(p=>!F.cat||catOf(p)===F.cat).map(subOf)),brands=uniq(products.map(p=>p.brand||p.manufacturer)).sort((a,b)=>a.localeCompare(b,lang));
  d.innerHTML=head(t('filters'))+`<div class="sh-body">${row('cat',cats.map(c=>[c,label(c)]))}${row('sub',subs.map(c=>[c,label(c)]))}${row('exp',['ok','soon','soon30','expired','unknown'].map(k=>[k,t(k)]))}${row('stock',['has','low','none','unknown'].map(k=>[k,t('st_'+k)]))}${row('brand',brands.map(b=>[b,b]))}</div><div class="sh-foot"><button class="ghost" type="button" data-act="reset">${t('reset')}</button><button class="solid" type="button" data-act="close">${t('show',visible().length)}</button></div>`;show(d);if(same)d.querySelector('.sh-body').scrollTop=y}
 function panelList(kind){const d=$('panel'),sort=kind==='sort';d.innerHTML=head(t(kind))+`<div class="sh-body">${(sort?Object.keys(SORTS):Object.keys(GROUPS)).map(k=>{const on=(sort?S.sort:S.group)===k;return `<button class="opt" type="button" data-act="pick" data-k="${kind}" data-v="${k}" aria-pressed="${on}">${ico(sort?(S.dir?'arrow-down':'arrow-up'):'check')}${t((sort?'s_':'g_')+k)}${sort&&on?`<small>${dirText()}</small>`:''}</button>`}).join('')}</div>`;show(d)}
+function panelCats(c){const d=$('panel'),n=counts();
+ if(!c)d.innerHTML=head(t('allCats'))+`<div class="sh-body"><div class="cgrid">${byCount(allCats(),n.c).map(k=>`<button class="cat" type="button" data-act="cats" data-v="${esc(k)}" style="--tint:${TINT[k]||'#9db0a8'}"><span class="ring">${med(catIcon(k))}${n.c[k]?`<b>${n.c[k]}</b>`:''}</span><span class="nm">${esc(label(k))}</span></button>`).join('')}</div></div>`;
+ else{const row=(v,icon,name,k)=>`<button class="opt crow" type="button" data-act="gocat" data-c="${esc(c)}" data-v="${esc(v)}">${med(icon)}<span>${esc(name)}</span><small>${k||''}</small>${ico('right')}</button>`;
+  d.innerHTML=`<div class="sh-head"><button class="ghost sq" type="button" data-act="cats" data-v="" aria-label="${t('back')}">${ico('left')}</button><h2>${esc(label(c))}</h2><button class="ghost sq" type="button" data-act="close" aria-label="${t('close')}">${ico('x')}</button></div><div class="sh-body">${row('',catIcon(c),t('allIn'),n.c[c])}${subsOf(c,n).map(s=>row(s,subIcon(s,c),label(s),(n.s[c]||{})[s])).join('')}</div>`}
+ show(d);d.querySelector('.sh-body').scrollTop=0}
 function panelHelp(){const d=$('panel'),l=(i,x,c='')=>`<div><span class="${c}">${ico(i)}</span><span>${x}</span></div>`;d.innerHTML=head(t('help'))+`<div class="sh-body"><div class="legend">${l('zoom-in',t('h_photo'))}${l('info',t('h_info'))}</div><div class="lab">${t('h_status')}</div><div class="legend">${['ok','soon','soon30','expired','unknown'].map(k=>l(EXP_ICON[k],t(k),'is-'+k)).join('')}</div><div class="legend" style="margin-top:20px">${l('info',t('h_assumed'))}${l('layers',t('h_low'))}${l('lock',t('h_priv'))}${l('triangle-alert',t('h_med'))}</div></div>`;show(d)}
 
 /* ---------- details ---------- */
-let detailId=null,draftQty=null;
-function details(id,keep){const p=find(id),d=$('details');if(!p)return;if(!keep)draftQty=null;const y=keep?d.querySelector('.sh-body')?.scrollTop:0,open=keep?[...d.querySelectorAll('details')].map(x=>x.open):null;detailId=id;
- const s=expState(p),ph=photosOf(p),q=draftQty??(hasQty(p)?Number(p.quantity):null),prec=precOf(p),st=stockOf(p);
+let detailId=null,draftQty=null,D=null;
+async function details(id,keep){const d=$('details');if(!keep||D?.id!==id||keep==='fresh')D=await getFull(id);const p=D;if(!p)return;if(!keep)draftQty=null;const y=keep?d.querySelector('.sh-body')?.scrollTop:0,open=keep?[...d.querySelectorAll('details')].map(x=>x.open):null;detailId=id;
+ const s=expState(p),ph=fullPhotos(p),q=draftQty??(hasQty(p)?Number(p.quantity):null),prec=precOf(p),st=stockOf(p);
  const sec=(title,rows,long)=>{rows=rows.filter(r=>r[1]!==''&&r[1]!=null);return rows.length?`<details class="sec"><summary>${title}${ico('down')}</summary><dl class="${long?'long':''}">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>`:''};
  const log=(p.stockLog||[]).slice(-8).reverse().map(x=>[new Date(x.t).toLocaleDateString('ru-RU'),`${x.from??'?'} → ${x.to??'?'}`]);
- d.innerHTML=head(t('info'),`<button class="ghost sq" type="button" data-act="edit" data-id="${esc(id)}" aria-label="${t('edit')}" title="${t('edit')}">${ico('pencil')}</button>`)+`<div class="sh-body"><div class="gal ${ph.length>1?'multi':''}">${ph.length?ph.map((_,i)=>shot(p,i,true)).join(''):shot(p,0,true)}</div>
-<h3 class="d-title">${esc(p.name)}</h3><p class="d-sub" style="--tint:${tintOf(p)}">${ico(iconOf(p))}${esc(uniq([label(catOf(p)),label(subOf(p))]).join(' · '))}</p>
+ d.innerHTML=head(t('info'),`<button class="ghost sq" type="button" data-act="edit" data-id="${esc(id)}" aria-label="${t('edit')}" title="${t('edit')}">${ico('pencil')}</button>`)+`<div class="sh-body"><div class="gal ${ph.length>1?'multi':''}">${ph.length?ph.map((_,i)=>`<button class="shot" type="button" data-act="zoom" data-id="${esc(id)}" data-i="${i}" aria-label="${t('zoom')}"><img alt=""></button>`).join(''):`<button class="shot nophoto" type="button" data-act="addphoto" data-id="${esc(id)}" style="--tint:${tintOf(p)}">${med(iconOf(p))}<span class="hint">${ico('camera')}${t('addPhoto')}</span></button>`}</div>
+<h3 class="d-title">${esc(p.name)}</h3><p class="d-sub" style="--tint:${tintOf(p)}">${med(iconOf(p))}${esc(uniq([label(catOf(p)),label(subOf(p))]).join(' · '))}</p>
 <div class="facts"><div class="fact"><small>${t('quantity')}</small><div class="step">${`<button type="button" data-act="step" data-v="-1" aria-label="${t('minus')}" ${q?'':'disabled'}>${ico('minus')}</button>`}<span class="big" aria-live="polite">${q==null?'?':num(q)} <em>${esc(unitLabel(p.unit))}</em></span><button type="button" data-act="step" data-v="1" aria-label="${t('plus')}">${ico('plus')}</button></div>${q==null?`<p>${t('noQty')}</p>`:st!=='has'&&draftQty==null?`<p class="${st==='none'?'is-expired':'is-soon'}">${t('st_'+st)}</p>`:''}</div>
 <div class="fact"><small>EXP</small><div class="big is-${s}">${ico(EXP_ICON[s])}${esc(expText(p)||'—')}</div><p><span class="is-${s}">${t(s)}</span>${assumed(p)?'<br>'+t('p_assumed'):prec==='year'||prec==='month'?'<br>'+t('p_'+prec):''}</p></div>
 ${draftQty!=null&&draftQty!==(hasQty(p)?Number(p.quantity):null)?`<button class="solid" type="button" data-act="saveqty">${ico('check')}${t('saveQty')}: ${hasQty(p)?num(p.quantity):'?'} → ${num(draftQty)}</button>`:''}</div>
@@ -138,25 +190,25 @@ ${sec(t('sec_dates'),[[t('production'),ymText(p.production)],[t('expiry'),expTex
 ${sec(t('sec_store'),[[t('sterile'),p.sterile],[t('storage'),p.storage]])}
 ${sec(t('sec_mark'),[[t('barcode'),p.barcode],[t('purpose'),p.purpose]])}
 ${sec(t('sec_notes'),[['',p.notes]],true)}</div><div class="sh-foot"><button class="danger sq" type="button" data-act="del" data-id="${esc(id)}" aria-label="${t('del')}" title="${t('del')}">${ico('trash')}</button><button class="solid" type="button" data-act="edit" data-id="${esc(id)}">${ico('pencil')}${t('edit')}</button></div>`;
- paint(d);if(open)d.querySelectorAll('details').forEach((x,i)=>{if(open[i]!=null)x.open=open[i]});show(d);d.querySelector('.sh-body').scrollTop=y||0}
+ d.querySelectorAll('.gal img').forEach((im,i)=>im.src=ph[i]);if(open)d.querySelectorAll('details').forEach((x,i)=>{if(open[i]!=null)x.open=open[i]});show(d);d.querySelector('.sh-body').scrollTop=y||0}
 // Quantity change made by the owner: keeps a short history and the matching "8 dona" text in step
 function withQty(p,to){const from=hasQty(p)?Number(p.quantity):null;if(from===to)return p;const n={...p,quantity:to,stockLog:[...(p.stockLog||[]),{t:Date.now(),from,to}].slice(-50)};const m=String(p.remaining||'').match(/^(\d+)(\s+(?:dona|ampula|шт\.?))$/i);if(m&&Number(m[1])===from&&to!=null)n.remaining=to+m[2];return n}
-async function saveQty(){const p=find(detailId);if(!p||draftQty==null)return;if(await guarded(()=>put({...withQty(p,draftQty),updated:Date.now()}))){draftQty=null;await refresh();details(p.id,true);toast(t('saved'))}}
+async function saveQty(){const p=await getFull(detailId);if(!p||draftQty==null)return;if(await guarded(()=>put({...withQty(p,draftQty),updated:Date.now()}))){draftQty=null;await refresh();details(p.id,'fresh');toast(t('saved'))}}
 const gone=()=>store.get('deleted-seeds',[]);
-async function del(id){const p=find(id);if(!p||!await ask(t('delQ'),t('delT',p.name),t('del'),t('cancel')))return;
+async function del(id){const p=await getFull(id);if(!p||!await ask(t('delQ'),t('delT',p.name),t('del'),t('cancel')))return;
  if(!await guarded(()=>remove(id)))return;const isSeed=seed().some(s=>s.id===id);if(isSeed)store.set('deleted-seeds',uniq([...gone(),id]));$('details').close();await refresh();
  toast(t('deleted'),async()=>{if(await guarded(()=>put(p))){store.set('deleted-seeds',gone().filter(x=>x!==id));await refresh()}})}
 
 /* ---------- photos ---------- */
 async function readPhoto(file){if(!file.type.startsWith('image/')&&!/\.(jpe?g|png|heic|webp)$/i.test(file.name))throw Error('type');
- const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const s=c.toDataURL('image/jpeg',.9);c.width=c.height=0;if(!s.startsWith('data:image/jpeg'))throw Error('decode');return s}finally{URL.revokeObjectURL(url)}}
+ const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const k=Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const s=c.toDataURL('image/jpeg',.85);c.width=c.height=0;if(!s.startsWith('data:image/jpeg'))throw Error('decode');return s}finally{URL.revokeObjectURL(url)}}
 async function readPhotos(files){const out=[];let bad=0;for(const f of files){try{out.push(await readPhoto(f))}catch{bad++}}if(bad)toast(t('badPhoto'));return out}
 let quickId=null;
-$('quickPhoto').onchange=async e=>{const id=quickId,add=await readPhotos([...e.target.files]);e.target.value='';const p=find(id);if(!p||!add.length)return;if(await guarded(()=>put({...p,photos:[...photosOf(p),...add],updated:Date.now()}))){await refresh();if($('details').open&&detailId===id)details(id,true);toast(t('photoSaved'))}};
+$('quickPhoto').onchange=async e=>{const id=quickId,add=await readPhotos([...e.target.files]);e.target.value='';const p=add.length&&await getFull(id);if(!p)return;if(await guarded(()=>put({...p,photos:[...fullPhotos(p),...add],updated:Date.now()}))){await refresh();if($('details').open&&detailId===id)details(id,'fresh');toast(t('photoSaved'))}};
 
 /* ---------- photo viewer: pinch, drag, double tap, swipe, wheel, keys ---------- */
 const V={list:[],i:0,z:1,x:0,y:0,p:new Map()};
-function openViewer(id,i){const p=find(id);if(!p||!photosOf(p).length)return;V.list=photosOf(p);V.i=i;const d=$('viewer');
+async function openViewer(id,i){const p=await getFull(id);if(!fullPhotos(p).length)return;V.list=fullPhotos(p);V.i=i;const d=$('viewer');
  d.innerHTML=`<div class="v-head"><b>${esc(p.name)}</b><button class="ghost sq" type="button" data-act="close" aria-label="${t('close')}">${ico('x')}</button></div><div class="v-stage"><img alt="${esc(p.name)}" draggable="false"></div><div class="v-foot"><button class="ghost sq" type="button" data-act="vnav" data-v="-1" aria-label="${t('prev')}">${ico('left')}</button><button class="ghost sq" type="button" data-act="vzoom" data-v="-1" aria-label="${t('zoomOut')}">${ico('zoom-out')}</button><span></span><button class="ghost sq" type="button" data-act="vzoom" data-v="1" aria-label="${t('zoomIn')}">${ico('zoom-in')}</button><button class="ghost sq" type="button" data-act="vnav" data-v="1" aria-label="${t('next')}">${ico('right')}</button></div>`;
  const st=d.querySelector('.v-stage');let start=null,lastTap=0;V.p.clear();
  const mid=()=>{const a=[...V.p.values()];return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}};
@@ -170,12 +222,12 @@ function nav(k){const n=V.list.length;V.i=(V.i+k+n)%n;V.z=1;V.x=V.y=0;const d=$(
 function place(free){const st=$('viewer').querySelector('.v-stage'),im=st.firstElementChild;if(!free){const mx=st.clientWidth*(V.z-1)/2,my=st.clientHeight*(V.z-1)/2;V.x=Math.max(-mx,Math.min(mx,V.x));V.y=Math.max(-my,Math.min(my,V.y))}im.style.transform=`translate(${V.x}px,${V.y}px) scale(${V.z})`}
 function zoomTo(z,e){z=Math.min(8,Math.max(1,z));const r=$('viewer').querySelector('.v-stage').getBoundingClientRect(),cx=e?e.clientX-r.left-r.width/2:0,cy=e?e.clientY-r.top-r.height/2:0;V.x=cx-(cx-V.x)*z/V.z;V.y=cy-(cy-V.y)*z/V.z;V.z=z;place()}
 $('viewer').onkeydown=e=>{if(e.key==='ArrowRight'&&V.list.length>1)nav(1);else if(e.key==='ArrowLeft'&&V.list.length>1)nav(-1);else if(e.key==='+'||e.key==='=')zoomTo(V.z*1.5);else if(e.key==='-')zoomTo(V.z/1.5)};
-$('viewer').addEventListener('close',()=>{$('viewer').innerHTML=''});
+$('viewer').addEventListener('close',()=>{$('viewer').innerHTML='';V.list=[]});
 
 /* ---------- add / edit form ---------- */
 let E=null;
 const PLAIN=['name','brand','manufacturer','barcode','volume','needle','remaining','shelfLife','storage','sterile','batch','purpose','notes'];
-function editor(p){const d=$('editor'),x=p||{category:'Tibbiy buyum',unit:'шт.'};E={p,photos:p?[...photosOf(p)]:[]};
+function editor(p,pre){const d=$('editor'),x=p||{category:F.cat||'Dori vositasi',subcategory:F.sub,unit:'шт.',...pre};E={p,photos:p?[...fullPhotos(p)]:[],auto:!p&&!F.cat&&!pre};
  const [ey,em,ed]=(x.expiry||'').split('-'),k=precOf(x),[py,pm]=/^\d{4}(-\d{2})?/.test(x.production||'')?x.production.split('-'):[];
  const inp=(id,cls='',a='')=>`<div class="fl ${cls}"><label for="f_${id}">${t(id)}</label><input class="in" id="f_${id}" value="${esc(x[id]??'')}" autocomplete="off" ${a}><p class="err" id="er_${id}"></p></div>`;
  const area=id=>`<div class="fl"><label for="f_${id}">${t(id)}</label><textarea class="in" id="f_${id}">${esc(x[id]??'')}</textarea></div>`;
@@ -188,16 +240,17 @@ ${inp('name','','required')}
 <div class="fl"><span class="cap">${t('photos')}</span><div class="thumbs" id="thumbs"></div><input id="f_photos" type="file" accept="image/*" multiple hidden></div>
 ${inp('quantity','h','inputmode="decimal"')}<div class="fl h"><label for="f_unit">${t('unit')}</label><select class="in" id="f_unit">${units.map(u=>`<option value="${esc(u)}" ${u===unitKey(x.unit||'')?'selected':''}>${esc(unitLabel(u))}</option>`).join('')}</select></div>
 <div class="fl"><label for="f_category">${t('category')}</label><select class="in" id="f_category">${allCats().map(c=>`<option value="${esc(c)}" ${c===catOf(x)?'selected':''}>${esc(label(c))}</option>`).join('')}<option value="+">${t('ownCat')}</option></select><input class="in" id="f_newcat" style="margin-top:8px" placeholder="${t('ownCatPh')}" aria-label="${t('ownCatPh')}" hidden><p class="err" id="er_category"></p></div>
-<div class="fl"><label for="f_subcategory">${t('subcategory')}</label><input class="in" id="f_subcategory" autocomplete="off" value="${esc(p?label(subOf(p)):'')}"><div class="sugg" id="sugg"></div></div>
+<div class="fl"><label for="f_subcategory">${t('subcategory')}</label><input class="in" id="f_subcategory" autocomplete="off" value="${esc(p?label(subOf(p)):x.subcategory?label(x.subcategory):'')}"><div class="sugg" id="sugg"></div></div>
 ${inp('volume','','placeholder="2 ml, 500 mg, 30 g"')}</div>
 ${sec(t('sec_dates'),`<div class="fl"><span class="cap">${t('expiry')}</span><div class="trio">${n('f_ey',ey,'year')}${mon('f_em',k==='year'?'':em)}${n('f_ed',k==='day'?ed:'','day')}</div><p class="err" id="er_expiry"></p><p class="note">${t('dateHint')}</p><label class="check"><input type="checkbox" id="f_assumed" ${assumed(x)?'checked':''}>${t('assumed')}</label></div><div class="fl"><span class="cap">${t('production')}</span><div class="duo">${n('f_py',py,'year')}${mon('f_pm',pm)}</div><p class="err" id="er_production"></p></div>${inp('batch','h')}${inp('shelfLife','h')}`,true)}
 ${sec(t('sec_mark'),inp('brand','h')+inp('manufacturer','h')+inp('barcode','','inputmode="numeric"')+inp('needle')+area('purpose'))}
 ${sec(t('sec_store'),inp('sterile')+inp('storage'))}
 ${sec(t('sec_stock'),inp('remaining')+inp('packs','h','inputmode="numeric"')+inp('minQty','h','inputmode="decimal"'))}
-${sec(t('sec_notes'),area('notes'))}</form><div class="sh-foot"><button class="ghost" type="button" data-act="close">${t('cancel')}</button><button class="solid" type="submit" form="form">${ico('check')}${t('save')}</button></div>`;
+${sec(t('sec_notes'),area('notes'))}</form><div class="sh-foot">${p?`<button class="ghost" type="button" data-act="close">${t('cancel')}</button>`:`<button class="ghost" type="submit" form="form" value="more">${t('saveMore')}</button>`}<button class="solid" type="submit" form="form">${ico('check')}${t('save')}</button></div>`;
  E.dates=['f_ey','f_em','f_ed','f_assumed'].map(val).join('|');E.prod=val('f_py')+'|'+val('f_pm');E.sub=$('f_subcategory').value;
  thumbs();sugg();E.snap=snap();
- $('f_category').onchange=()=>{$('f_newcat').hidden=$('f_category').value!=='+';if(!$('f_newcat').hidden)$('f_newcat').focus();sugg()};$('f_subcategory').oninput=sugg;
+ $('f_category').onchange=()=>{$('f_newcat').hidden=$('f_category').value!=='+';if(!$('f_newcat').hidden)$('f_newcat').focus();sugg();E.auto=false};$('f_subcategory').oninput=()=>{E.auto=false;sugg()};
+ $('f_name').oninput=()=>{if(!E.auto)return;const m=ruleOf($('f_name').value);if(m){$('f_category').value=m[1];$('f_subcategory').value=m[2]?label(m[2]):'';sugg()}};
  $('f_photos').onchange=async e=>{const cur=E,a=await readPhotos([...e.target.files]);if(E!==cur)return;E.photos.push(...a);$('f_photos').value='';thumbs()};
  $('form').onsubmit=submit;show(d);d.querySelector('.sh-body').scrollTop=0;if(document.activeElement?.matches('input'))document.activeElement.blur()}
 const val=id=>{const e=$(id);return e.type==='checkbox'?String(e.checked):e.value.trim()};
@@ -207,7 +260,7 @@ function thumbs(){$('thumbs').innerHTML=E.photos.map((_,i)=>`<div class="thumb">
 // Year, year+month or full date. Unknown parts stay unknown: the end of the period is stored with its precision.
 function parseDate(y,m,d){if(!y&&!m&&!d)return {v:''};if(!/^(19|20)\d\d$/.test(y)||d&&!m)return null;if(!m)return {v:y+'-12-31',k:'year'};const last=new Date(+y,+m,0).getDate();if(!d)return {v:`${y}-${m}-${last}`,k:'month'};if(!/^\d{1,2}$/.test(d)||+d<1||+d>last)return null;return {v:`${y}-${m}-${d.padStart(2,'0')}`,k:'day'}}
 const parseNum=s=>s===''?null:Number(s.replace(',','.'));
-async function submit(e){e.preventDefault();const p=E.p,errs={};
+async function submit(e){e.preventDefault();const p=E.p,errs={},more=e.submitter?.value==='more';
  const qty=parseNum(val('f_quantity')),packs=parseNum(val('f_packs')),min=parseNum(val('f_minQty')),bad=n=>n!==null&&!(n>=0&&Number.isFinite(n));
  let cat=$('f_category').value;if(cat==='+')cat=canon(val('f_newcat'),allCats());
  const exp=parseDate(val('f_ey'),val('f_em'),val('f_ed')),pr=parseDate(val('f_py'),val('f_pm'),'');
@@ -215,7 +268,7 @@ async function submit(e){e.preventDefault();const p=E.p,errs={};
  $('form').querySelectorAll('.err').forEach(x=>x.textContent='');$('form').querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
  const ks=Object.keys(errs);if(ks.length){ks.forEach(k=>{const er=$('er_'+k);er.textContent=errs[k];er.closest('details')?.setAttribute('open','');($('f_'+k)||er.parentElement.querySelector('.in')).setAttribute('aria-invalid','true')});const f=$('form').querySelector('[aria-invalid]');f.focus();f.scrollIntoView({block:'center'});return}
  // Start from the stored record, so fields that are not on the form are never lost
- let n={...(p?find(p.id)||p:{id:makeId(),created:Date.now()})};
+ let n={...(p?await getFull(p.id)||p:{id:makeId(),created:Date.now()})};
  PLAIN.forEach(k=>{n[k]=val('f_'+k)});const text=n.remaining,textSame=text===(p?.remaining||'').trim();
  n=withQty(p?n:{...n,quantity:qty},qty);if(!textSame)n.remaining=text;
  n.unit=$('f_unit').value===unitKey(p?.unit||'')&&p?.unit?p.unit:$('f_unit').value;n.category=cat;n.packs=packs;n.minQty=min;n.photos=E.photos;
@@ -223,17 +276,22 @@ async function submit(e){e.preventDefault();const p=E.p,errs={};
  if(!p||E.dates!==['f_ey','f_em','f_ed','f_assumed'].map(val).join('|')){n.expiry=exp.v;const as=!!exp.v&&$('f_assumed').checked;n.expiryPrecision=exp.k||'';n.expiryEstimated=!!exp.v&&(exp.k!=='day'||as);n.expiryAssumed=as}
  if(!p||E.prod!==val('f_py')+'|'+val('f_pm'))n.production=!pr.v?'':pr.k==='year'?pr.v.slice(0,4):pr.v.slice(0,7);
  n.updated=Date.now();n.created=n.created||Date.now();
- if(await guarded(()=>put(n))){E=null;$('editor').close();await refresh();if($('details').open)details(n.id,true);toast(t('saved'));navigator.storage?.persist?.().catch(()=>{})}}
+ if(await guarded(()=>put(n))){E=null;$('editor').close();await refresh();if(more)editor(null,{category:n.category,subcategory:n.subcategory,unit:n.unit});else if($('details').open)details(n.id,'fresh');toast(t('saved'));navigator.storage?.persist?.().catch(()=>{})}}
 async function closeEditor(){if(E&&snap()!==E.snap&&!await ask(t('leaveQ'),t('leaveT'),t('leave'),t('stay')))return;E=null;$('editor').close()}
 $('editor').addEventListener('cancel',e=>{e.preventDefault();closeEditor()});
 
 /* ---------- backup ---------- */
-function renderBackup(){const last=store.get('last-backup',null);$('backupView').innerHTML=`<div class="bk"><h2>${t('b_title')}</h2><p>${t('b_text')}</p><button class="big-act pri" type="button" data-act="export">${ico('download')}<span><b>${t('b_export')}</b><small>${t('b_export2')}</small></span></button><button class="big-act" type="button" data-act="import">${ico('upload')}<span><b>${t('b_import')}</b><small>${t('b_import2')}</small></span></button><dl><dt>${t('b_last')}</dt><dd>${last?new Date(last).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}):t('b_never')}</dd><dt>${t('b_items')}</dt><dd>${products.length}</dd><dt>${t('b_size')}</dt><dd>${products.reduce((a,p)=>a+photosOf(p).length,0)}</dd></dl></div>`}
-async function exportFile(download){const name='home-medicine-backup-'+new Date().toLocaleDateString('sv')+'.json',file=new File([JSON.stringify({app:'HOME MEDICINE INVENTORY',version:1,exportedAt:new Date().toISOString(),products})],name,{type:'application/json'});
+function renderBackup(){const last=store.get('last-backup',null);$('backupView').innerHTML=`<div class="bk"><h2>${t('b_title')}</h2><p>${t('b_text')}</p><button class="big-act pri" type="button" data-act="export">${ico('download')}<span><b>${t('b_export')}</b><small>${t('b_export2')}</small></span></button><button class="big-act" type="button" data-act="import">${ico('upload')}<span><b>${t('b_import')}</b><small>${t('b_import2')}</small></span></button><dl><dt>${t('b_last')}</dt><dd>${last?new Date(last).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}):t('b_never')}</dd><dt>${t('b_items')}</dt><dd>${products.length}</dd><dt>${t('b_size')}</dt><dd>${products.reduce((a,p)=>a+(p._n||0),0)}</dd></dl></div>`}
+// Records are read one by one, so a large catalogue with photos does not fill the memory
+async function backupFile(){const out=[`{"app":"HOME MEDICINE INVENTORY","version":1,"exportedAt":"${new Date().toISOString()}","products":[`];let n=0;for(const p of products){const f=await getFull(p.id);if(f)out.push(new Blob([(n++?',\n':'\n')+JSON.stringify(f)]))}out.push('\n]}');return new File(out,'home-medicine-backup-'+new Date().toLocaleDateString('sv')+'.json',{type:'application/json'})}
+async function exportFile(download){toast(t('b_wait'));const file=await backupFile();
  // Installed iPhone apps cannot download files, so the system share sheet is used there
- if(!download&&matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name==='AbortError')return false;return exportFile(true)}}
- else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+ if(!download&&matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name==='AbortError')return false;
+   // Preparing took longer than the browser allows after a tap: ask for one more tap
+   let r=null;if(!await ask(t('b_done'),t('b_export2'),t('save'),t('cancel'),false,()=>{r=navigator.share({files:[file]})}))return false;try{await r}catch(x){if(x.name==='AbortError')return false;saveAs(file)}}}
+ else saveAs(file);
  store.set('last-backup',Date.now());if(!$('backupView').hidden)renderBackup();toast(t('b_done'));return true}
+function saveAs(file){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 let I=null;
 const isDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(new Date(s+'T12:00:00'));
 function cleanRecord(r){if(!r||typeof r!=='object'||Array.isArray(r)||typeof r.id!=='string'||!r.id||typeof r.name!=='string'||!r.name.trim())return null;const o={...r};delete o.__proto__;o.photos=(Array.isArray(r.photos)?r.photos:[]).filter(s=>typeof s==='string'&&/^data:image\/(jpeg|jpg|png|webp|gif|heic|heif|avif|bmp)[;,]/i.test(s));
@@ -247,33 +305,38 @@ $('importFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';i
  }catch(err){toast(t('i_fail')+err.message)}};
 async function doImport(mode){const list=I;if(!list)return;
  if(mode==='replace'){if(products.length&&!await exportFile(true))return;if(!await ask(t('i_replaceQ'),t('i_replaceT',products.length),t('i_replaceOk'),t('cancel')))return}
- const cur=new Map(products.map(p=>[p.id,p])),todo=mode==='new'?list.filter(r=>!cur.has(r.id)):list.map(r=>{const c=cur.get(r.id);return mode==='merge'&&c&&!r.photos.length&&photosOf(c).length?{...r,photos:c.photos}:r});
- if(!await guarded(()=>write(s=>{if(mode==='replace')s.clear();todo.forEach(r=>s.put(r))})))return;
+ const cur=new Map(products.map(p=>[p.id,p])),todo=[];for(const r of list){const c=cur.get(r.id);if(mode==='new'&&c)continue;todo.push(mode==='merge'&&c?._n&&!r.photos.length?{...r,photos:fullPhotos(await getFull(r.id))}:r)}
+ dirty(todo.map(r=>r.id));
+ if(!await guarded(()=>write(s=>{if(mode==='replace')s.clear();todo.forEach(r=>s.put(r))})))return dirty([]);
+ if(mode==='replace'){products=[];await cwrite(s=>s.clear())}
  I=null;const ids=new Set(todo.map(r=>r.id));store.set('deleted-seeds',mode==='replace'?seed().map(s=>s.id).filter(i=>!ids.has(i)):gone().filter(i=>!ids.has(i)));
- $('panel').close();await refresh();toast(t('i_done',todo.length))}
+ $('panel').close();const n=todo.length,ids2=[...ids];todo.length=list.length=0;await rebuild(ids2);dirty([]);await refresh();toast(t('i_done',n))}
 
 /* ---------- actions ---------- */
-const refreshPanel=()=>{render();if($('panel').open&&$('panel').querySelector('[data-act=set]'))panelFilters()};
+const refreshPanel=()=>{fresh();if($('panel').open&&$('panel').querySelector('[data-act=set]'))panelFilters()};
 const A={
  view:b=>view(b.dataset.v),lang(){lang=lang==='uz'?'ru':'uz';store.set('lang',lang);chrome();render()},help:panelHelp,add:()=>editor(null),
  filters:panelFilters,sort:()=>panelList('sort'),group:()=>panelList('group'),
- exp(b){F.exp=F.exp===b.dataset.v?'':b.dataset.v;render()},unfilter(b){F[b.dataset.v]='';if(b.dataset.v==='cat')F.sub='';render()},
+ exp(b){F.exp=F.exp===b.dataset.v?'':b.dataset.v;fresh()},unfilter(b){F[b.dataset.v]='';fresh()},
+ cat(b){F.cat=b.dataset.v;F.sub='';fresh()},sub1(b){F.sub=F.sub===b.dataset.v?'':b.dataset.v;fresh()},cats:b=>panelCats(b.dataset.v),gocat(b){F.cat=b.dataset.c;F.sub=b.dataset.v;$('panel').close();fresh()},
+ layout(b){S.view=b.dataset.v;store.set('view',S);fresh();$('sortRow').querySelector(`[data-v=${S.view}]`).focus({preventScroll:true})},
  reset(b){F={...F0};if(!b.closest('dialog'))$('search').value='';refreshPanel()},
  set(b){const {k,v}=b.dataset;F[k]=v;if(k==='cat')F.sub='';refreshPanel();$('panel').querySelector(`[data-k="${k}"][aria-pressed=true]`)?.focus({preventScroll:true})},
- pick(b){const {k,v}=b.dataset;if(k==='sort'){if(S.sort===v)S.dir=S.dir?0:1;else{S.sort=v;S.dir=SORTS[v][2]}}else S.group=v;store.set('view',S);render();if(k==='sort'){panelList('sort');$('panel').querySelector('[aria-pressed=true]').focus({preventScroll:true})}else $('panel').close()},
+ pick(b){const {k,v}=b.dataset;if(k==='sort'){if(S.sort===v)S.dir=S.dir?0:1;else{S.sort=v;S.dir=SORTS[v][2]}}else S.group=v;store.set('view',S);fresh();if(k==='sort'){panelList('sort');$('panel').querySelector('[aria-pressed=true]').focus({preventScroll:true})}else $('panel').close()},
  close(b){const d=b.closest('dialog');d.id==='editor'?closeEditor():d.close()},
  zoom:b=>openViewer(b.dataset.id,+b.dataset.i),addphoto(b){quickId=b.dataset.id;$('quickPhoto').click()},info:b=>details(b.dataset.id),
  vnav:b=>nav(+b.dataset.v),vzoom:b=>zoomTo(V.z*(b.dataset.v>0?1.6:1/1.6)),
- step(b){const p=find(detailId);draftQty=Math.max(0,Math.round(((draftQty??(hasQty(p)?Number(p.quantity):0))+ +b.dataset.v)*1000)/1000);details(detailId,true);$('details').querySelector(`[data-act=step][data-v="${b.dataset.v}"]`).focus({preventScroll:true})},saveqty:saveQty,
- edit:b=>editor(find(b.dataset.id)),del:b=>del(b.dataset.id),
+ step(b){const p=D;draftQty=Math.max(0,Math.round(((draftQty??(hasQty(p)?Number(p.quantity):0))+ +b.dataset.v)*1000)/1000);details(detailId,true).then(()=>$('details').querySelector(`[data-act=step][data-v="${b.dataset.v}"]`).focus({preventScroll:true}))},saveqty:saveQty,
+ edit:async b=>editor(await getFull(b.dataset.id)),del:b=>del(b.dataset.id),
  pickphoto:()=>$('f_photos').click(),rmphoto(b){E.photos.splice(+b.dataset.i,1);thumbs()},cover(b){E.photos.unshift(...E.photos.splice(+b.dataset.i,1));thumbs()},sub(b){$('f_subcategory').value=b.dataset.v;sugg()},
  export:()=>exportFile(),import:()=>$('importFile').click(),doimport:b=>doImport(b.dataset.v)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){A[b.dataset.act]?.(b);return}if(e.target===$('details')||e.target===$('panel')){const r=e.target.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right||e.clientY>r.bottom)e.target.close()}});
-$('search').oninput=render;$('search').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+$('search').oninput=fresh;$('search').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 
 /* ---------- start ---------- */
-(async()=>{chrome();try{db=await openDB();db.onversionchange=()=>db.close();const existing=await all(),hidden=gone();
+(async()=>{chrome();try{[db,cdb]=await Promise.all([openDB(),openCache()]);db.onversionchange=()=>db.close();
  // Starter records are added only when their ID is missing and the owner has not deleted them
- for(const p of seed()){const c=existing.find(x=>x.id===p.id);if(!c){if(!hidden.includes(p.id))await put(p)}else if(p.id==='HL-005'&&c.quantity==null&&!c.expiry)await put({...c,...p,photos:c.photos||p.photos,created:c.created||p.created})}
- await refresh()}catch(e){$('list').innerHTML=`<div class="void"><b>${t('dbFail')}</b>${esc(e?.message||e)}</div>`}
+ const ids=new Set(await ask1(db.transaction(STORE).objectStore(STORE).getAllKeys())),hidden=gone();
+ for(const p of seed()){if(!ids.has(p.id)){if(!hidden.includes(p.id))await write(s=>s.put(p))}else if(p.id==='HL-005'){const c=await getFull(p.id);if(c.quantity==null&&!c.expiry){await write(s=>s.put({...c,...p,photos:c.photos||p.photos,created:c.created||p.created}));dirty([p.id])}}}
+ await load(); await refresh()}catch(e){$('list').innerHTML=`<div class="void"><b>${t('dbFail')}</b>${esc(e?.message||e)}</div>`}
  if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})})();
