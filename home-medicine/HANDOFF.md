@@ -75,5 +75,7 @@ Open the published URL, test a new record, upload original product photos, reloa
 - Added compact mobile bottom navigation and desktop top navigation.
 - Dashboard shows product count, total quantity, expiry warnings and quick actions.
 - Search is visible in the catalogue; advanced filters and sorting are grouped in a collapsible section.
-- Existing product data and IndexedDB logic are preserved. Service-worker cache bumped to v4.
+- Existing product data and IndexedDB logic are preserved. Service-worker cache bumped to v5.
 - Still required: verify deployed page and test core flows in iPhone Safari (add/edit, photos, search/filter, export/import, reload persistence).
+
+- Final polish: desktop has only the top navigation; mobile keeps the bottom navigation. Catalogue does not auto-focus search on entry, preventing an unwanted mobile keyboard pop-up. Cache v5.
