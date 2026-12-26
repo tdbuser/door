@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## v34 — 2026-12-27 — Claude
+- New page `uzi.html` (ru/uz): ultrasound preparation, women/men, pregnancy, tests per disease and frequency, sources listed. Button on the complaints sheet. SW keeps it cached separately from index.html. Not checked by a doctor.
+
 ## v33 — 2026-12-27 — Claude
 - `ANALOGS` rebuilt from the Uzbek market: liki.uz analog pages (rehydration, macrogol, Lamisil from other Uzbek pharmacy sites). Combined products, injections and eye forms left out; lists trimmed by hand, not checked box by box.
 
