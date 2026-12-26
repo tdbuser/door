@@ -127,3 +127,18 @@ Open the published URL, test a new record, upload original product photos, reloa
 - Product form has a subcategory field with category-based suggestions. Existing records infer a display subcategory without destructive migration.
 - Inventory summary displays product type count, quantities grouped by unit, and product counts by category; no unit conversions are performed.
 - Syntax check passed; iPhone Safari and Pages deployment remain unverified.
+
+
+## 2026-12-26 — Compact photo-first catalogue redesign
+- Reworked mobile catalogue density toward a familiar OLX-style product grid: two cards per row, landscape 4:3 photo area, compact title, brand/volume, quantity and expiry status.
+- Reduced header, search, sort, grouping, filter and summary control heights; arranged mobile controls into two compact rows to preserve screen space.
+- Product details remain behind the info action; no long manufacturer/barcode/storage panels in the catalogue grid.
+- Added a clear 'Add photo' placeholder where a product has no uploaded image. Existing product photos remain unchanged; no illustrative/fake package photos were inserted.
+- Desktop grid remains responsive (3 columns tablet, 4 columns wide screens). Service-worker cache bumped to v10.
+- JavaScript syntax parsed successfully. Actual iPhone Safari rendering and GitHub Pages deployment have not been verified.
+
+## 16. Compact catalogue redesign — 2026-12-26
+- Catalogue layout now targets OLX-like compact photo cards: 2 columns on mobile, 3 on tablet, 4 on wide desktop; 4:3 photo frame; concise title, brand/volume, quantity and expiry status.
+- Details remain in the separate detail dialog. No fake product photography was added; empty photo slots prompt the owner to add the real package photo.
+- Controls and stock summary are compacted; cache bumped to v10.
+- JS syntax parsed; deployment and iPhone Safari visual test pending.
