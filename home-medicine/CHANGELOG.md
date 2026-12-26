@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## v32 — 2026-12-27 — Claude
+- Analogs (`ANALOGS`, same substance) on complaint pages (over-the-counter) and on single-substance medicine cards. Brand list from general knowledge; availability in Uzbekistan not checked.
+
 ## v31 — 2026-12-27 — Claude
 - «Для ориентира» per complaint (`ILL_MORE`): home care, over-the-counter substances, prescription-only in red. No doses. Not checked item by item against a source or Uzbek prescription rules.
 
