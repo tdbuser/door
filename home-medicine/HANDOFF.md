@@ -156,3 +156,9 @@ Open the published URL, test a new record, upload original product photos, reloa
 - Product tiles show large uncropped real package photos, category glyph, visual expiry state, prominent quantity and EXP date. Missing photo placeholder invites adding the actual photo; no generated/stock medicine imagery.
 - Inventory summary is visual-first. Search, filters, grouping, sorting, IndexedDB and JSON backup flows preserved.
 - Inline JavaScript syntax parsed; deployment and iPhone Safari visual test pending.
+
+
+## 2026-12-26 — Full redesign assignment for Claude
+- Mandatory standalone task brief: `CLAUDE_REDESIGN_BRIEF.md`.
+- Claude must read it fully before implementation. It covers the visual-first futuristic redesign, compact OLX-style photo catalogue, separate photo viewer/details, categories/subcategories, grouping, filtering, sorting, stock accounting, data preservation, medical safety, seed records, technical constraints, test plan and acceptance checklist.
+- This brief does not authorize deleting existing data or creating a new repository. Work remains in `tdbuser/door`, branch `main`.
