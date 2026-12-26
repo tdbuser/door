@@ -95,7 +95,7 @@ button.chip::after{content:"";position:absolute;inset:-5px 0}
 .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .shot:focus-visible,.card .more:focus-visible{outline-offset:-3px}
 .shot.nophoto{background:color-mix(in srgb,var(--tint) 17%,var(--s1));color:var(--tint)}
-.med{display:inline-block;flex:none;width:20px;height:20px;background:url(./med.webp?v=27) 0 0/800% 600% no-repeat}
+.med{display:inline-block;flex:none;width:20px;height:20px;background:url(./med.webp?v=28) 0 0/800% 600% no-repeat}
 .nophoto .med{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:auto;height:66%;aspect-ratio:1}
 .exp{position:absolute;left:6px;bottom:6px;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px 0 5px;border-radius:8px;background:#0c1412e8;font:600 12px/1 var(--num);pointer-events:none;white-space:nowrap}
 .exp .i{width:15px;height:15px;stroke-width:2.4}
@@ -344,3 +344,11 @@ select.in{padding-right:32px;background:var(--s2) url("data:image/svg+xml,%3Csvg
 .v-cap summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;font-size:15px}.v-cap summary::-webkit-details-marker{display:none}
 .v-cap:not([open]) summary .i{transform:rotate(180deg)}
 .v-cap p{margin:0;padding:0 0 12px;max-height:27dvh;overflow:auto;font-size:15px;line-height:1.45;white-space:pre-line}
+
+/* treatment step by step */
+.stb{width:100%;display:flex;align-items:center;gap:12px;text-align:left;min-height:52px;padding:8px 14px;margin:10px 0;border-radius:14px;background:var(--s1);font-weight:600;font-size:15px}.stb span{flex:1;min-width:0}.stb>i{font-style:normal;font-size:24px}.stb .i{color:var(--mut);flex:none}
+.stn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#10201b;font:700 15px var(--num)}
+.stl{list-style:none;margin:8px 0;padding:0}.stl li{display:flex;gap:12px;padding:12px 8px;position:relative;border-radius:14px}.stl li.on{background:var(--s1)}
+.stl li:not(:last-child)::before{content:'';position:absolute;left:22px;top:46px;bottom:-10px;width:2px;background:var(--line)}
+.stl small{color:var(--acc);font-weight:600}.stl div>b{display:block;font-size:17px}.stl p{margin:2px 0 0;font-size:16px;line-height:1.42}
+.ste{margin:0 0 12px;padding-left:22px;line-height:1.5;font-size:16px}.ilk em{font-style:normal;color:var(--acc)}

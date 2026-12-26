@@ -266,3 +266,6 @@ Open the published URL, test a new record, upload original product photos, reloa
 ## 2026-12-27 — v27 (Claude)
 - `leafPhotos` = {ru,uz} photo signatures: «Инструкция» opens the owner's photo of the leaflet from the box; a web link is used only without it.
 - Rule: if no exact leaflet is found online, ask the owner for a photo of the one in the box.
+
+## 2026-12-27 — v28 (Claude): treatment step by step
+- `STEPS` and `STEP_OF` in `ills.js`: general order (8 steps, like notes), six examples, kinds of treatment. Opened from the top of «Что болит», from each complaint, and from a product («Шаг 4: Облегчить»). Expired or banned products get no step. No doses.

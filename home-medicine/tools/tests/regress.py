@@ -34,7 +34,7 @@ try:
     q=open(W+'/app.js').read().replace("lots:'join'","lots:'split'");open(W+'/app.js','w').write(q) # lots split
     p.reload();w(3500)
     ck('SW switches to new UI by itself',p.locator('.card').count()==7,p.locator('.card').count())
-    ck('caches',sorted(p.evaluate('caches.keys()'))==['home-medicine-v27','other-app-v1'],p.evaluate('caches.keys()'))
+    ck('caches',sorted(p.evaluate('caches.keys()'))==['home-medicine-v28','other-app-v1'],p.evaluate('caches.keys()'))
     if errs: print('during switch',errs);errs.clear()
     ck('data identical after upgrade',get()==old)
     p.reload();p.wait_for_selector('.card');ck('identical after reload',get()==old)
