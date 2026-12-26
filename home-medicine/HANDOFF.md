@@ -59,3 +59,12 @@ Open the published URL, test a new record, upload original product photos, reloa
 - Manufacture date and exact EXP month/day are unknown. The UI shows only the confirmed year; the stored 31 December is a technical placeholder and must not be treated as the printed expiry date.
 - Existing local HL-005 record is only auto-migrated if its quantity and expiry are still blank; other user changes are preserved.
 - Photos are not embedded in the catalogue yet.
+
+
+## 10. HEALTH LINE / NAVBAHOR SANOAT 5 ml batch — 2026-12-26
+- Record ID: `HL-NAV-5ML-2031-11-003`.
+- Quantity 3 pcs; manufacture 2026-11; expiry 2031-11 (month/year user-confirmed; exact day unknown).
+- Barcode 4780016404400; 22G × 1¼″ (0.7 × 32 mm); sterile EO; storage +5…+40 °C.
+- Kept separate from earlier 8 pcs expiring in 2030 and 1 pc expiring in 2031 with unspecified month.
+- UI displays month/year only; 30 November is an internal date placeholder, not a printed exact expiry day.
+- Photos are not embedded in the catalogue yet.
