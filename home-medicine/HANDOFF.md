@@ -68,3 +68,12 @@ Open the published URL, test a new record, upload original product photos, reloa
 - Kept separate from earlier 8 pcs expiring in 2030 and 1 pc expiring in 2031 with unspecified month.
 - UI displays month/year only; 30 November is an internal date placeholder, not a printed exact expiry day.
 - Photos are not embedded in the catalogue yet.
+
+
+## 11. Navigation and usability redesign — 2026-12-26
+- Reorganized the UI into dashboard, catalogue and backup sections.
+- Added compact mobile bottom navigation and desktop top navigation.
+- Dashboard shows product count, total quantity, expiry warnings and quick actions.
+- Search is visible in the catalogue; advanced filters and sorting are grouped in a collapsible section.
+- Existing product data and IndexedDB logic are preserved. Service-worker cache bumped to v4.
+- Still required: verify deployed page and test core flows in iPhone Safari (add/edit, photos, search/filter, export/import, reload persistence).
