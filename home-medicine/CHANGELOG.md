@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## v35 — 2026-12-27 — Claude
+- New page `health.html` (ru only): sport, splits, supplements, hair, skin, odour, nose spray, where to buy. Partly sourced, rest general knowledge; not checked by a doctor.
+
 ## v34 — 2026-12-27 — Claude
 - New page `uzi.html` (ru/uz): ultrasound preparation, women/men, pregnancy, tests per disease and frequency, sources listed. Button on the complaints sheet. SW keeps it cached separately from index.html. Not checked by a doctor.
 

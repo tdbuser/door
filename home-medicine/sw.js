@@ -1,5 +1,5 @@
-const PREFIX='home-medicine-',CACHE=PREFIX+'v34';
-const FILES=['./','./index.html','./uzi.html','./styles.css?v=34','./icons.js?v=34','./i18n.js?v=34','./guide.js?v=34','./ills.js?v=34','./app.js?v=34','./shoot.js?v=34','./med.webp?v=34','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+const PREFIX='home-medicine-',CACHE=PREFIX+'v35';
+const FILES=['./','./index.html','./uzi.html','./health.html','./styles.css?v=35','./icons.js?v=35','./i18n.js?v=35','./guide.js?v=35','./ills.js?v=35','./app.js?v=35','./shoot.js?v=35','./med.webp?v=35','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   // Only this app's caches: other projects share the same tdbuser.github.io origin
@@ -10,7 +10,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 })()));
 // Network first, cache when offline or slow. IndexedDB data is never touched here.
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin||r.url.includes('/feed/'))return;
-  e.respondWith((async()=>{const c=await caches.open(CACHE),page=new URL(r.url).pathname.endsWith('/uzi.html')?'./uzi.html':'./index.html',hit=await c.match(r)||(r.mode==='navigate'?await c.match(page):undefined);
+  e.respondWith((async()=>{const c=await caches.open(CACHE),page=['uzi.html','health.html'].map(n=>new URL(r.url).pathname.endsWith('/'+n)?'./'+n:'').find(Boolean)||'./index.html',hit=await c.match(r)||(r.mode==='navigate'?await c.match(page):undefined);
     const net=fetch(r.mode==='navigate'?r.url:r,{cache:'no-cache'}).then(x=>{if(x.ok)e.waitUntil(c.put(r.mode==='navigate'?page:r,x.clone()));return x});
     if(!hit)return net;net.catch(()=>{});
     return Promise.race([net.then(x=>x.ok?x:hit).catch(()=>hit),new Promise(ok=>setTimeout(()=>ok(hit),3500))]);
