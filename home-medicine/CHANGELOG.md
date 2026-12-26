@@ -22,3 +22,12 @@
 - Added a separate 3-piece batch with manufacture 11.2026 and expiry 11.2031.
 - Added package barcode 4780016404400 and confirmed needle/sterilization details.
 - Added month/year-only expiry display and bumped service-worker cache to v3.
+
+
+## 2026-12-26 — Navigation and usability redesign
+- Reorganized the first screen into a clear dashboard with four summary counters, quick actions and an attention list.
+- Added three destinations: overview, product catalogue, and backup.
+- Catalogue search is immediately visible; category, expiry and sort controls are grouped in a collapsible Filters and sorting panel.
+- Added compact persistent navigation on mobile and horizontal navigation on desktop.
+- Preserved IndexedDB, product forms, photos, CRUD, search/filter/sort and JSON backup/restore. Service-worker cache bumped to v4.
+- Deployment propagation and real-device testing are still pending.
