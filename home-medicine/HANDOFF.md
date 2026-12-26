@@ -88,3 +88,12 @@ Open the published URL, test a new record, upload original product photos, reloa
 - Search stays visible; sorting is compact; category/expiry filters are behind a filter icon.
 - Existing IndexedDB records, photos, CRUD, search/filter/sort and JSON backup/restore are preserved. Cache v6.
 - Must test on iPhone Safari: image zoom, multiple photos, details/edit/delete, add, search, sort/filter, backup/restore and reload persistence.
+
+
+## 13. Cycloferon record — 2026-12-26
+- Seeded ID `CYCLOFERON-2ML-371123`, quantity 3 ampoules × 2 ml, 125 mg/ml.
+- Batch 371123; barcode 4603191002202; EXP 10.2028 (month/year only); storage 0–25 °C protected from light; manufacturer ООО «НТФФ Полисан», Russia; prescription-only, IM/IV route printed on pack.
+- Production date and storage duration are blank because not confirmed on the package. Internal expiry date 31 Oct 2028 is a technical month precision placeholder only.
+- Photos are not embedded yet. User can attach from device through edit record.
+- Cache v7. Startup inserts this record only when its ID is absent; it does not overwrite an existing user-edited record.
+- Still verify the published page and new entry in iPhone Safari.
