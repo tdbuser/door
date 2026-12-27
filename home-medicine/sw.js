@@ -1,5 +1,5 @@
-const PREFIX='home-medicine-',CACHE=PREFIX+'v38';
-const FILES=['./','./index.html','./uzi.html','./health.html','./risk.html','./checks.html','./checks.js?v=38','./styles.css?v=38','./icons.js?v=38','./i18n.js?v=38','./guide.js?v=38','./ills.js?v=38','./app.js?v=38','./shoot.js?v=38','./med.webp?v=38','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+const PREFIX='home-medicine-',CACHE=PREFIX+'v39';
+const FILES=['./','./index.html','./uzi.html','./health.html','./risk.html','./checks.html','./checks.js?v=39','./styles.css?v=39','./icons.js?v=39','./i18n.js?v=39','./guide.js?v=39','./ills.js?v=39','./app.js?v=39','./shoot.js?v=39','./med.webp?v=39','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   // Only this app's caches: other projects share the same tdbuser.github.io origin

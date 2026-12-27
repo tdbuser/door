@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## v39 — 2026-12-27 — Claude
+- Feed record `adds:[{k,n}]`: another pack of the same series adds `n` to the stock once.
+
 ## v38 — 2026-12-27 — Claude
 - Complaint sheet: one ordered plan on top (home, own kit, buy without prescription, doctor, prescription only).
 

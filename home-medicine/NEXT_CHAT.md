@@ -20,7 +20,7 @@ Home first-aid-kit catalogue, static PWA, live at https://tdbuser.github.io/door
 4. Record JSON in `/home/claude/priv` (copy the shape from a decrypted one). Fields: id, name, brand, category, subcategory, manufacturer, barcode, volume, quantity, unit (`tabletka`, `kapsula`, `ampula`, `flakon`, `шт.`), remaining, production, expiry, expiryPrecision (`day`/`month`), expiryEstimated, shelfLife, storage, batch, purpose (active substance in Russian), notes, photos[], thumb, thumbFor (`str(len(p0))+p0[-32:]`), packSize, leaflet (https), `leafPhotos` {ru,uz}, `tr`, `simple`. Signature of a photo = `str(len(x))+x[-24:]`.
    - `tr` {signature:{ru,uz}}: translation of everything printed that is not Russian or Uzbek.
    - `simple`: ru and uz {what,helps,who,no,dose,course,with,doctor,care,ask}, `ban` (red box: expired, dangerous), `pairs[]` {n,why,m,no}, `ills[]`, `routes[]`, `src`. Words for a third-grader, from the leaflet; the doctor decides; no doses for children; no personal advice.
-   - Another series (LOT) = separate record; the site joins them by itself.
+   - Another series (LOT) = separate record. Same series again = same record: raise `quantity` and append `adds:[{k:"2",n:<added>}]` (keep old entries). the site joins them by itself.
 5. `python3 tools/feed.py rec.json`, one screenshot, key check, commit, push, `gh run list -L 1`. Records do not need a version change.
 6. Reply: what was added, how many, date, warning if expired, what is missing.
 App files changed: raise `?v=` in index.html, sw.js, styles.css and `CACHE` in sw.js; run `tools/tests/regress.py`; note in CHANGELOG.md.
