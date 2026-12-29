@@ -330,3 +330,7 @@
 - Added mobile bottom navigation, desktop section navigation, quick actions and an expiry attention list.
 - Search remains visible in the catalogue; advanced filters and sorting are grouped in a collapsible control.
 - Existing IndexedDB data and product-management features are preserved. Device testing remains pending.
+
+
+### Mening videolarim — 2026-12-29 (Claude)
+- Личная видеотека ссылок YouTube без рекомендаций: `my-videos/`, https://tdbuser.github.io/door/my-videos/ . Подробности в `my-videos/HANDOFF.md`.

@@ -1,0 +1,175 @@
+<!doctype html>
+<!-- Создал: Claude -->
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Mening videolarim</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px -apple-system,Segoe UI,Roboto,sans-serif;background:#0f0f0f;color:#f1f1f1}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;background:#181818;border-bottom:1px solid #2c2c2c}
+header b{align-self:center;margin-right:8px}
+input,select,button{font:inherit;color:inherit;background:#242424;border:1px solid #3a3a3a;border-radius:8px;padding:8px 12px}
+button{cursor:pointer}
+button:hover{background:#333}
+#url{flex:1;min-width:200px}
+#add{background:#c00;border-color:#c00}
+main{display:flex;align-items:flex-start}
+nav{width:230px;flex:none;padding:12px;display:flex;flex-direction:column;gap:4px}
+nav button{text-align:left;background:none;border-color:transparent}
+nav button.on{background:#2d2d2d}
+nav button.sub{padding-left:30px;color:#bbb}
+nav hr{width:100%;border:0;border-top:1px solid #2c2c2c}
+#grid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;padding:14px}
+.card.big{grid-column:1/-1;order:-1}
+.screen{position:relative;aspect-ratio:16/9;background:#000 center/cover no-repeat;border-radius:12px;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.card.big .screen{max-height:80vh;width:100%}
+.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.screen span{background:#000b;border-radius:30px;padding:8px 18px}
+.title{margin:8px 2px 6px;line-height:1.3;word-break:break-word}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tools>*{font-size:13px;padding:5px 9px;max-width:100%}
+#empty{grid-column:1/-1;color:#999;text-align:center;padding:50px 10px}
+#msg{width:100%;color:#ffcf66;font-size:14px}
+#msg:empty{display:none}
+@media(max-width:720px){main{display:block}nav{width:auto;flex-direction:row;overflow-x:auto}nav button{white-space:nowrap}nav button.sub{padding-left:12px}nav hr{display:none}}
+</style>
+</head>
+<body>
+<header>
+<b>▶ Mening videolarim</b>
+<input id="url" placeholder="Ssilkani shu yerga qo'ying" autocomplete="off">
+<select id="target" title="Qaysi bo'limga"></select>
+<button id="add">Qo'shish</button>
+<div id="msg"></div>
+</header>
+<main><nav id="nav"></nav><section id="grid"><div id="empty">Bu bo'lim hozircha bo'sh. Yuqoriga ssilka qo'ying.</div></section></main>
+<input type="file" id="file" accept=".json" hidden>
+<script>
+const KEY='claude-my-videos', $=i=>document.getElementById(i);
+let db={secs:[{id:'later',name:"Keyin ko'raman",parent:''}],vids:[]};
+try{db=JSON.parse(localStorage.getItem(KEY))||db}catch(e){}
+let cur='all', player=null, playing=null, timer=null;
+const cards=new Map(), uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function say(t){$('msg').textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',5000)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){say("Saqlab bo'lmadi: brauzer xotirasi yopiq")}}
+function ytId(u){try{const x=new URL(u);const h=x.hostname.replace(/^(www|m|music)\./,'');let id='';
+if(h==='youtu.be')id=x.pathname.slice(1);
+else if(h==='youtube.com')id=x.searchParams.get('v')||(x.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)||[])[1]||'';
+return /^[\w-]{11}$/.test(id)?id:''}catch(e){return ''}}
+function el(tag,props,...kids){const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n}
+function ordered(){const out=[];db.secs.filter(s=>!s.parent).forEach(s=>{out.push(s);out.push(...db.secs.filter(c=>c.parent===s.id))});return out}
+function options(sel,val){sel.replaceChildren(...ordered().map(s=>el('option',{value:s.id,textContent:(s.parent?'— ':'')+s.name})));sel.value=val;if(!sel.value)sel.value='later'}
+const inSec=(v,id)=>id==='all'||v.sec===id||db.secs.some(s=>s.id===v.sec&&s.parent===id);
+
+function add(raw){
+  const url=(raw.match(/https?:\/\/\S+/)||[])[0]; if(!url){say("Bu ssilka emas");return}
+  const yt=ytId(url);
+  if(db.vids.some(v=>yt?v.yt===yt:v.url===url)){say("Bu ssilka allaqachon bor");$('url').value='';return}
+  const v={id:uid(),url,yt,title:yt?'YouTube video':url,sec:$('target').value,t:0};
+  db.vids.unshift(v);save();$('url').value='';draw();
+  say("Qo'shildi: "+db.secs.find(s=>s.id===v.sec).name);
+  if(yt)fetch('https://noembed.com/embed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+yt))
+    .then(r=>r.json()).then(d=>{if(d.title){v.title=d.title;save();const c=cards.get(v.id);if(c)c.querySelector('.title').textContent=d.title}}).catch(()=>{});
+}
+
+function card(v){
+  const screen=el('div',{className:'screen'});
+  const c=el('div',{className:'card'},screen,el('div',{className:'title',textContent:v.title}));
+  poster(v,screen);
+  const move=el('select',{className:'move',title:"Bo'limni o'zgartirish"});
+  move.onchange=()=>{v.sec=move.value;save();draw()};
+  const tools=el('div',{className:'tools'});
+  if(v.yt)tools.append(el('button',{textContent:'⤢ Katta',onclick(){const b=c.classList.toggle('big');this.textContent=b?'⤡ Kichik':'⤢ Katta';if(b){if(playing!==v.id)play(v);c.scrollIntoView({behavior:'smooth',block:'center'})}}}));
+  tools.append(move,
+    el('button',{textContent:'Nomi',onclick(){const n=prompt('Yangi nom',v.title);if(n){v.title=n;save();c.querySelector('.title').textContent=n}}}),
+    el('button',{textContent:"O'chirish",onclick(){if(!confirm("O'chirilsinmi?\n"+v.title))return;if(playing===v.id)stop();db.vids=db.vids.filter(x=>x!==v);save();draw()}}));
+  c.append(tools);return c;
+}
+function poster(v,screen){
+  screen.style.backgroundImage=v.yt?`url(https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg)`:'';
+  screen.replaceChildren(el('span',{textContent:!v.yt?'↗ Saytni ochish':v.t>5?'▶ Davom etish ('+Math.floor(v.t/60)+':'+String(Math.floor(v.t%60)).padStart(2,'0')+')':"▶ Ko'rish"}));
+  screen.onclick=()=>v.yt?play(v):window.open(v.url,'_blank','noopener');
+}
+function stop(){
+  if(!playing)return;
+  clearInterval(timer);remember();
+  const v=db.vids.find(x=>x.id===playing), c=cards.get(playing);
+  try{player.destroy()}catch(e){}
+  player=null;playing=null;
+  if(v&&c)poster(v,c.querySelector('.screen'));
+}
+function remember(){
+  const v=db.vids.find(x=>x.id===playing);
+  if(v&&player&&player.getCurrentTime){v.t=player.getCurrentTime()||v.t;save()}
+}
+function play(v){
+  if(playing===v.id)return;
+  if(!window.YT||!YT.Player){say("Player hali yuklanmadi, birozdan keyin bosing");return}
+  stop();playing=v.id;
+  const screen=cards.get(v.id).querySelector('.screen'), box=el('div');
+  screen.onclick=null;screen.replaceChildren(box);
+  player=new YT.Player(box,{videoId:v.yt,width:'100%',height:'100%',
+    playerVars:{autoplay:1,rel:0,playsinline:1,start:Math.floor(v.t||0)},
+    events:{onStateChange(e){
+      if(e.data===0){v.t=0;const id=playing;setTimeout(()=>{if(playing===id){player.getCurrentTime=null;stop()}},0)}
+      else if(e.data===2)remember();
+    }}});
+  timer=setInterval(remember,3000);
+}
+
+function navBtn(id,name,cls){return el('button',{className:(cls||'')+(cur===id?' on':''),textContent:name+' ('+db.vids.filter(v=>inSec(v,id)).length+')',onclick(){cur=id;if(id!=='all')$('target').value=id;draw()}})}
+function newSec(parent){const n=(prompt(parent?"Ichki bo'lim nomi":"Yangi bo'lim nomi")||'').trim();if(!n)return;const s={id:uid(),name:n,parent};db.secs.push(s);cur=s.id;save();draw();$('target').value=s.id}
+function draw(){
+  const s=db.secs.find(x=>x.id===cur), nav=$('nav'), keep=$('target').value||'later';
+  nav.replaceChildren(navBtn('all','Hammasi'),...ordered().map(x=>navBtn(x.id,x.name,x.parent?'sub':'')),el('hr'),el('button',{textContent:"+ Bo'lim",onclick:()=>newSec('')}));
+  if(s&&!s.parent)nav.append(el('button',{textContent:"+ Ichki bo'lim",onclick:()=>newSec(s.id)}));
+  if(s&&s.id!=='later')nav.append(
+    el('button',{textContent:"Bo'lim nomini o'zgartirish",onclick(){const n=prompt('Yangi nom',s.name);if(n){s.name=n;save();draw()}}}),
+    el('button',{textContent:"Bo'limni o'chirish",onclick(){if(!confirm("Bo'lim o'chirilsinmi? Videolar «Keyin ko'raman»ga o'tadi."))return;const ids=[s.id,...db.secs.filter(c=>c.parent===s.id).map(c=>c.id)];db.vids.forEach(v=>{if(ids.includes(v.sec))v.sec='later'});db.secs=db.secs.filter(x=>!ids.includes(x.id));cur='all';save();draw()}}));
+  nav.append(el('hr'),
+    el('button',{textContent:"📲 Boshqa qurilmaga o'tkazish",onclick:share}),
+    el('button',{textContent:'Nusxani saqlash',onclick(){const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})),download:'Claude videolarim.json'});a.click()}}),
+    el('button',{textContent:'Nusxadan tiklash',onclick:()=>$('file').click()}));
+  options($('target'),keep);
+  // mavjud kartalar joyidan ko'chirilmaydi: video to'xtab qolmaydi
+  const ids=new Set(db.vids.map(v=>v.id));
+  cards.forEach((c,id)=>{if(!ids.has(id)){c.remove();cards.delete(id)}});
+  let prev=$('empty'), shown=0;
+  db.vids.forEach(v=>{let c=cards.get(v.id);if(!c){c=card(v);cards.set(v.id,c);prev.after(c)}prev=c;
+    options(c.querySelector('.move'),v.sec);c.hidden=!inSec(v,cur);if(!c.hidden)shown++});
+  $('empty').hidden=shown>0;
+}
+function merge(d){
+  if(!d||!Array.isArray(d.vids)||!Array.isArray(d.secs))throw 0;
+  d.secs.forEach(s=>{if(s&&typeof s.id==='string'&&!db.secs.some(x=>x.id===s.id))db.secs.push({id:s.id,name:String(s.name),parent:String(s.parent||'')})});
+  let n=0;
+  d.vids.forEach(v=>{if(!v||!/^https?:\/\//.test(v.url))return;const yt=ytId(v.url);
+    if(db.vids.some(x=>x.id===v.id||(yt?x.yt===yt:x.url===v.url)))return;
+    db.vids.push({id:String(v.id||uid()),url:v.url,yt,title:String(v.title||v.url),sec:db.secs.some(s=>s.id===v.sec)?v.sec:'later',t:+v.t||0});n++});
+  save();draw();say(n+" ta video qo'shildi");
+}
+function share(){
+  const code=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(db))));
+  const link=location.href.split('#')[0]+'#d='+code;
+  navigator.clipboard.writeText(link).then(()=>say("Ssilka nusxalandi. Uni ikkinchi qurilmada brauzerga qo'ying.")).catch(()=>prompt('Nusxalang',link));
+}
+function fromHash(){
+  if(!location.hash.startsWith('#d='))return;
+  try{const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(3)),c=>c.charCodeAt(0))));
+    if(confirm(d.vids.length+" ta video shu qurilmaga qo'shilsinmi?"))merge(d)}catch(e){say("Ssilka buzilgan")}
+  history.replaceState(null,'',location.pathname);
+}
+$('add').onclick=()=>add($('url').value);
+$('url').onkeydown=e=>{if(e.key==='Enter')add($('url').value)};
+$('url').onpaste=()=>setTimeout(()=>add($('url').value),0);
+$('file').onchange=async e=>{try{merge(JSON.parse(await e.target.files[0].text()))}catch(x){say("Fayl to'g'ri kelmadi")}e.target.value=''};
+addEventListener('pagehide',remember);
+addEventListener('hashchange',fromHash);
+draw();fromHash();
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
