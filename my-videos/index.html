@@ -6,6 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Mening videolarim</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:16px -apple-system,Segoe UI,Roboto,sans-serif;background:#0f0f0f;color:#f1f1f1}
@@ -23,7 +25,19 @@ nav button.on{background:#2d2d2d}
 nav button.sub{padding-left:30px;color:#bbb}
 nav hr{width:100%;border:0;border-top:1px solid #2c2c2c}
 #grid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;padding:14px}
-.card.big{grid-column:1/-1;order:-1}
+.card.big{grid-column:1/-1}
+.screen:focus,button:focus{outline:3px solid #3ea6ff}
+#grid.list{grid-template-columns:1fr}
+#grid.list .card:not(.big){display:grid;grid-template-columns:200px 1fr;grid-template-rows:auto 1fr;column-gap:12px}
+#grid.list .card:not(.big) .screen{grid-row:1/3;align-self:start}
+#grid.list .card:not(.big) .tools{align-self:start;align-items:flex-start}
+#grid.side{grid-template-columns:minmax(0,1fr) 360px;align-items:start;row-gap:10px}
+#grid.side .card{grid-column:2;display:grid;grid-template-columns:140px minmax(0,1fr);column-gap:10px}
+#grid.side .card:not(.big) .screen{grid-row:1/3;align-self:start}
+#grid.side .card:not(.big) .screen span{font-size:11px;padding:3px 7px}
+#grid.side .card:not(.big) .tools .move,#grid.side .card:not(.big) .tools button:not(.size){display:none}
+#grid.side .card.big{grid-column:1;display:block}
+#grid .card[hidden]{display:none}
 .screen{position:relative;aspect-ratio:16/9;background:#000 center/cover no-repeat;border-radius:12px;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .card.big .screen{max-height:80vh;width:100%}
 .screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -34,7 +48,8 @@ nav hr{width:100%;border:0;border-top:1px solid #2c2c2c}
 #empty{grid-column:1/-1;color:#999;text-align:center;padding:50px 10px}
 #msg{width:100%;color:#ffcf66;font-size:14px}
 #msg:empty{display:none}
-@media(max-width:720px){main{display:block}nav{width:auto;flex-direction:row;overflow-x:auto}nav button{white-space:nowrap}nav button.sub{padding-left:12px}nav hr{display:none}}
+@media(max-width:900px){#grid.side{grid-template-columns:1fr;grid-template-rows:none!important}#grid.side .card,#grid.side .card.big{grid-column:1;grid-row:auto!important}}
+@media(max-width:720px){#grid.list .card:not(.big){grid-template-columns:130px 1fr}main{display:block}nav{width:auto;flex-direction:row;overflow-x:auto}nav button{white-space:nowrap}nav button.sub{padding-left:12px}nav hr{display:none}}
 </style>
 </head>
 <body>
@@ -43,6 +58,8 @@ nav hr{width:100%;border:0;border-top:1px solid #2c2c2c}
 <input id="url" placeholder="Ssilkani shu yerga qo'ying" autocomplete="off">
 <select id="target" title="Qaysi bo'limga"></select>
 <button id="add">Qo'shish</button>
+<button id="order"></button>
+<button id="view"></button>
 <div id="msg"></div>
 </header>
 <main><nav id="nav"></nav><section id="grid"><div id="empty">Bu bo'lim hozircha bo'sh. Yuqoriga ssilka qo'ying.</div></section></main>
@@ -82,7 +99,7 @@ function card(v){
   const move=el('select',{className:'move',title:"Bo'limni o'zgartirish"});
   move.onchange=()=>{v.sec=move.value;save();draw()};
   const tools=el('div',{className:'tools'});
-  if(v.yt)tools.append(el('button',{textContent:'⤢ Katta',onclick(){const b=c.classList.toggle('big');this.textContent=b?'⤡ Kichik':'⤢ Katta';if(b){if(playing!==v.id)play(v);c.scrollIntoView({behavior:'smooth',block:'center'})}}}));
+  if(v.yt)tools.append(el('button',{className:'size',textContent:'⤢ Katta',onclick(){if(c.classList.contains('big'))big(null);else{big(v.id);play(v);scrollTo({top:0,behavior:'smooth'})}}}));
   tools.append(move,
     el('button',{textContent:'Nomi',onclick(){const n=prompt('Yangi nom',v.title);if(n){v.title=n;save();c.querySelector('.title').textContent=n}}}),
     el('button',{textContent:"O'chirish",onclick(){if(!confirm("O'chirilsinmi?\n"+v.title))return;if(playing===v.id)stop();db.vids=db.vids.filter(x=>x!==v);save();draw()}}));
@@ -91,7 +108,9 @@ function card(v){
 function poster(v,screen){
   screen.style.backgroundImage=v.yt?`url(https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg)`:'';
   screen.replaceChildren(el('span',{textContent:!v.yt?'↗ Saytni ochish':v.t>5?'▶ Davom etish ('+Math.floor(v.t/60)+':'+String(Math.floor(v.t%60)).padStart(2,'0')+')':"▶ Ko'rish"}));
-  screen.onclick=()=>v.yt?play(v):window.open(v.url,'_blank','noopener');
+  screen.tabIndex=0;
+  screen.onclick=()=>{if(!v.yt)return window.open(v.url,'_blank','noopener');if($('grid').classList.contains('side'))big(v.id);play(v)};
+  screen.onkeydown=e=>{if(e.key==='Enter')screen.click()};
 }
 function stop(){
   if(!playing)return;
@@ -114,12 +133,26 @@ function play(v){
   player=new YT.Player(box,{videoId:v.yt,width:'100%',height:'100%',
     playerVars:{autoplay:1,rel:0,playsinline:1,start:Math.floor(v.t||0)},
     events:{onStateChange(e){
-      if(e.data===0){v.t=0;const id=playing;setTimeout(()=>{if(playing===id){player.getCurrentTime=null;stop()}},0)}
+      if(e.data===0){v.t=0;const id=playing;setTimeout(()=>{if(playing!==id)return;const nx=bigId===id&&nextVideo(id);player.getCurrentTime=null;stop();if(nx){big(nx.id);play(nx)}},0)}
       else if(e.data===2)remember();
     }}});
   timer=setInterval(remember,3000);
 }
 
+let bigId=null;
+const sorted=()=>db.oldFirst?db.vids.slice().reverse():db.vids;
+function nextVideo(id){const l=sorted().filter(v=>v.yt&&inSec(v,cur)),i=l.findIndex(v=>v.id===id);return i<0?null:l[i+1]}
+function big(id){bigId=id;draw()}
+function layout(){
+  if(bigId&&!db.vids.some(v=>v.id===bigId&&inSec(v,cur)))bigId=null;
+  const g=$('grid'), side=!!bigId;let n=0;
+  g.classList.toggle('side',side);g.classList.toggle('list',!side&&!!db.list);
+  sorted().forEach((v,i)=>{const c=cards.get(v.id), b=v.id===bigId;c.classList.toggle('big',b);c.style.order=b?-1:i;c.style.gridRow='';
+    const x=c.querySelector('.size');if(x)x.textContent=b?'⤡ Kichik':'⤢ Katta';if(!b&&!c.hidden)n++});
+  if(side){g.style.gridTemplateRows=n?`repeat(${n},max-content) 1fr`:'';cards.get(bigId).style.gridRow=`1 / span ${n+1}`}else g.style.gridTemplateRows='';
+  $('order').textContent=db.oldFirst?'↓ Eskisi birinchi':'↑ Yangisi birinchi';
+  $('view').textContent=db.list?'▦ Kataklar':"☰ Ro'yxat";
+}
 function navBtn(id,name,cls){return el('button',{className:(cls||'')+(cur===id?' on':''),textContent:name+' ('+db.vids.filter(v=>inSec(v,id)).length+')',onclick(){cur=id;if(id!=='all')$('target').value=id;draw()}})}
 function newSec(parent){const n=(prompt(parent?"Ichki bo'lim nomi":"Yangi bo'lim nomi")||'').trim();if(!n)return;const s={id:uid(),name:n,parent};db.secs.push(s);cur=s.id;save();draw();$('target').value=s.id}
 function draw(){
@@ -141,6 +174,7 @@ function draw(){
   db.vids.forEach(v=>{let c=cards.get(v.id);if(!c){c=card(v);cards.set(v.id,c);prev.after(c)}prev=c;
     options(c.querySelector('.move'),v.sec);c.hidden=!inSec(v,cur);if(!c.hidden)shown++});
   $('empty').hidden=shown>0;
+  layout();
 }
 function merge(d){
   if(!d||!Array.isArray(d.vids)||!Array.isArray(d.secs))throw 0;
@@ -162,6 +196,8 @@ function fromHash(){
     if(confirm(d.vids.length+" ta video shu qurilmaga qo'shilsinmi?"))merge(d)}catch(e){say("Ssilka buzilgan")}
   history.replaceState(null,'',location.pathname);
 }
+$('order').onclick=()=>{db.oldFirst=!db.oldFirst;save();draw()};
+$('view').onclick=()=>{db.list=!db.list;bigId=null;save();draw()};
 $('add').onclick=()=>add($('url').value);
 $('url').onkeydown=e=>{if(e.key==='Enter')add($('url').value)};
 $('url').onpaste=()=>setTimeout(()=>add($('url').value),0);
